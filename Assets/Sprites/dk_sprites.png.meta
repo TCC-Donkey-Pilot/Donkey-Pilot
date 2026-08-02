@@ -1,0 +1,6372 @@
+fileFormatVersion: 2
+guid: d07b5936125875c4bb25325fb2acc11f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3507228741180236211
+    second: dk_sprites_0
+  - first:
+      213: -6530138247764876304
+    second: dk_sprites_1
+  - first:
+      213: 6530576344638329861
+    second: dk_sprites_2
+  - first:
+      213: 5570704928022752268
+    second: dk_sprites_3
+  - first:
+      213: -4247329174255277915
+    second: dk_sprites_4
+  - first:
+      213: -5756246307658135576
+    second: dk_sprites_5
+  - first:
+      213: 476296213045958898
+    second: dk_sprites_6
+  - first:
+      213: 8049372445659400491
+    second: dk_sprites_7
+  - first:
+      213: 8399877646865614935
+    second: dk_sprites_8
+  - first:
+      213: 5768758342797339315
+    second: dk_sprites_9
+  - first:
+      213: 3428872105533338534
+    second: dk_sprites_10
+  - first:
+      213: 2593693692619266306
+    second: dk_sprites_11
+  - first:
+      213: -8393794897688012152
+    second: dk_sprites_12
+  - first:
+      213: 999014944685503546
+    second: dk_sprites_13
+  - first:
+      213: -9157747907565420721
+    second: dk_sprites_14
+  - first:
+      213: 8223158053815452605
+    second: dk_sprites_15
+  - first:
+      213: 7986058693217179960
+    second: dk_sprites_16
+  - first:
+      213: 6888948444291033160
+    second: dk_sprites_17
+  - first:
+      213: 743148243298683442
+    second: dk_sprites_18
+  - first:
+      213: 1084985317321333217
+    second: dk_sprites_19
+  - first:
+      213: 8849721982083914087
+    second: dk_sprites_20
+  - first:
+      213: 3382969474615091903
+    second: dk_sprites_21
+  - first:
+      213: 3647201835004821285
+    second: dk_sprites_22
+  - first:
+      213: 1904616234966377814
+    second: dk_sprites_23
+  - first:
+      213: -8316457596899068312
+    second: dk_sprites_24
+  - first:
+      213: 3635931463299156197
+    second: dk_sprites_25
+  - first:
+      213: 6607111935383329561
+    second: dk_sprites_26
+  - first:
+      213: 8503635564505767939
+    second: dk_sprites_27
+  - first:
+      213: 820932600433138019
+    second: dk_sprites_28
+  - first:
+      213: 8550956741854565941
+    second: dk_sprites_29
+  - first:
+      213: -4331757430855177856
+    second: dk_sprites_30
+  - first:
+      213: 2493188252185445730
+    second: dk_sprites_31
+  - first:
+      213: -4282606354249263362
+    second: dk_sprites_32
+  - first:
+      213: 4683451223236578588
+    second: dk_sprites_33
+  - first:
+      213: -2813104956975903288
+    second: dk_sprites_34
+  - first:
+      213: 7630021761837033245
+    second: dk_sprites_35
+  - first:
+      213: -727690744602962320
+    second: dk_sprites_36
+  - first:
+      213: -6252284597135614851
+    second: dk_sprites_37
+  - first:
+      213: 8466045669152764833
+    second: dk_sprites_38
+  - first:
+      213: -3373788206932419899
+    second: dk_sprites_39
+  - first:
+      213: -4129132648294761504
+    second: dk_sprites_40
+  - first:
+      213: -3612430616208475133
+    second: dk_sprites_41
+  - first:
+      213: 2493114393229484924
+    second: dk_sprites_42
+  - first:
+      213: -6701686118268553192
+    second: dk_sprites_43
+  - first:
+      213: 8266140327358201309
+    second: dk_sprites_44
+  - first:
+      213: 310809412502091841
+    second: dk_sprites_45
+  - first:
+      213: 88297569005051080
+    second: dk_sprites_46
+  - first:
+      213: -4435950542274609991
+    second: dk_sprites_47
+  - first:
+      213: -1077222213577960085
+    second: dk_sprites_48
+  - first:
+      213: 1110897987793299961
+    second: dk_sprites_49
+  - first:
+      213: 1460220546747782174
+    second: dk_sprites_50
+  - first:
+      213: -2976130059040510325
+    second: dk_sprites_51
+  - first:
+      213: -4169564326845716455
+    second: dk_sprites_52
+  - first:
+      213: -341393176714781522
+    second: dk_sprites_53
+  - first:
+      213: -5515591480669684155
+    second: dk_sprites_54
+  - first:
+      213: -4219621214924950005
+    second: dk_sprites_55
+  - first:
+      213: 340300135590530440
+    second: dk_sprites_56
+  - first:
+      213: -1198471081451132438
+    second: dk_sprites_57
+  - first:
+      213: -7680324444418120747
+    second: dk_sprites_58
+  - first:
+      213: -2864388239087412128
+    second: dk_sprites_59
+  - first:
+      213: -4246762040236885132
+    second: dk_sprites_60
+  - first:
+      213: -7406750707081718516
+    second: dk_sprites_61
+  - first:
+      213: -981035428244364298
+    second: dk_sprites_62
+  - first:
+      213: -1697409006529796839
+    second: dk_sprites_63
+  - first:
+      213: -655391713393793435
+    second: dk_sprites_64
+  - first:
+      213: -5418675754283161296
+    second: dk_sprites_65
+  - first:
+      213: -1829982083775819033
+    second: dk_sprites_66
+  - first:
+      213: -443151050775282885
+    second: dk_sprites_67
+  - first:
+      213: -5212632563806162824
+    second: dk_sprites_68
+  - first:
+      213: -8392257439015505991
+    second: dk_sprites_69
+  - first:
+      213: 6498293921777554952
+    second: dk_sprites_70
+  - first:
+      213: -1516395023642756352
+    second: dk_sprites_71
+  - first:
+      213: -8713478297944352705
+    second: dk_sprites_72
+  - first:
+      213: 262874551822085227
+    second: dk_sprites_73
+  - first:
+      213: -3077425519725192412
+    second: dk_sprites_74
+  - first:
+      213: -8128311450448243496
+    second: dk_sprites_75
+  - first:
+      213: -3763848534635497997
+    second: dk_sprites_76
+  - first:
+      213: 1293416131453499323
+    second: dk_sprites_77
+  - first:
+      213: -4876830751602235881
+    second: dk_sprites_78
+  - first:
+      213: 5277888113675300605
+    second: dk_sprites_79
+  - first:
+      213: -6669705064269276074
+    second: dk_sprites_80
+  - first:
+      213: -4954853789356158710
+    second: dk_sprites_81
+  - first:
+      213: 3587556091214033530
+    second: dk_sprites_82
+  - first:
+      213: 3857972305165623369
+    second: dk_sprites_83
+  - first:
+      213: 2633231295628461175
+    second: dk_sprites_84
+  - first:
+      213: -459243054580800144
+    second: dk_sprites_85
+  - first:
+      213: 6577823932860705703
+    second: dk_sprites_86
+  - first:
+      213: -705706362804544860
+    second: dk_sprites_87
+  - first:
+      213: -3623189087190002371
+    second: dk_sprites_88
+  - first:
+      213: -328041931987725475
+    second: dk_sprites_89
+  - first:
+      213: -6293754604617843085
+    second: dk_sprites_90
+  - first:
+      213: 4278157793344113408
+    second: dk_sprites_91
+  - first:
+      213: -6483304427501086803
+    second: dk_sprites_92
+  - first:
+      213: -8719335546456511218
+    second: dk_sprites_93
+  - first:
+      213: 8230745111818097032
+    second: dk_sprites_94
+  - first:
+      213: 7459488092726026987
+    second: dk_sprites_95
+  - first:
+      213: 1029818689342666331
+    second: dk_sprites_96
+  - first:
+      213: 7810532069340410757
+    second: dk_sprites_97
+  - first:
+      213: -5731574303478356780
+    second: dk_sprites_98
+  - first:
+      213: -380737830827706536
+    second: dk_sprites_99
+  - first:
+      213: 5915569986770607335
+    second: dk_sprites_100
+  - first:
+      213: -1349138902011039077
+    second: dk_sprites_101
+  - first:
+      213: 1197435918962229764
+    second: dk_sprites_102
+  - first:
+      213: 7050703850521931569
+    second: dk_sprites_103
+  - first:
+      213: -5910473751191533211
+    second: dk_sprites_104
+  - first:
+      213: 7862179498542872245
+    second: dk_sprites_105
+  - first:
+      213: -4473966078168654842
+    second: dk_sprites_106
+  - first:
+      213: -84475067447146091
+    second: dk_sprites_107
+  - first:
+      213: -1309507987637507776
+    second: dk_sprites_108
+  - first:
+      213: -3070137359813331046
+    second: dk_sprites_109
+  - first:
+      213: -1580980326723275415
+    second: dk_sprites_110
+  - first:
+      213: -3097810870259803644
+    second: dk_sprites_111
+  - first:
+      213: 1291280777498175056
+    second: dk_sprites_112
+  - first:
+      213: -8620265145807822285
+    second: dk_sprites_113
+  - first:
+      213: 8452527344585185
+    second: dk_sprites_114
+  - first:
+      213: -143416056821190697
+    second: dk_sprites_115
+  - first:
+      213: -8950109482659091966
+    second: dk_sprites_116
+  - first:
+      213: 78574261058125301
+    second: dk_sprites_117
+  - first:
+      213: 3734991859396141840
+    second: dk_sprites_118
+  - first:
+      213: -4933188352039198680
+    second: dk_sprites_119
+  - first:
+      213: 68376145702514396
+    second: dk_sprites_120
+  - first:
+      213: 8681615044973873536
+    second: dk_sprites_121
+  - first:
+      213: -1068392035841777787
+    second: dk_sprites_122
+  - first:
+      213: 7544526873534529939
+    second: dk_sprites_123
+  - first:
+      213: -6114098908450474428
+    second: dk_sprites_124
+  - first:
+      213: 3250960583306864611
+    second: dk_sprites_125
+  - first:
+      213: -3923867348316937704
+    second: dk_sprites_126
+  - first:
+      213: 1639051787847783534
+    second: dk_sprites_127
+  - first:
+      213: -4265377235741276580
+    second: dk_sprites_128
+  - first:
+      213: -8917641700960331593
+    second: dk_sprites_129
+  - first:
+      213: -3455156334591888256
+    second: dk_sprites_130
+  - first:
+      213: -3758119659524352795
+    second: dk_sprites_131
+  - first:
+      213: -4076018971172678220
+    second: dk_sprites_132
+  - first:
+      213: -3092534433613146729
+    second: dk_sprites_133
+  - first:
+      213: -8309979880558812187
+    second: dk_sprites_134
+  - first:
+      213: 5323152280059239837
+    second: dk_sprites_135
+  - first:
+      213: 2301336965277213632
+    second: dk_sprites_136
+  - first:
+      213: -2116017871095913655
+    second: dk_sprites_137
+  - first:
+      213: 7017502914696062866
+    second: dk_sprites_138
+  - first:
+      213: 6689364324893392728
+    second: dk_sprites_139
+  - first:
+      213: 3103506087975360999
+    second: dk_sprites_140
+  - first:
+      213: 1323454297897246933
+    second: dk_sprites_141
+  - first:
+      213: -7944321581264898148
+    second: dk_sprites_142
+  - first:
+      213: -2559867871000232659
+    second: dk_sprites_143
+  - first:
+      213: -6707835051052120085
+    second: dk_sprites_144
+  - first:
+      213: -5492029132946697926
+    second: dk_sprites_145
+  - first:
+      213: -6014611082850900581
+    second: dk_sprites_146
+  - first:
+      213: 931912399468274846
+    second: dk_sprites_147
+  - first:
+      213: 6182459491417039403
+    second: dk_sprites_148
+  - first:
+      213: -7246406774157785582
+    second: dk_sprites_149
+  - first:
+      213: 4087246970411341014
+    second: dk_sprites_150
+  - first:
+      213: -5292033901338047123
+    second: dk_sprites_151
+  - first:
+      213: 5394409318470088243
+    second: dk_sprites_152
+  - first:
+      213: 5519755993873038370
+    second: dk_sprites_153
+  - first:
+      213: 8493296646951301179
+    second: dk_sprites_154
+  - first:
+      213: 6714267061636922848
+    second: dk_sprites_155
+  - first:
+      213: 1735335502009740742
+    second: dk_sprites_156
+  - first:
+      213: -2964980788216589478
+    second: dk_sprites_157
+  - first:
+      213: 4795488936233290850
+    second: dk_sprites_158
+  - first:
+      213: 5746265512884202016
+    second: dk_sprites_159
+  - first:
+      213: 3173360042785041382
+    second: dk_sprites_160
+  - first:
+      213: 1772889325174568325
+    second: dk_sprites_161
+  - first:
+      213: -818682654529920441
+    second: dk_sprites_162
+  - first:
+      213: -2350183035408080744
+    second: dk_sprites_163
+  - first:
+      213: 3602031882553477555
+    second: dk_sprites_164
+  - first:
+      213: -7246592711205295283
+    second: dk_sprites_165
+  - first:
+      213: -7478258653316476617
+    second: dk_sprites_166
+  - first:
+      213: -1957880345822075147
+    second: dk_sprites_167
+  - first:
+      213: 6796336715056214785
+    second: dk_sprites_168
+  - first:
+      213: -3611248243243553626
+    second: dk_sprites_169
+  - first:
+      213: -4592456823025687335
+    second: dk_sprites_170
+  - first:
+      213: -6359987285204010401
+    second: dk_sprites_171
+  - first:
+      213: 7349494474255838605
+    second: dk_sprites_172
+  - first:
+      213: 8462193554370634928
+    second: dk_sprites_173
+  - first:
+      213: -8328754817518552306
+    second: dk_sprites_174
+  - first:
+      213: -569104891439685337
+    second: dk_sprites_175
+  - first:
+      213: 7484980155016327696
+    second: dk_sprites_176
+  - first:
+      213: 7468448643632476243
+    second: dk_sprites_177
+  - first:
+      213: -8828429901360968033
+    second: dk_sprites_178
+  - first:
+      213: -3709140857524190345
+    second: dk_sprites_179
+  - first:
+      213: 1037451369982623481
+    second: dk_sprites_180
+  - first:
+      213: 8056344686683652890
+    second: dk_sprites_181
+  - first:
+      213: 7856488951076122130
+    second: dk_sprites_182
+  - first:
+      213: -8898136701696459396
+    second: dk_sprites_183
+  - first:
+      213: -6663601937603865415
+    second: dk_sprites_184
+  - first:
+      213: 7016209764332420268
+    second: dk_sprites_185
+  - first:
+      213: -3087493456144635542
+    second: dk_sprites_186
+  - first:
+      213: 6087040837531903413
+    second: dk_sprites_187
+  - first:
+      213: -1867898880281421006
+    second: dk_sprites_188
+  - first:
+      213: 3044766102373622494
+    second: dk_sprites_189
+  - first:
+      213: 8862810032082365216
+    second: dk_sprites_190
+  - first:
+      213: 5267804008232795256
+    second: dk_sprites_191
+  - first:
+      213: 8072031655921581311
+    second: dk_sprites_192
+  - first:
+      213: 1438457433756562465
+    second: dk_sprites_193
+  - first:
+      213: -1838013748726358209
+    second: dk_sprites_194
+  - first:
+      213: -4817405155779189597
+    second: dk_sprites_195
+  - first:
+      213: 279042922315907168
+    second: dk_sprites_196
+  - first:
+      213: 9144865283246658299
+    second: dk_sprites_197
+  - first:
+      213: 1326099628112303421
+    second: dk_sprites_198
+  - first:
+      213: -2450992093542748669
+    second: dk_sprites_199
+  - first:
+      213: -5619883602150704687
+    second: dk_sprites_200
+  - first:
+      213: 7679612016525174910
+    second: dk_sprites_201
+  - first:
+      213: -5671963368935249508
+    second: dk_sprites_202
+  - first:
+      213: 6379653302559803259
+    second: dk_sprites_203
+  - first:
+      213: 325708865142854375
+    second: dk_sprites_204
+  - first:
+      213: -4684472104680698712
+    second: dk_sprites_205
+  - first:
+      213: 3025220427376889809
+    second: dk_sprites_206
+  - first:
+      213: 6469758680936787088
+    second: dk_sprites_207
+  - first:
+      213: 8156540503652367889
+    second: dk_sprites_208
+  - first:
+      213: 4729243064765651806
+    second: dk_sprites_209
+  - first:
+      213: 2926352037266343048
+    second: dk_sprites_210
+  - first:
+      213: -6693615449866373343
+    second: dk_sprites_211
+  - first:
+      213: 2812543515431338557
+    second: dk_sprites_212
+  - first:
+      213: 3190262588508819307
+    second: dk_sprites_213
+  - first:
+      213: 8116204064250930973
+    second: dk_sprites_214
+  - first:
+      213: -856819270721556449
+    second: dk_sprites_215
+  - first:
+      213: -2546059684118943068
+    second: dk_sprites_216
+  - first:
+      213: 1361684919499330053
+    second: dk_sprites_217
+  - first:
+      213: 6512639084318749099
+    second: dk_sprites_218
+  - first:
+      213: -2860685092443088333
+    second: dk_sprites_219
+  - first:
+      213: -6546336019531272410
+    second: dk_sprites_220
+  - first:
+      213: -7847690183175751644
+    second: dk_sprites_221
+  - first:
+      213: -3366011051713859920
+    second: dk_sprites_222
+  - first:
+      213: -718197087954264919
+    second: dk_sprites_223
+  - first:
+      213: -6620541928496871861
+    second: dk_sprites_224
+  - first:
+      213: -3714515036864794125
+    second: dk_sprites_225
+  - first:
+      213: 7613563164937187455
+    second: dk_sprites_226
+  - first:
+      213: 8980538906396423067
+    second: dk_sprites_227
+  - first:
+      213: 6374377275864407196
+    second: dk_sprites_228
+  - first:
+      213: -2371176086987312364
+    second: dk_sprites_229
+  - first:
+      213: -5670556200997756096
+    second: dk_sprites_230
+  - first:
+      213: -7446891237920582168
+    second: dk_sprites_231
+  - first:
+      213: 2033466442632802399
+    second: dk_sprites_232
+  - first:
+      213: -3033509771165980071
+    second: dk_sprites_233
+  - first:
+      213: -7081816579624538903
+    second: dk_sprites_234
+  - first:
+      213: -8479335201265252633
+    second: dk_sprites_235
+  - first:
+      213: -2784042743853833934
+    second: dk_sprites_236
+  - first:
+      213: -9048730110205470523
+    second: dk_sprites_237
+  - first:
+      213: -478926922731144290
+    second: dk_sprites_238
+  - first:
+      213: 4330103756966205950
+    second: dk_sprites_239
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: dk_sprites_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 509
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4e59efba02d35fc0800000000000000
+      internalID: -3507228741180236211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_1
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 509
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f368cf9cd94065a0800000000000000
+      internalID: -6530138247764876304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_2
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 509
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5049cb0c59441aa50800000000000000
+      internalID: 6530576344638329861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_3
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 509
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0c605ffd9e1f4d40800000000000000
+      internalID: 5570704928022752268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_4
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 509
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a86c5c8e947e05c0800000000000000
+      internalID: -4247329174255277915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_5
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 509
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e702682b74bd10b0800000000000000
+      internalID: -5756246307658135576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_6
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 509
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f8d77ad1e42c9600800000000000000
+      internalID: 476296213045958898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_7
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 509
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b298858879d15bf60800000000000000
+      internalID: 8049372445659400491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_8
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 510
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7584b22273c529470800000000000000
+      internalID: 8399877646865614935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_9
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 509
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3baa189062fbe0050800000000000000
+      internalID: 5768758342797339315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_10
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 510
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a37f86530dc59f20800000000000000
+      internalID: 3428872105533338534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_11
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 509
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2091eb4eba6aef320800000000000000
+      internalID: 2593693692619266306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_12
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 491
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88ad1d54300438b80800000000000000
+      internalID: -8393794897688012152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_13
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 491
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3439479cc63ddd00800000000000000
+      internalID: 999014944685503546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_14
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 491
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4f7cf24cc429e080800000000000000
+      internalID: -9157747907565420721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_15
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 491
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db300998ea68e1270800000000000000
+      internalID: 8223158053815452605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_16
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 491
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83951acc11e24de60800000000000000
+      internalID: 7986058693217179960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_17
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 491
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84862f16c167a9f50800000000000000
+      internalID: 6888948444291033160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_18
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 474
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23a0641d361305a00800000000000000
+      internalID: 743148243298683442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_19
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 473
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e9d379c564ae0f00800000000000000
+      internalID: 1084985317321333217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_20
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 473
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 769d31f314780da70800000000000000
+      internalID: 8849721982083914087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_21
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 473
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb22c6c30d8b2fe20800000000000000
+      internalID: 3382969474615091903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_22
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 473
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52f7d97ceb67d9230800000000000000
+      internalID: 3647201835004821285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_23
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 478
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 655ec96ef5e8e6a10800000000000000
+      internalID: 1904616234966377814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_24
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 476
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8667b3bc0e1069c80800000000000000
+      internalID: -8316457596899068312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_25
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 478
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e8cc91e66c657230800000000000000
+      internalID: 3635931463299156197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_26
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 474
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91b54cb9c4d21bb50800000000000000
+      internalID: 6607111935383329561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_27
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 473
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 300aeb1ed7bf20670800000000000000
+      internalID: 8503635564505767939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_28
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 473
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 369da51c9d9846b00800000000000000
+      internalID: 820932600433138019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_29
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 473
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53619ff0ad91ba670800000000000000
+      internalID: 8550956741854565941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_30
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 473
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 089e7b8319182e3c0800000000000000
+      internalID: -4331757430855177856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_31
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 478
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 265c0b18185999220800000000000000
+      internalID: 2493188252185445730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_32
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 478
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef6542606302194c0800000000000000
+      internalID: -4282606354249263362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_33
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 455
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1d82e3d216fef040800000000000000
+      internalID: 4683451223236578588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_34
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 456
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cd8f8332f7d5f8d0800000000000000
+      internalID: -2813104956975903288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_35
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 455
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d17ebc6ed5843e960800000000000000
+      internalID: 7630021761837033245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_36
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 456
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 076d99d8f19b6e5f0800000000000000
+      internalID: -727690744602962320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_37
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 457
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7cd511f84c6b39a0800000000000000
+      internalID: -6252284597135614851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_38
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 459
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a3b51a5eaf6d7570800000000000000
+      internalID: 8466045669152764833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_39
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 460
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ca146a3085ed21d0800000000000000
+      internalID: -3373788206932419899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_40
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 462
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0eb3ce3cbbf52b6c0800000000000000
+      internalID: -4129132648294761504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_41
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 465
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30cf5297e711eddc0800000000000000
+      internalID: -3612430616208475133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_42
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 456
+        width: 8
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c736bd0e452599220800000000000000
+      internalID: 2493114393229484924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_43
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 456
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 818bf648bf3def2a0800000000000000
+      internalID: -6701686118268553192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_44
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 421
+        width: 12
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddd77b3f4da37b270800000000000000
+      internalID: 8266140327358201309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_45
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 421
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 148f8019387305400800000000000000
+      internalID: 310809412502091841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_46
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 421
+        width: 13
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cc9313db22b93100800000000000000
+      internalID: 88297569005051080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_47
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 421
+        width: 31
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bc35860c765072c0800000000000000
+      internalID: -4435950542274609991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_48
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 421
+        width: 15
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b659687aa10fc01f0800000000000000
+      internalID: -1077222213577960085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_49
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 421
+        width: 32
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f9ad1885d3ba6f00800000000000000
+      internalID: 1110897987793299961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_50
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 387
+        width: 12
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e14d0a6c9deb34410800000000000000
+      internalID: 1460220546747782174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_51
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 387
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8e2781ca79a2b6d0800000000000000
+      internalID: -2976130059040510325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_52
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 387
+        width: 13
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9186836065bb226c0800000000000000
+      internalID: -4169564326845716455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_53
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 387
+        width: 31
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eac5c2de6b0234bf0800000000000000
+      internalID: -341393176714781522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_54
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 387
+        width: 15
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54e338c65cea473b0800000000000000
+      internalID: -5515591480669684155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_55
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 387
+        width: 32
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0632bd8cd4e075c0800000000000000
+      internalID: -4219621214924950005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_56
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 356
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88d04ea9b2df8b400800000000000000
+      internalID: 340300135590530440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_57
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 356
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae9e684b6ec2e5fe0800000000000000
+      internalID: -1198471081451132438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_58
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 356
+        width: 16
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d365b22c910a6590800000000000000
+      internalID: -7680324444418120747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_59
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 356
+        width: 16
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06c536e9216af38d0800000000000000
+      internalID: -2864388239087412128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_60
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 353
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47b311abc687015c0800000000000000
+      internalID: -4246762040236885132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_61
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 353
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c05558c797fe53990800000000000000
+      internalID: -7406750707081718516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_62
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 354
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f3eb6bc979a262f0800000000000000
+      internalID: -981035428244364298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_63
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 354
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9152e3770879178e0800000000000000
+      internalID: -1697409006529796839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_64
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 355
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 566ad6685b497e6f0800000000000000
+      internalID: -655391713393793435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_65
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 354
+        width: 15
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0392ee06c1ffcc4b0800000000000000
+      internalID: -5418675754283161296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_66
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 354
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e2963f8df89a96e0800000000000000
+      internalID: -1829982083775819033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_67
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 354
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3bb2bc977c99d9f0800000000000000
+      internalID: -443151050775282885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_68
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 340
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87033b90d4209a7b0800000000000000
+      internalID: -5212632563806162824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_69
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 340
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bfe9d3c256b88b80800000000000000
+      internalID: -8392257439015505991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_70
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 340
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80691a574e39e2a50800000000000000
+      internalID: 6498293921777554952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_71
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00b7a9c92cea4fae0800000000000000
+      internalID: -1516395023642756352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_72
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3893fc67a1831780800000000000000
+      internalID: -8713478297944352705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_73
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 340
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6c68d9130be5a300800000000000000
+      internalID: 262874551822085227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_74
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42bde027bc9ca45d0800000000000000
+      internalID: -3077425519725192412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_75
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d4da4c2dcf623f80800000000000000
+      internalID: -8128311450448243496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_76
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 340
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f53da013bf14cbc0800000000000000
+      internalID: -3763848534635497997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_77
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb7bb066e1323f110800000000000000
+      internalID: 1293416131453499323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_78
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7162c0d1544025cb0800000000000000
+      internalID: -4876830751602235881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_79
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 340
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfe6fd3a643de3940800000000000000
+      internalID: 5277888113675300605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_80
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65c1b97e4927073a0800000000000000
+      internalID: -6669705064269276074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_81
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 340
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a019d630bb2dc3bb0800000000000000
+      internalID: -4954853789356158710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_82
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 335
+        width: 24
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a72f99cd14f89c130800000000000000
+      internalID: 3587556091214033530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_83
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 335
+        width: 24
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94021b20f554a8530800000000000000
+      internalID: 3857972305165623369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_84
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 335
+        width: 24
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 774406379ed1b8420800000000000000
+      internalID: 2633231295628461175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_85
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 335
+        width: 24
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 075652200e070a9f0800000000000000
+      internalID: -459243054580800144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_86
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 317
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7aba9312400294b50800000000000000
+      internalID: 6577823932860705703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_87
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 317
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aa5d415dc3d436f0800000000000000
+      internalID: -705706362804544860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_88
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 317
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d35d7ffb8b8d7bdc0800000000000000
+      internalID: -3623189087190002371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_89
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 317
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d535074d99f827bf0800000000000000
+      internalID: -328041931987725475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_90
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 317
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37e3648688718a8a0800000000000000
+      internalID: -6293754604617843085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_91
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 317
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00b485da8d11f5b30800000000000000
+      internalID: 4278157793344113408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_92
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 317
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da7941429fca606a0800000000000000
+      internalID: -6483304427501086803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_93
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 317
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0de50c7482bef680800000000000000
+      internalID: -8719335546456511218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_94
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 317
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88153b2221b793270800000000000000
+      internalID: 8230745111818097032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_95
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 317
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be2e035f5ec658760800000000000000
+      internalID: 7459488092726026987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_96
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 317
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b56f35944a6aa4e00800000000000000
+      internalID: 1029818689342666331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_97
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 317
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 583f4dbf885946c60800000000000000
+      internalID: 7810532069340410757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_98
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 317
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d46a65c98b5570b0800000000000000
+      internalID: -5731574303478356780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_99
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 303
+        width: 16
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85736f8c5f857baf0800000000000000
+      internalID: -380737830827706536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_100
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 299
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ec9c699f83581250800000000000000
+      internalID: 5915569986770607335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_101
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 299
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b92b8f01155e64de0800000000000000
+      internalID: -1349138902011039077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_102
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 299
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 402890fbf952e9010800000000000000
+      internalID: 1197435918962229764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_103
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 299
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13fa6dabbc129d160800000000000000
+      internalID: 7050703850521931569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_104
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 299
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56945f53077c9fda0800000000000000
+      internalID: -5910473751191533211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_105
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 303
+        width: 16
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b6b10b29921c1d60800000000000000
+      internalID: 7862179498542872245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_106
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 302
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60c1c955e8749e1c0800000000000000
+      internalID: -4473966078168654842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_107
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 302
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5998f6caf52e3def0800000000000000
+      internalID: -84475067447146091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_108
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 302
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 049645e5c61b3dde0800000000000000
+      internalID: -1309507987637507776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_109
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 302
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a97bba8665ea465d0800000000000000
+      internalID: -3070137359813331046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_110
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 302
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96537cce4ca3f0ae0800000000000000
+      internalID: -1580980326723275415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_111
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 302
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40a12d82d6d5205d0800000000000000
+      internalID: -3097810870259803644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_112
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 281
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 056a110960d8be110800000000000000
+      internalID: 1291280777498175056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_113
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 281
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 332a172a58aae5880800000000000000
+      internalID: -8620265145807822285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_114
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 281
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e904d167870e1000800000000000000
+      internalID: 8452527344585185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_115
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 281
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dfe51e2bdb720ef0800000000000000
+      internalID: -143416056821190697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_116
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 281
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20aef3168d2dac380800000000000000
+      internalID: -8950109482659091966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_117
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 281
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fdbbd6cfd6271100800000000000000
+      internalID: 78574261058125301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_118
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 281
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 013684aae4b55d330800000000000000
+      internalID: 3734991859396141840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_119
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 284
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 820eb9ab45bc98bb0800000000000000
+      internalID: -4933188352039198680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_120
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 284
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cde65b30ebbe2f000800000000000000
+      internalID: 68376145702514396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_121
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 284
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 089ca50e2ea4b7870800000000000000
+      internalID: 8681615044973873536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_122
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 284
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58f5bce9a1f4c21f0800000000000000
+      internalID: -1068392035841777787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_123
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 284
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3910a67083b83b860800000000000000
+      internalID: 7544526873534529939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_124
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 284
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 446b438cf6b562ba0800000000000000
+      internalID: -6114098908450474428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_125
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 272
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e76dca1d6bbd1d20800000000000000
+      internalID: 3250960583306864611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_126
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 812a0ddaf6f9b89c0800000000000000
+      internalID: -3923867348316937704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_127
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 272
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e64d22fbae41fb610800000000000000
+      internalID: 1639051787847783534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_128
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 272
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c568a96c0065ec4c0800000000000000
+      internalID: -4265377235741276580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_129
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 272
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b89c04ee1c2e3480800000000000000
+      internalID: -8917641700960331593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_130
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 272
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 084b531be91dc00d0800000000000000
+      internalID: -3455156334591888256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_131
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e493aeb41a78dbc0800000000000000
+      internalID: -3758119659524352795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_132
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 272
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b5df7567521f67c0800000000000000
+      internalID: -4076018971172678220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_133
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 272
+        width: 8
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79513dc415c1515d0800000000000000
+      internalID: -3092534433613146729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_134
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 272
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e326a8a3550dac80800000000000000
+      internalID: -8309979880558812187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_135
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9ddd32abc2afd940800000000000000
+      internalID: 5323152280059239837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_136
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 272
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c3e2d3e6cdffef10800000000000000
+      internalID: 2301336965277213632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_137
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 272
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94323f615f462a2e0800000000000000
+      internalID: -2116017871095913655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_138
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2972ab878bd236160800000000000000
+      internalID: 7017502914696062866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_139
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85ff076696565dc50800000000000000
+      internalID: 6689364324893392728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_140
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e9980c085ed11b20800000000000000
+      internalID: 3103506087975360999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_141
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 272
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d021a60caadd5210800000000000000
+      internalID: 1323454297897246933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_142
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 272
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c977c37dc9910c190800000000000000
+      internalID: -7944321581264898148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_143
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2d781debb5897cd0800000000000000
+      internalID: -2559867871000232659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_144
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 272
+        width: 7
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7cf1a8f8bf8e2a0800000000000000
+      internalID: -6707835051052120085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_145
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 272
+        width: 5
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a319d920a9468c3b0800000000000000
+      internalID: -5492029132946697926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_146
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b956b80461fc78ca0800000000000000
+      internalID: -6014611082850900581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_147
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 272
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e94a61cc361deec00800000000000000
+      internalID: 931912399468274846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_148
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 272
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b22a720c6228cc550800000000000000
+      internalID: 6182459491417039403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_149
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 272
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21647589e679f6b90800000000000000
+      internalID: -7246406774157785582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_150
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 272
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d4d8a4e671d8b830800000000000000
+      internalID: 4087246970411341014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_151
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 270
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6dcb63843bee86b0800000000000000
+      internalID: -5292033901338047123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_152
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 272
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3367770c1baccda40800000000000000
+      internalID: 5394409318470088243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_153
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 272
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22cb2add4dc1a9c40800000000000000
+      internalID: 5519755993873038370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_154
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 236
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b307c8d0d404ed570800000000000000
+      internalID: 8493296646951301179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_155
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 236
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed79ff915edd2d50800000000000000
+      internalID: 6714267061636922848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_156
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 236
+        width: 46
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cd2a63e176251810800000000000000
+      internalID: 1735335502009740742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_157
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 236
+        width: 46
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a531e78aea54ad6d0800000000000000
+      internalID: -2964980788216589478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_158
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 202
+        width: 43
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26c4088a7cffc8240800000000000000
+      internalID: 4795488936233290850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_159
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 202
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02a6a88f906debf40800000000000000
+      internalID: 5746265512884202016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_160
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 202
+        width: 43
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ebee9e452a0a0c20800000000000000
+      internalID: 3173360042785041382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_161
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 160
+        width: 33
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 585bc15b2719a9810800000000000000
+      internalID: 1772889325174568325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_162
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 160
+        width: 33
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74268f8967473a4f0800000000000000
+      internalID: -818682654529920441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_163
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 160
+        width: 38
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8902a592bf8726fd0800000000000000
+      internalID: -2350183035408080744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_164
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 160
+        width: 43
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b94b3da9ecfcf130800000000000000
+      internalID: 3602031882553477555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_165
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 118
+        width: 38
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4b6ca0c25eee6b90800000000000000
+      internalID: -7246592711205295283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_166
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 118
+        width: 43
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73194965063e73890800000000000000
+      internalID: -7478258653316476617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_167
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 118
+        width: 38
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f66e82e23634d4e0800000000000000
+      internalID: -1957880345822075147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_168
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 118
+        width: 43
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 103fedadb30715e50800000000000000
+      internalID: 6796336715056214785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_169
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 84
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ace6b12bd442edc0800000000000000
+      internalID: -3611248243243553626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_170
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 84
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d42c31f9d05440c0800000000000000
+      internalID: -4592456823025687335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_171
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 84
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5af961c249ccb7a0800000000000000
+      internalID: -6359987285204010401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_172
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 84
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8d27b8f846aef560800000000000000
+      internalID: 7349494474255838605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_173
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 84
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b4acdcf330cf6570800000000000000
+      internalID: 8462193554370634928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_174
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 84
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0bbb700f915a6c80800000000000000
+      internalID: -8328754817518552306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_175
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 721ecc1dd122a18f0800000000000000
+      internalID: -569104891439685337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_176
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 012b89a3bcdffd760800000000000000
+      internalID: 7484980155016327696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_177
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35036fac87245a760800000000000000
+      internalID: 7468448643632476243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_178
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9e41fc97cd1b7580800000000000000
+      internalID: -8828429901360968033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_179
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 773026dba0c768cc0800000000000000
+      internalID: -3709140857524190345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_180
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fe7e8b3684c56e00800000000000000
+      internalID: 1037451369982623481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_181
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 72
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1382e5eec2edcf60800000000000000
+      internalID: 8056344686683652890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_182
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 68
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21e6ca6531bd70d60800000000000000
+      internalID: 7856488951076122130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_183
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7d348c60d7738480800000000000000
+      internalID: -8898136701696459396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_184
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b45480d7512683a0800000000000000
+      internalID: -6663601937603865415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_185
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 66
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cac39a07b959e5160800000000000000
+      internalID: 7016209764332420268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_186
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 66
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a69e7245f050725d0800000000000000
+      internalID: -3087493456144635542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_187
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 69
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b5a2662463897450800000000000000
+      internalID: 6087040837531903413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_188
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 48
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23bd97c6dd3e316e0800000000000000
+      internalID: -1867898880281421006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_189
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 48
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed2612463ae214a20800000000000000
+      internalID: 3044766102373622494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_190
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 48
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02ba90a54c60ffa70800000000000000
+      internalID: 8862810032082365216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_191
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 48
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87c3811e5dffa1940800000000000000
+      internalID: 5267804008232795256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_192
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 48
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffcf9ea060e950070800000000000000
+      internalID: 8072031655921581311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_193
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 48
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 124749b2a6d66f310800000000000000
+      internalID: 1438457433756562465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_194
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 48
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3f91e6db301e76e0800000000000000
+      internalID: -1838013748726358209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_195
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 48
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a465a6d883252db0800000000000000
+      internalID: -4817405155779189597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_196
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 48
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0600ab53f0c5fd300800000000000000
+      internalID: 279042922315907168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_197
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 48
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf218b6068619ee70800000000000000
+      internalID: 9144865283246658299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_198
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 52
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d355966f590476210800000000000000
+      internalID: 1326099628112303421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_199
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 37
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30ee7154da35cfdd0800000000000000
+      internalID: -2450992093542748669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_200
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 37
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d9b3c6a3a92202b0800000000000000
+      internalID: -5619883602150704687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_201
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 37
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e78edc1d076739a60800000000000000
+      internalID: 7679612016525174910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_202
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 37
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9926970e532941b0800000000000000
+      internalID: -5671963368935249508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_203
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 37
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b778939b0e4198850800000000000000
+      internalID: 6379653302559803259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_204
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 25
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e21907bc76258400800000000000000
+      internalID: 325708865142854375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_205
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 25
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8acc740b0796dfeb0800000000000000
+      internalID: -4684472104680698712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_206
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 25
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1df0e0d43fdbbf920800000000000000
+      internalID: 3025220427376889809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_207
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 25
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09cacb7fd3339c950800000000000000
+      internalID: 6469758680936787088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_208
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 25
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11ef8447f5ad13170800000000000000
+      internalID: 8156540503652367889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_209
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 25
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5b16d3c285a1a140800000000000000
+      internalID: 4729243064765651806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_210
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 25
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88440056cad7c9820800000000000000
+      internalID: 2926352037266343048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_211
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 25
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 127f5af66308b13a0800000000000000
+      internalID: -6693615449866373343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_212
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 25
+        width: 4
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d320d900d69280720800000000000000
+      internalID: 2812543515431338557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_213
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 25
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6f4948ebe6164c20800000000000000
+      internalID: 3190262588508819307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_214
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 25
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d17224e489c82a070800000000000000
+      internalID: 8116204064250930973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_215
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 25
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f10bee3b967fb14f0800000000000000
+      internalID: -856819270721556449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_216
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 25
+        width: 8
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aaa527f4349aacd0800000000000000
+      internalID: -2546059684118943068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_217
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 25
+        width: 131
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50293c2483da5e210800000000000000
+      internalID: 1361684919499330053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_218
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 14
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba1f423edba816a50800000000000000
+      internalID: 6512639084318749099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_219
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 14
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33a9ca2a01ecc48d0800000000000000
+      internalID: -2860685092443088333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_220
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 14
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62f6e7ff21eb625a0800000000000000
+      internalID: -6546336019531272410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_221
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 14
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4283d747b57671390800000000000000
+      internalID: -7847690183175751644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_222
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 14
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0be6e8848c68941d0800000000000000
+      internalID: -3366011051713859920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_223
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 14
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ac14cdbd837806f0800000000000000
+      internalID: -718197087954264919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_224
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 14
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b464d53713c1f14a0800000000000000
+      internalID: -6620541928496871861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_225
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 14
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f1b3da1144637cc0800000000000000
+      internalID: -3714515036864794125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_226
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 14
+        width: 4
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7074113c5fc8a960800000000000000
+      internalID: 7613563164937187455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_227
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 14
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b93755fed8841ac70800000000000000
+      internalID: 8980538906396423067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_228
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 14
+        width: 10
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9c58380c56567850800000000000000
+      internalID: 6374377275864407196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_229
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 14
+        width: 126
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 413783379e3e71fd0800000000000000
+      internalID: -2371176086987312364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_230
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 3
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 043e3a8dd232e41b0800000000000000
+      internalID: -5670556200997756096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_231
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 3
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e556cadfd357a890800000000000000
+      internalID: -7446891237920582168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_232
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 3
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f503ecfa4f2583c10800000000000000
+      internalID: 2033466442632802399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_233
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 3
+        width: 5
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95aa9f27feec6e5d0800000000000000
+      internalID: -3033509771165980071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_234
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 3
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ece107875558bd90800000000000000
+      internalID: -7081816579624538903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_235
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 3
+        width: 7
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e68e155f89535a80800000000000000
+      internalID: -8479335201265252633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_236
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 3
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 231a61dffd71d59d0800000000000000
+      internalID: -2784042743853833934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_237
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 3
+        width: 4
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c852d038e37c6280800000000000000
+      internalID: -9048730110205470523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_238
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 3
+        width: 7
+        height: 5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9b3d3150828a59f0800000000000000
+      internalID: -478926922731144290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dk_sprites_239
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 3
+        width: 126
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef91e82dc6e971c30800000000000000
+      internalID: 4330103756966205950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6e60c47cd3397f4449a3ce7971d37575
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      dk_sprites_0: -3507228741180236211
+      dk_sprites_1: -6530138247764876304
+      dk_sprites_10: 3428872105533338534
+      dk_sprites_100: 5915569986770607335
+      dk_sprites_101: -1349138902011039077
+      dk_sprites_102: 1197435918962229764
+      dk_sprites_103: 7050703850521931569
+      dk_sprites_104: -5910473751191533211
+      dk_sprites_105: 7862179498542872245
+      dk_sprites_106: -4473966078168654842
+      dk_sprites_107: -84475067447146091
+      dk_sprites_108: -1309507987637507776
+      dk_sprites_109: -3070137359813331046
+      dk_sprites_11: 2593693692619266306
+      dk_sprites_110: -1580980326723275415
+      dk_sprites_111: -3097810870259803644
+      dk_sprites_112: 1291280777498175056
+      dk_sprites_113: -8620265145807822285
+      dk_sprites_114: 8452527344585185
+      dk_sprites_115: -143416056821190697
+      dk_sprites_116: -8950109482659091966
+      dk_sprites_117: 78574261058125301
+      dk_sprites_118: 3734991859396141840
+      dk_sprites_119: -4933188352039198680
+      dk_sprites_12: -8393794897688012152
+      dk_sprites_120: 68376145702514396
+      dk_sprites_121: 8681615044973873536
+      dk_sprites_122: -1068392035841777787
+      dk_sprites_123: 7544526873534529939
+      dk_sprites_124: -6114098908450474428
+      dk_sprites_125: 3250960583306864611
+      dk_sprites_126: -3923867348316937704
+      dk_sprites_127: 1639051787847783534
+      dk_sprites_128: -4265377235741276580
+      dk_sprites_129: -8917641700960331593
+      dk_sprites_13: 999014944685503546
+      dk_sprites_130: -3455156334591888256
+      dk_sprites_131: -3758119659524352795
+      dk_sprites_132: -4076018971172678220
+      dk_sprites_133: -3092534433613146729
+      dk_sprites_134: -8309979880558812187
+      dk_sprites_135: 5323152280059239837
+      dk_sprites_136: 2301336965277213632
+      dk_sprites_137: -2116017871095913655
+      dk_sprites_138: 7017502914696062866
+      dk_sprites_139: 6689364324893392728
+      dk_sprites_14: -9157747907565420721
+      dk_sprites_140: 3103506087975360999
+      dk_sprites_141: 1323454297897246933
+      dk_sprites_142: -7944321581264898148
+      dk_sprites_143: -2559867871000232659
+      dk_sprites_144: -6707835051052120085
+      dk_sprites_145: -5492029132946697926
+      dk_sprites_146: -6014611082850900581
+      dk_sprites_147: 931912399468274846
+      dk_sprites_148: 6182459491417039403
+      dk_sprites_149: -7246406774157785582
+      dk_sprites_15: 8223158053815452605
+      dk_sprites_150: 4087246970411341014
+      dk_sprites_151: -5292033901338047123
+      dk_sprites_152: 5394409318470088243
+      dk_sprites_153: 5519755993873038370
+      dk_sprites_154: 8493296646951301179
+      dk_sprites_155: 6714267061636922848
+      dk_sprites_156: 1735335502009740742
+      dk_sprites_157: -2964980788216589478
+      dk_sprites_158: 4795488936233290850
+      dk_sprites_159: 5746265512884202016
+      dk_sprites_16: 7986058693217179960
+      dk_sprites_160: 3173360042785041382
+      dk_sprites_161: 1772889325174568325
+      dk_sprites_162: -818682654529920441
+      dk_sprites_163: -2350183035408080744
+      dk_sprites_164: 3602031882553477555
+      dk_sprites_165: -7246592711205295283
+      dk_sprites_166: -7478258653316476617
+      dk_sprites_167: -1957880345822075147
+      dk_sprites_168: 6796336715056214785
+      dk_sprites_169: -3611248243243553626
+      dk_sprites_17: 6888948444291033160
+      dk_sprites_170: -4592456823025687335
+      dk_sprites_171: -6359987285204010401
+      dk_sprites_172: 7349494474255838605
+      dk_sprites_173: 8462193554370634928
+      dk_sprites_174: -8328754817518552306
+      dk_sprites_175: -569104891439685337
+      dk_sprites_176: 7484980155016327696
+      dk_sprites_177: 7468448643632476243
+      dk_sprites_178: -8828429901360968033
+      dk_sprites_179: -3709140857524190345
+      dk_sprites_18: 743148243298683442
+      dk_sprites_180: 1037451369982623481
+      dk_sprites_181: 8056344686683652890
+      dk_sprites_182: 7856488951076122130
+      dk_sprites_183: -8898136701696459396
+      dk_sprites_184: -6663601937603865415
+      dk_sprites_185: 7016209764332420268
+      dk_sprites_186: -3087493456144635542
+      dk_sprites_187: 6087040837531903413
+      dk_sprites_188: -1867898880281421006
+      dk_sprites_189: 3044766102373622494
+      dk_sprites_19: 1084985317321333217
+      dk_sprites_190: 8862810032082365216
+      dk_sprites_191: 5267804008232795256
+      dk_sprites_192: 8072031655921581311
+      dk_sprites_193: 1438457433756562465
+      dk_sprites_194: -1838013748726358209
+      dk_sprites_195: -4817405155779189597
+      dk_sprites_196: 279042922315907168
+      dk_sprites_197: 9144865283246658299
+      dk_sprites_198: 1326099628112303421
+      dk_sprites_199: -2450992093542748669
+      dk_sprites_2: 6530576344638329861
+      dk_sprites_20: 8849721982083914087
+      dk_sprites_200: -5619883602150704687
+      dk_sprites_201: 7679612016525174910
+      dk_sprites_202: -5671963368935249508
+      dk_sprites_203: 6379653302559803259
+      dk_sprites_204: 325708865142854375
+      dk_sprites_205: -4684472104680698712
+      dk_sprites_206: 3025220427376889809
+      dk_sprites_207: 6469758680936787088
+      dk_sprites_208: 8156540503652367889
+      dk_sprites_209: 4729243064765651806
+      dk_sprites_21: 3382969474615091903
+      dk_sprites_210: 2926352037266343048
+      dk_sprites_211: -6693615449866373343
+      dk_sprites_212: 2812543515431338557
+      dk_sprites_213: 3190262588508819307
+      dk_sprites_214: 8116204064250930973
+      dk_sprites_215: -856819270721556449
+      dk_sprites_216: -2546059684118943068
+      dk_sprites_217: 1361684919499330053
+      dk_sprites_218: 6512639084318749099
+      dk_sprites_219: -2860685092443088333
+      dk_sprites_22: 3647201835004821285
+      dk_sprites_220: -6546336019531272410
+      dk_sprites_221: -7847690183175751644
+      dk_sprites_222: -3366011051713859920
+      dk_sprites_223: -718197087954264919
+      dk_sprites_224: -6620541928496871861
+      dk_sprites_225: -3714515036864794125
+      dk_sprites_226: 7613563164937187455
+      dk_sprites_227: 8980538906396423067
+      dk_sprites_228: 6374377275864407196
+      dk_sprites_229: -2371176086987312364
+      dk_sprites_23: 1904616234966377814
+      dk_sprites_230: -5670556200997756096
+      dk_sprites_231: -7446891237920582168
+      dk_sprites_232: 2033466442632802399
+      dk_sprites_233: -3033509771165980071
+      dk_sprites_234: -7081816579624538903
+      dk_sprites_235: -8479335201265252633
+      dk_sprites_236: -2784042743853833934
+      dk_sprites_237: -9048730110205470523
+      dk_sprites_238: -478926922731144290
+      dk_sprites_239: 4330103756966205950
+      dk_sprites_24: -8316457596899068312
+      dk_sprites_25: 3635931463299156197
+      dk_sprites_26: 6607111935383329561
+      dk_sprites_27: 8503635564505767939
+      dk_sprites_28: 820932600433138019
+      dk_sprites_29: 8550956741854565941
+      dk_sprites_3: 5570704928022752268
+      dk_sprites_30: -4331757430855177856
+      dk_sprites_31: 2493188252185445730
+      dk_sprites_32: -4282606354249263362
+      dk_sprites_33: 4683451223236578588
+      dk_sprites_34: -2813104956975903288
+      dk_sprites_35: 7630021761837033245
+      dk_sprites_36: -727690744602962320
+      dk_sprites_37: -6252284597135614851
+      dk_sprites_38: 8466045669152764833
+      dk_sprites_39: -3373788206932419899
+      dk_sprites_4: -4247329174255277915
+      dk_sprites_40: -4129132648294761504
+      dk_sprites_41: -3612430616208475133
+      dk_sprites_42: 2493114393229484924
+      dk_sprites_43: -6701686118268553192
+      dk_sprites_44: 8266140327358201309
+      dk_sprites_45: 310809412502091841
+      dk_sprites_46: 88297569005051080
+      dk_sprites_47: -4435950542274609991
+      dk_sprites_48: -1077222213577960085
+      dk_sprites_49: 1110897987793299961
+      dk_sprites_5: -5756246307658135576
+      dk_sprites_50: 1460220546747782174
+      dk_sprites_51: -2976130059040510325
+      dk_sprites_52: -4169564326845716455
+      dk_sprites_53: -341393176714781522
+      dk_sprites_54: -5515591480669684155
+      dk_sprites_55: -4219621214924950005
+      dk_sprites_56: 340300135590530440
+      dk_sprites_57: -1198471081451132438
+      dk_sprites_58: -7680324444418120747
+      dk_sprites_59: -2864388239087412128
+      dk_sprites_6: 476296213045958898
+      dk_sprites_60: -4246762040236885132
+      dk_sprites_61: -7406750707081718516
+      dk_sprites_62: -981035428244364298
+      dk_sprites_63: -1697409006529796839
+      dk_sprites_64: -655391713393793435
+      dk_sprites_65: -5418675754283161296
+      dk_sprites_66: -1829982083775819033
+      dk_sprites_67: -443151050775282885
+      dk_sprites_68: -5212632563806162824
+      dk_sprites_69: -8392257439015505991
+      dk_sprites_7: 8049372445659400491
+      dk_sprites_70: 6498293921777554952
+      dk_sprites_71: -1516395023642756352
+      dk_sprites_72: -8713478297944352705
+      dk_sprites_73: 262874551822085227
+      dk_sprites_74: -3077425519725192412
+      dk_sprites_75: -8128311450448243496
+      dk_sprites_76: -3763848534635497997
+      dk_sprites_77: 1293416131453499323
+      dk_sprites_78: -4876830751602235881
+      dk_sprites_79: 5277888113675300605
+      dk_sprites_8: 8399877646865614935
+      dk_sprites_80: -6669705064269276074
+      dk_sprites_81: -4954853789356158710
+      dk_sprites_82: 3587556091214033530
+      dk_sprites_83: 3857972305165623369
+      dk_sprites_84: 2633231295628461175
+      dk_sprites_85: -459243054580800144
+      dk_sprites_86: 6577823932860705703
+      dk_sprites_87: -705706362804544860
+      dk_sprites_88: -3623189087190002371
+      dk_sprites_89: -328041931987725475
+      dk_sprites_9: 5768758342797339315
+      dk_sprites_90: -6293754604617843085
+      dk_sprites_91: 4278157793344113408
+      dk_sprites_92: -6483304427501086803
+      dk_sprites_93: -8719335546456511218
+      dk_sprites_94: 8230745111818097032
+      dk_sprites_95: 7459488092726026987
+      dk_sprites_96: 1029818689342666331
+      dk_sprites_97: 7810532069340410757
+      dk_sprites_98: -5731574303478356780
+      dk_sprites_99: -380737830827706536
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
