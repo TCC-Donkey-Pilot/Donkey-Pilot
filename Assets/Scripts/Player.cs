@@ -44,27 +44,33 @@ public class Player : MonoBehaviour
 
     private void CheckCollision()
     {
-        grounded = false;
         nearLadder = false;
-        
+
+        float rayLength = 0.1f;
+        float halfWidth = collider.bounds.extents.x * 0.8f;
+        float bottomY = collider.bounds.min.y; // bottom of Mario's capsule collider
+
+        // Start rays slightly inside the collider to prevent losing contact on slopes
+        Vector2 originLeft = new Vector2(transform.position.x - halfWidth, bottomY + 0.05f);
+        Vector2 originRight = new Vector2(transform.position.x + halfWidth, bottomY + 0.05f);
+
+        RaycastHit2D hitLeft = Physics2D.Raycast(originLeft, Vector2.down, rayLength, LayerMask.GetMask("Ground"));
+        RaycastHit2D hitRight = Physics2D.Raycast(originRight, Vector2.down, rayLength, LayerMask.GetMask("Ground"));
+
+        grounded = hitLeft.collider != null || hitRight.collider != null;
+
+        // Check for ladder using OverlapBox
         Vector2 size = collider.bounds.size;
         size.y += 0.1f;
         size.x /= 2f;
         int amount = Physics2D.OverlapBoxNonAlloc(transform.position, size, 0f, results);
-        
+
         for (int i = 0; i < amount; i++)
         {
             GameObject hit = results[i].gameObject;
-
-            if (hit.layer == LayerMask.NameToLayer("Ground"))
+            if (hit.layer == LayerMask.NameToLayer("Ladder"))
             {
-                grounded = hit.transform.position.y < (transform.position.y - 0.5f);
-
-                Physics2D.IgnoreCollision(collider, results[i], !grounded);
-            }
-            else if (hit.layer == LayerMask.NameToLayer("Ladder"))
-            {
-               nearLadder = true;
+                nearLadder = true;
             }
         }
     }

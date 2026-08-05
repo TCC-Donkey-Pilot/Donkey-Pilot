@@ -171,12 +171,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57e1ad46b193a974ab35a1f6aa064e63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
+  jumpSprite: {fileID: 5570704928022752268, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   runSprites:
   - {fileID: -6530138247764876304, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: 6530576344638329861, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: 5570704928022752268, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: -4247329174255277915, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  climbingSprite: {fileID: 0}
+  climbingSprites: []
+  idleSprite: {fileID: 0}
   spriteIndex: 0
-  moveSpeed: 1
+  climbingSpriteIndex: 0
+  moveSpeed: 3
   jumpStrength: 1

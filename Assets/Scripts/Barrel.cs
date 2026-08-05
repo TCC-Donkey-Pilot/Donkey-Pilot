@@ -29,13 +29,45 @@ public class Barrel : MonoBehaviour
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
+{
+    if (collision.gameObject.layer == LayerMask.NameToLayer("Ground"))
     {
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Ground"))
+        falling = false;
+
+        float directionSign = 1f;
+        Vector2 rollDirection = Vector2.right;
+
+        PlatformGrid platform = collision.gameObject.GetComponent<PlatformGrid>();
+        if (platform != null)
         {
-            falling = false;
-            rigidbody.AddForce(collision.transform.right * moveSpeed, ForceMode2D.Impulse);
+            // Downhill direction is the direction along the platform's surface where world Y decreases
+            rollDirection = (platform.transform.right.y < 0f) ? (Vector2)platform.transform.right : (Vector2)(-platform.transform.right);
         }
+        else
+        {
+            // Fallback for non-PlatformGrid ground
+            Vector2 normal = collision.GetContact(0).normal;
+            if (normal.x < -0.01f)
+            {
+                directionSign = -1f; // Slanted down-left: roll left
+            }
+            else if (normal.x > 0.01f)
+            {
+                directionSign = 1f;  // Slanted down-right: roll right
+            }
+            else
+            {
+                // Flat surface: maintain current horizontal roll direction, default to right
+                directionSign = rigidbody.linearVelocity.x >= 0f ? 1f : -1f;
+            }
+
+            rollDirection = new Vector2(normal.y * directionSign, -normal.x * directionSign);
+        }
+
+        // Set velocity directly to prevent runaway acceleration from multiple quick collision bounces
+        rigidbody.linearVelocity = rollDirection * moveSpeed;
     }
+}
 
     private void OnCollisionExit2D(Collision2D collision)
     {
