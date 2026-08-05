@@ -1991,7 +1991,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 7.5
+  orthographic size: 11.78125
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -4122,10 +4122,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -4247329174255277915, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
     - target: {fileID: -3506494318081155882, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
-      propertyPath: 'runSprites.Array.data[3]'
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: -3506494318081155882, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
       propertyPath: climbingSprite.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -4147,11 +4143,11 @@ PrefabInstance:
       objectReference: {fileID: 8049372445659400491, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
     - target: {fileID: 3354587893426457577, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.6875
+      value: -5.866
       objectReference: {fileID: 0}
     - target: {fileID: 3354587893426457577, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -6.3125
+      value: -6.013
       objectReference: {fileID: 0}
     - target: {fileID: 3354587893426457577, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4204,6 +4200,14 @@ PrefabInstance:
     - target: {fileID: 8868962396398978716, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
       propertyPath: m_Size.x
       value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8868962396398978716, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
+      propertyPath: m_Size.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8868962396398978716, guid: 0181c302ae1af0d4d8b770983a17c0d3, type: 3}
+      propertyPath: m_Offset.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
