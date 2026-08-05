@@ -76,6 +76,32 @@ public class PlatformConverter : EditorWindow
             "OK");
     }
 
+    [MenuItem("Tools/Donkey Kong/Attach Script to Ladder Prefab")]
+    public static void AttachScriptToLadderPrefab()
+    {
+        string ladderPath = "Assets/Prefabs/Ladder.prefab";
+        GameObject ladderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ladderPath);
+        if (ladderPrefab != null)
+        {
+            if (ladderPrefab.GetComponent<LadderGrid>() == null)
+            {
+                Undo.RegisterCompleteObjectUndo(ladderPrefab, "Attach LadderGrid to Prefab");
+                ladderPrefab.AddComponent<LadderGrid>();
+                PrefabUtility.SavePrefabAsset(ladderPrefab);
+                Debug.Log("Ladder prefab asset updated successfully!");
+                EditorUtility.DisplayDialog("Success", "Ladder prefab asset has been successfully updated with the LadderGrid script!", "OK");
+            }
+            else
+            {
+                EditorUtility.DisplayDialog("Info", "Ladder prefab already has the LadderGrid script attached.", "OK");
+            }
+        }
+        else
+        {
+            EditorUtility.DisplayDialog("Error", "Could not find Ladder prefab at " + ladderPath, "OK");
+        }
+    }
+
 
 
     public static int MergeAdjacentPlatforms()

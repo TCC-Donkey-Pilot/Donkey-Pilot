@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5635765610500592894}
   - component: {fileID: 2364087873203883931}
   - component: {fileID: 5835989034518282270}
+  - component: {fileID: -6928224492690126243}
   m_Layer: 7
   m_Name: Ladder
   m_TagString: Untagged
@@ -139,3 +140,17 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.625, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &-6928224492690126243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8090855980222598195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5bc2754bfeace547b808f8e9a7ac9d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LadderGrid
+  height: 3
+  pixelsPerUnit: 16
