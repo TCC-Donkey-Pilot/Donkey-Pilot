@@ -25,6 +25,7 @@ public class Player : MonoBehaviour
     public float hitStunDuration = 1f;   // tempo total congelado/piscando, estilo arcade clássico
     public float hitBlinkInterval = 0.1f; // intervalo entre cada "piscada" do sprite
     public float invulnerabilityDuration = 1.5f; // tempo após o reset em que novos barris não acertam o Mario
+    public Sprite[] hitSprites; // animação tocada (em loop) durante o congelamento; opcional — sem sprites atribuídos, ele só pisca
 
     private bool grounded;
     private bool nearLadder;
@@ -185,14 +186,30 @@ public class Player : MonoBehaviour
         isStunned = true;
         direction = Vector2.zero; // trava a física: sem gravidade/movimento residual durante o congelamento
 
+        // Pausa a animação normal (correr/parado/pular) pra ela não competir pelo sprite
+        // com a animação de choque durante o congelamento.
+        CancelInvoke(nameof(AnimateSprite));
+
+        int hitSpriteIndex = 0;
         float elapsed = 0f;
         while (elapsed < hitStunDuration)
         {
             spriteRenderer.enabled = !spriteRenderer.enabled;
+
+            // A cada "piscada" visível, avança um frame da animação de choque (se houver sprites atribuídos)
+            if (spriteRenderer.enabled && hitSprites != null && hitSprites.Length > 0)
+            {
+                spriteRenderer.sprite = hitSprites[hitSpriteIndex % hitSprites.Length];
+                hitSpriteIndex++;
+            }
+
             yield return new WaitForSeconds(hitBlinkInterval);
             elapsed += hitBlinkInterval;
         }
         spriteRenderer.enabled = true;
+
+        // Retoma a animação normal antes do reset, pra ele já reaparecer com o sprite parado/correndo
+        InvokeRepeating(nameof(AnimateSprite), 1f / 12f, 1f / 12f);
 
         ResetToStart();
         isStunned = false;
