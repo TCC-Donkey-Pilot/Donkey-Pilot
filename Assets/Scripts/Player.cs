@@ -109,16 +109,11 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (isStunned)
+        if (isStunned || isInvulnerable)
         {
-            return; // já está na animação de reação, ignora novos contatos
-        }
-
-        if (isInvulnerable)
-        {
-            // Cobre o caso de um barril novo (que acabou de spawnar) encostar no Mario
-            // durante a invencibilidade: some dos que já estavam na cena são ignorados
-            // no início do período, mas este pode não estar na lista ainda.
+            // Já foi atingido (congelando/piscando) ou está na invencibilidade pós-reset:
+            // garante que esse barril — inclusive um que acabou de spawnar durante esse
+            // período — também não empurre fisicamente o Mario.
             IgnoreBarrelCollision(other, true);
             return;
         }
@@ -186,6 +181,11 @@ public class Player : MonoBehaviour
         isStunned = true;
         direction = Vector2.zero; // trava a física: sem gravidade/movimento residual durante o congelamento
 
+        // Ignora a colisão física com todos os barris já a partir do instante do choque —
+        // senão o barril que acabou de acertar o Mario continua empurrando ele pela cena
+        // enquanto a animação de congelamento/piscar roda, até o reset acontecer.
+        IgnoreAllCurrentBarrels(true);
+
         // Pausa a animação normal (correr/parado/pular) pra ela não competir pelo sprite
         // com a animação de choque durante o congelamento.
         CancelInvoke(nameof(AnimateSprite));
@@ -216,9 +216,9 @@ public class Player : MonoBehaviour
 
         // Invencibilidade: o Mario já responde ao input normalmente, mas não pode ser
         // atingido de novo até se afastar do ponto de spawn. O piscar continua como aviso visual,
-        // e a colisão física com os barris é desativada para ele conseguir "atravessá-los".
+        // e a colisão física com os barris (já ignorada desde o momento do choque) continua
+        // desativada até o fim dessa janela.
         isInvulnerable = true;
-        IgnoreAllCurrentBarrels(true);
 
         elapsed = 0f;
         while (elapsed < invulnerabilityDuration)
