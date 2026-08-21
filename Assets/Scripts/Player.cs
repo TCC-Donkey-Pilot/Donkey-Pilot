@@ -21,6 +21,9 @@ public class Player : MonoBehaviour
     public float moveSpeed = 1f;
     public float jumpStrength = 1f;
 
+    [Header("Detecção de escada")]
+    public float ladderProbeExtension = 0.15f; // margem extra abaixo dos pés pra detectar escadas cujo topo fica exatamente no nível da plataforma (necessário pra conseguir começar a descer)
+
     [Header("Reação ao ser atingido por um barril")]
     public float hitStunDuration = 1f;   // tempo total congelado/piscando, estilo arcade clássico
     public float hitBlinkInterval = 0.1f; // intervalo entre cada "piscada" do sprite
@@ -35,6 +38,9 @@ public class Player : MonoBehaviour
 
     private Vector3 startPosition; // posição inicial do Mario, usada para resetar ao colidir com um barril
     private readonly List<Collider2D> ignoredBarrelColliders = new List<Collider2D>(); // barris com colisão física desativada durante a invencibilidade
+
+    private Collider2D currentPlatformCollider; // plataforma em que o Mario está apoiado no momento (detectada pelo raycast de chão)
+    private Collider2D ignoredPlatformCollider; // plataforma com colisão temporariamente ignorada enquanto ele desce por uma escada
 
     private void Awake()
     {
@@ -73,17 +79,44 @@ public class Player : MonoBehaviour
         RaycastHit2D hitRight = Physics2D.Raycast(originRight, Vector2.down, rayLength, LayerMask.GetMask("Ground"));
 
         grounded = hitLeft.collider != null || hitRight.collider != null;
+        currentPlatformCollider = hitLeft.collider != null ? hitLeft.collider : hitRight.collider;
 
-        // Check for ladder using OverlapBox
+        // Check for ladder using OverlapBox.
+        // A caixa é esticada só pra baixo (não pros dois lados) — o topo continua exatamente
+        // no topo do collider do Mario, mas a base desce mais além dos pés. Isso é necessário
+        // porque o caso que falhava era justamente começar a DESCER: quando o Mario está parado
+        // em cima de uma plataforma cujo nível é exatamente o topo de uma escada, os dois
+        // colisores só se tocam (não chegam a se sobrepor de verdade), então a detecção antiga
+        // nunca via a escada e ele ficava preso sem conseguir descer.
         Vector2 size = collider.bounds.size;
-        size.y += 0.1f;
+        size.y += ladderProbeExtension;
         size.x /= 2f;
-        int amount = Physics2D.OverlapBoxNonAlloc(transform.position, size, 0f, results);
+        Vector2 probeCenter = (Vector2)transform.position - new Vector2(0f, ladderProbeExtension / 2f);
+        int amount = Physics2D.OverlapBoxNonAlloc(probeCenter, size, 0f, results);
+
+        float feetY = collider.bounds.min.y;
 
         for (int i = 0; i < amount; i++)
         {
-            GameObject hit = results[i].gameObject;
-            if (hit.layer == LayerMask.NameToLayer("Ladder"))
+            Collider2D hitCollider = results[i];
+            GameObject hit = hitCollider.gameObject;
+            if (hit.layer != LayerMask.NameToLayer("Ladder"))
+            {
+                continue;
+            }
+
+            // Se os pés do Mario já estão claramente dentro do colisor da escada (subindo, ou
+            // já no meio dela), não precisa validar mais nada — ele já está escalando de verdade.
+            float ladderTopY = hitCollider.bounds.max.y;
+            bool alreadyInsideLadder = feetY < ladderTopY - 0.01f;
+
+            // Senão, só é uma entrada válida por CIMA se o ponto de contato estiver perto do
+            // TOPO do colisor dessa escada especificamente — evita confundir com uma escada que
+            // só atravessa essa plataforma no meio do caminho (conectando outros dois níveis),
+            // sem abertura de verdade aqui (mesmo cuidado que já tomamos no Barrel.cs).
+            bool isValidTopEntry = Mathf.Abs(ladderTopY - feetY) <= ladderProbeExtension;
+
+            if (alreadyInsideLadder || isValidTopEntry)
             {
                 nearLadder = true;
             }
@@ -240,6 +273,14 @@ public class Player : MonoBehaviour
         direction = Vector2.zero;
         climbing = false;
 
+        // Segurança: se ele for resetado (ex: atingido por um barril) bem no meio de uma
+        // descida de escada, garante que a colisão com a plataforma ignorada volte ao normal.
+        if (ignoredPlatformCollider != null)
+        {
+            Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
+            ignoredPlatformCollider = null;
+        }
+
         transform.position = startPosition;
         rigidbody.position = startPosition;
     }
@@ -256,11 +297,24 @@ public class Player : MonoBehaviour
     float vertical = Input.GetAxis("Vertical");
 
     // só considera "escalando" se estiver perto da escada E pressionando pra cima/baixo
+    bool wasClimbing = climbing;
     climbing = nearLadder && vertical != 0f;
 
     if (climbing)
     {
         direction.y = vertical * moveSpeed;
+
+        // Ao começar a descer parado em cima da própria plataforma que serve de topo da
+        // escada, a física normalmente empurraria o Mario de volta pra cima — a plataforma
+        // é sólida por cima, exatamente pra sustentar quem está em pé nela. Por isso, no
+        // instante em que ele começa a descer, ignoramos a colisão com essa plataforma
+        // específica (mesma solução já usada pros barris em Barrel.cs) e restauramos assim
+        // que ele parar de escalar.
+        if (vertical < 0f && ignoredPlatformCollider == null && currentPlatformCollider != null)
+        {
+            Physics2D.IgnoreCollision(collider, currentPlatformCollider, true);
+            ignoredPlatformCollider = currentPlatformCollider;
+        }
     }
     else if (grounded && Input.GetButtonDown("Jump"))
     {
@@ -269,6 +323,14 @@ public class Player : MonoBehaviour
     else
     {
         direction += Physics2D.gravity * Time.deltaTime;
+    }
+
+    // Parou de escalar (chegou embaixo, chegou em cima, ou soltou o input no meio do
+    // caminho): restaura a colisão normal com a plataforma que tinha sido ignorada.
+    if (wasClimbing && !climbing && ignoredPlatformCollider != null)
+    {
+        Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
+        ignoredPlatformCollider = null;
     }
 
     direction.x = Input.GetAxis("Horizontal") * moveSpeed;
