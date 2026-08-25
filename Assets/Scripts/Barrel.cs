@@ -15,7 +15,7 @@ public class Barrel : MonoBehaviour
 
     [Header("Descida aleatória por escadas (estilo arcade clássico)")]
     [Range(0f, 1f)]
-    public float ladderDescendChance = 0.35f; // chance de descer a escada em vez de continuar rolando
+    public float ladderDescendChance = 0.75f; // Probabilidade dos barris descerem por uma escada 
     public float ladderDescendSpeed = 1.2f; // velocidade constante de descida pela escada
     public float ladderEntryTolerance = 0.3f; // margem pra considerar que o barril está no topo da escada (não no meio dela)
     private bool descendingLadder;
