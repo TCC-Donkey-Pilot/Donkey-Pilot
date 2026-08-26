@@ -175,7 +175,9 @@ MonoBehaviour:
   - {fileID: -8620265145807822285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: 8452527344585185, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: -143416056821190697, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  fallingSprites:
-  - {fileID: -8950109482659091966, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 3734991859396141840, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 78574261058125301, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  fallingSprites: []
+  ladderDescendChance: 0.75
+  ladderDescendSpeed: 1.2
+  ladderEntryTolerance: 0.3
+  fallHorizontalDamping: 0.3
+  groundedGraceTime: 0.08

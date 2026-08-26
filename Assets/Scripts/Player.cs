@@ -24,6 +24,10 @@ public class Player : MonoBehaviour
     [Header("Detecção de escada")]
     public float ladderProbeExtension = 0.15f; // margem extra abaixo dos pés pra detectar escadas cujo topo fica exatamente no nível da plataforma (necessário pra conseguir começar a descer)
 
+    [Header("Plataformas 'só por cima' (via código — não depende do Platform Effector 2D)")]
+    public float oneWayProbeExtraHeight = 1.2f; // até onde acima do Mario a checagem alcança, pra já ignorar a colisão com a próxima plataforma antes dele encostar nela
+    private readonly Collider2D[] oneWayResults = new Collider2D[8];
+
     [Header("Reação ao ser atingido por um barril")]
     public float hitStunDuration = 1f;   // tempo total congelado/piscando, estilo arcade clássico
     public float hitBlinkInterval = 0.1f; // intervalo entre cada "piscada" do sprite
@@ -47,7 +51,7 @@ public class Player : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         rigidbody = GetComponent<Rigidbody2D>();
         collider = GetComponent<Collider2D>();
-        results = new Collider2D[4];
+        results = new Collider2D[8];
 
         startPosition = transform.position;
     }
@@ -81,6 +85,8 @@ public class Player : MonoBehaviour
         grounded = hitLeft.collider != null || hitRight.collider != null;
         currentPlatformCollider = hitLeft.collider != null ? hitLeft.collider : hitRight.collider;
 
+        UpdateOneWayPlatformCollisions();
+
         // Check for ladder using OverlapBox.
         // A caixa é esticada só pra baixo (não pros dois lados) — o topo continua exatamente
         // no topo do collider do Mario, mas a base desce mais além dos pés. Isso é necessário
@@ -88,11 +94,19 @@ public class Player : MonoBehaviour
         // em cima de uma plataforma cujo nível é exatamente o topo de uma escada, os dois
         // colisores só se tocam (não chegam a se sobrepor de verdade), então a detecção antiga
         // nunca via a escada e ele ficava preso sem conseguir descer.
+        //
+        // Importante: filtramos por LayerMask("Ladder") diretamente na chamada. Sem isso, a caixa
+        // de checagem também captura qualquer BoxCollider2D de Ground que esteja sobreposto ali
+        // (bem mais provável agora, já que as 53 instâncias manuais de Platform.prefab ficam bem
+        // coladas umas nas outras) — como "results" tem tamanho fixo, esses colisores irrelevantes
+        // podiam encher o buffer inteiro e fazer a escada nem aparecer no resultado, impedindo o
+        // Mario de conseguir subir/descer nela.
         Vector2 size = collider.bounds.size;
         size.y += ladderProbeExtension;
         size.x /= 2f;
         Vector2 probeCenter = (Vector2)transform.position - new Vector2(0f, ladderProbeExtension / 2f);
-        int amount = Physics2D.OverlapBoxNonAlloc(probeCenter, size, 0f, results);
+        int ladderMask = LayerMask.GetMask("Ladder");
+        int amount = Physics2D.OverlapBoxNonAlloc(probeCenter, size, 0f, results, ladderMask);
 
         float feetY = collider.bounds.min.y;
 
@@ -120,6 +134,32 @@ public class Player : MonoBehaviour
             {
                 nearLadder = true;
             }
+        }
+    }
+
+    // Técnica clássica de tutorial pra plataforma "só por cima" feita via código, em vez de
+    // depender do Platform Effector 2D do Unity: enquanto o Mario NÃO está no chão (subindo),
+    // ignora a colisão com toda plataforma próxima, deixando ele atravessar por baixo livremente.
+    // Assim que ele pousa em cima de alguma (grounded = true), a colisão com o que estiver perto
+    // volta ao normal e ele fica apoiado igual antes. Usamos isso porque o Platform Effector 2D
+    // não estava aparecendo de forma confiável nas instâncias manuais do Platform.prefab — esse
+    // caminho não depende dele, é resolvido inteiramente aqui no código.
+    //
+    // A caixa de checagem cobre o Mario e se estende bastante pra cima (oneWayProbeExtraHeight)
+    // porque a colisão precisa ser ignorada ANTES dele encostar na próxima plataforma — se
+    // esperar até o contato físico acontecer, já é tarde.
+    private void UpdateOneWayPlatformCollisions()
+    {
+        int groundMask = LayerMask.GetMask("Ground");
+
+        Vector2 size = collider.bounds.size;
+        size.y += oneWayProbeExtraHeight;
+        Vector2 center = (Vector2)transform.position + new Vector2(0f, oneWayProbeExtraHeight / 2f);
+
+        int amount = Physics2D.OverlapBoxNonAlloc(center, size, 0f, oneWayResults, groundMask);
+        for (int i = 0; i < amount; i++)
+        {
+            Physics2D.IgnoreCollision(collider, oneWayResults[i], !grounded);
         }
     }
 
