@@ -7,9 +7,7 @@ public class Barrel : MonoBehaviour
 
     public float moveSpeed = 1f;
     public Sprite[] rollSprites;
-    public Sprite[] fallingSprites;
     private int spriteIndex;
-    private int fallingSpriteIndex;
     private bool falling = true; // Começa caindo ao spawnar
     private Vector2 rollDirection = Vector2.zero; // Direção de rolamento calculada
 
@@ -22,15 +20,16 @@ public class Barrel : MonoBehaviour
 
     [Header("Queda ao sair da borda de uma plataforma")]
     [Range(0f, 1f)]
-    public float fallHorizontalDamping = 0.3f; // fração da velocidade horizontal de rolagem mantida ao cair (0 = cai reto pra baixo, 1 = mantém o impulso atual)
+    public float fallHorizontalDamping = 0.6f; // fração da velocidade horizontal de rolagem mantida ao cair (0 = cai reto pra baixo, 1 = mantém o impulso atual)
 
-    [Header("Tolerância entre instâncias vizinhas de plataforma")]
-    public float groundedGraceTime = 0.08f; // tempo de tolerância antes de considerar queda de verdade
+    [Header("Detecção de chão (raycast, independente de eventos de colisão)")]
+    public float groundCheckDistance = 0.25f; // até onde checar chão abaixo do barril — precisa cobrir os "degraus" de poucos pixels entre plataformas vizinhas sem tratar isso como queda
+    [Range(0.1f, 1f)]
+    public float groundCheckWidthFactor = 0.7f; // fração da largura do collider usada nos dois pontos de checagem (esquerda/direita)
 
     private Collider2D collider; // próprio collider do barril
     private Collider2D currentPlatformCollider; // plataforma em que o barril está apoiado no momento
     private Collider2D ignoredPlatformCollider; // plataforma com colisão temporariamente ignorada durante a descida
-    private float ungroundedSince = -1f; // Time.time de quando perdeu contato com o chão (-1 = não está no ar aguardando)
 
     private void Awake()
     {
@@ -63,6 +62,10 @@ public class Barrel : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // A checagem de chão roda sempre, mesmo descendo escada — é o que detecta a hora de
+        // pousar na plataforma de baixo e encerrar a descida.
+        CheckGrounded();
+
         if (descendingLadder)
         {
             // Mantém velocidade de descida constante, sem deixar a gravidade acelerar o barril
@@ -70,15 +73,61 @@ public class Barrel : MonoBehaviour
             return;
         }
 
-        // Se ainda estiver dentro da janela de tolerância desde que perdeu contato com a
-        // plataforma, ainda não conta como "caindo de verdade" — só confirma a queda (e mostra
-        // a animação de queda) se continuar sem tocar nenhum chão depois desse tempinho.
-        // Isso evita o barril "piscar" pra animação de queda a cada emenda entre duas instâncias
-        // vizinhas do Platform.prefab (pequenos gaps/desalinhamentos entre colliders manuais).
-        if (!falling && ungroundedSince >= 0f && Time.time - ungroundedSince >= groundedGraceTime)
+        // Se não estiver caindo e tiver uma direção definida, força a velocidade constante ao longo da rampa
+        if (!falling && rollDirection != Vector2.zero)
         {
+            rigidbody.linearVelocity = rollDirection * moveSpeed;
+        }
+    }
+
+    // Verifica contato com o chão via raycast, em vez de depender de OnCollisionEnter2D/
+    // OnCollisionExit2D. Com as plataformas antigas (uma faixa contínua gerada pelo
+    // PlatformGrid.cs) os eventos de colisão eram suficientes, mas agora que o chão é composto
+    // por dezenas de instâncias separadas do Platform.prefab encostadas manualmente umas nas
+    // outras, qualquer micro-espaço ou instante sem contato físico entre duas instâncias vizinhas
+    // disparava Exit2D/Enter2D repetidamente — fazendo o barril "piscar" entre rolando e caindo
+    // mesmo estando sobre uma superfície contínua. O raycast tolera essa margem
+    // (groundCheckDistance) e não depende do timing exato dos eventos de física.
+    private void CheckGrounded()
+    {
+        int groundMask = LayerMask.GetMask("Ground");
+        float halfWidth = collider.bounds.extents.x * groundCheckWidthFactor;
+        float originY = collider.bounds.min.y + 0.02f; // começa a checagem um pouco dentro do collider
+
+        Vector2 originLeft = new Vector2(rigidbody.position.x - halfWidth, originY);
+        Vector2 originRight = new Vector2(rigidbody.position.x + halfWidth, originY);
+
+        RaycastHit2D hitLeft = Physics2D.Raycast(originLeft, Vector2.down, groundCheckDistance, groundMask);
+        RaycastHit2D hitRight = Physics2D.Raycast(originRight, Vector2.down, groundCheckDistance, groundMask);
+        RaycastHit2D hit = hitLeft.collider != null ? hitLeft : hitRight;
+
+        if (hit.collider != null)
+        {
+            if (falling)
+            {
+                falling = false;
+            }
+
+            // Só recalcula a direção quando realmente troca de plataforma (ou pousa pela
+            // primeira vez) — evita reprocessar isso a cada frame enquanto rola numa só instância.
+            if (hit.collider != currentPlatformCollider)
+            {
+                LandOnPlatform(hit.collider);
+
+                // "Encaixa" o barril exatamente em cima da superfície nova. Sem isso, ao descer um
+                // pequeno degrau de poucos pixels entre duas instâncias vizinhas de Platform.prefab,
+                // o canto do collider do barril podia bater de raspão na quina da próxima plataforma
+                // em vez de simplesmente escorregar por cima dela, dando a impressão de travar.
+                float halfHeight = collider.bounds.extents.y;
+                rigidbody.position = new Vector2(rigidbody.position.x, hit.point.y + halfHeight);
+            }
+        }
+        else if (!falling)
+        {
+            // Não há chão dentro da distância de tolerância: agora sim é queda de verdade.
             falling = true;
-            ungroundedSince = -1f;
+            rollDirection = Vector2.zero;
+            currentPlatformCollider = null;
 
             // Reduz o impulso horizontal herdado da rolagem ao confirmar a queda, pra cair mais
             // na vertical em vez de "voar" pra frente — evita precisar de uma barreira física só
@@ -87,12 +136,39 @@ public class Barrel : MonoBehaviour
             velocity.x *= fallHorizontalDamping;
             rigidbody.linearVelocity = velocity;
         }
+    }
 
-        // Se não estiver caindo e tiver uma direção definida, força a velocidade constante ao longo da rampa
-        if (!falling && rollDirection != Vector2.zero)
+    private void LandOnPlatform(Collider2D platformCollider)
+    {
+        descendingLadder = false; // chegou numa plataforma (seja rolando ou vindo de uma escada): volta a rolar
+
+        // Restaura a colisão com a plataforma anterior, caso tenha sido liberada pra descer uma escada
+        if (ignoredPlatformCollider != null)
         {
-            rigidbody.linearVelocity = rollDirection * moveSpeed;
+            Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
+            ignoredPlatformCollider = null;
         }
+
+        currentPlatformCollider = platformCollider;
+
+        // Se a plataforma tiver um PlatformRollDirection configurado manualmente (Left/Right),
+        // usa isso direto — necessário porque algumas plataformas manuais têm uma pequena
+        // rotação só de ajuste visual (pra encaixar no background), que não reflete de forma
+        // confiável a direção real de rolagem esperada ali.
+        PlatformRollDirection manualDirection = platformCollider.GetComponent<PlatformRollDirection>();
+        if (manualDirection != null && manualDirection.direction != RollDirectionOverride.Auto)
+        {
+            rollDirection = manualDirection.direction == RollDirectionOverride.Right ? Vector2.right : Vector2.left;
+        }
+        else
+        {
+            // Caso contrário, a direção vem da própria rotação (transform.right) do objeto da
+            // plataforma — não depende mais de ter um componente PlatformGrid.cs anexado.
+            Transform platformTransform = platformCollider.transform;
+            rollDirection = (platformTransform.right.y < 0f) ? (Vector2)platformTransform.right : (Vector2)(-platformTransform.right);
+        }
+
+        rigidbody.linearVelocity = rollDirection * moveSpeed;
     }
 
     // Enquanto está rolando numa plataforma, cada escada que o barril cruza tem uma chance
@@ -153,85 +229,20 @@ public class Barrel : MonoBehaviour
         rigidbody.linearVelocity = Vector2.down * ladderDescendSpeed;
     }
 
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Ground"))
-        {
-            falling = false;
-            ungroundedSince = -1f; // cancela qualquer contagem de tolerância pendente
-            descendingLadder = false; // chegou numa plataforma (seja rolando ou vindo de uma escada): volta a rolar
-
-            // Restaura a colisão com a plataforma anterior, caso tenha sido liberada pra descer uma escada
-            if (ignoredPlatformCollider != null)
-            {
-                Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
-                ignoredPlatformCollider = null;
-            }
-
-            currentPlatformCollider = collision.gameObject.GetComponent<Collider2D>();
-
-            // Se a plataforma tiver um PlatformRollDirection configurado manualmente (Left/Right),
-            // usa isso direto — necessário porque algumas plataformas manuais têm uma pequena
-            // rotação só de ajuste visual (pra encaixar no background), que não reflete de forma
-            // confiável a direção real de rolagem esperada ali.
-            PlatformRollDirection manualDirection = collision.gameObject.GetComponent<PlatformRollDirection>();
-            if (manualDirection != null && manualDirection.direction != RollDirectionOverride.Auto)
-            {
-                rollDirection = manualDirection.direction == RollDirectionOverride.Right ? Vector2.right : Vector2.left;
-            }
-            else
-            {
-                // Caso contrário, a direção vem da própria rotação (transform.right) do objeto da
-                // plataforma — não depende mais de ter um componente PlatformGrid.cs anexado.
-                // Isso importa porque as plataformas passaram a ser instâncias manuais do
-                // Platform.prefab (encaixadas nos espaços do novo fundo), sem esse script; usar o
-                // GetComponent<PlatformGrid>() como antes fazia isso sempre cair no fallback baseado
-                // na normal do contato, que ignora a inclinação de verdade da plataforma e rolava na
-                // direção errada (ou simplesmente mantinha a velocidade horizontal de chegada).
-                Transform platformTransform = collision.gameObject.transform;
-                rollDirection = (platformTransform.right.y < 0f) ? (Vector2)platformTransform.right : (Vector2)(-platformTransform.right);
-            }
-
-            // Set velocity directly to prevent runaway acceleration from multiple quick collision bounces
-            rigidbody.linearVelocity = rollDirection * moveSpeed;
-        }
-    }
-
-    private void OnCollisionExit2D(Collision2D collision)
-    {
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Ground"))
-        {
-            // Não assume queda de verdade ainda — só marca o instante em que perdeu contato.
-            // O FixedUpdate confirma a queda (e só aí aplica o amortecimento horizontal e troca
-            // pra animação de queda) se, depois de "groundedGraceTime", nenhum OnCollisionEnter2D
-            // novo tiver acontecido (ex: a próxima instância de Platform.prefab colada ao lado).
-            rollDirection = Vector2.zero;
-            if (ungroundedSince < 0f)
-            {
-                ungroundedSince = Time.time;
-            }
-        }
-    }
-
+    // Não existe mais uma animação de queda separada — o barril mantém o mesmo ciclo de sprites
+    // de rolagem o tempo todo (caindo, rolando ou descendo escada).
     private void AnimateSprite()
     {
-        if (falling || descendingLadder)
+        if (rollSprites == null || rollSprites.Length == 0)
         {
-            fallingSpriteIndex++;
-            if (fallingSpriteIndex >= fallingSprites.Length)
-            {
-                fallingSpriteIndex = 0;
-            }
-            spriteRenderer.sprite = fallingSprites[fallingSpriteIndex];
+            return;
         }
-        else
+
+        spriteIndex++;
+        if (spriteIndex >= rollSprites.Length)
         {
-            spriteIndex++;
-            if (spriteIndex >= rollSprites.Length)
-            {
-                spriteIndex = 0;
-            }
-            spriteRenderer.sprite = rollSprites[spriteIndex];
+            spriteIndex = 0;
         }
+        spriteRenderer.sprite = rollSprites[spriteIndex];
     }
 }
