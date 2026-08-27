@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5069513336058345416}
   - component: {fileID: 8797839287461823121}
   - component: {fileID: -495763432977059764}
+  - component: {fileID: 1932786931438312907}
   m_Layer: 0
   m_Name: barrel
   m_TagString: Untagged
@@ -171,13 +172,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Barrel
   moveSpeed: 4
-  rollSprites:
-  - {fileID: -8620265145807822285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 8452527344585185, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: -143416056821190697, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  fallingSprites: []
   ladderDescendChance: 0.75
   ladderDescendSpeed: 1.2
   ladderEntryTolerance: 0.3
   fallHorizontalDamping: 0.3
-  groundedGraceTime: 0.08
+  groundCheckDistance: 0.25
+  groundCheckWidthFactor: 0.7
+--- !u!114 &1932786931438312907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4348391589956630623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a1c4e2b8d3f4a5c9e0b1d2f3a4c5e6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarrelAnimator
+  rollSprites:
+  - {fileID: 1291280777498175056, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: -8620265145807822285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: 8452527344585185, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: -143416056821190697, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}

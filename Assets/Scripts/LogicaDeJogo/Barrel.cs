@@ -3,11 +3,8 @@ using UnityEngine;
 public class Barrel : MonoBehaviour
 {
     private new Rigidbody2D rigidbody;
-    private SpriteRenderer spriteRenderer;
 
     public float moveSpeed = 1f;
-    public Sprite[] rollSprites;
-    private int spriteIndex;
     private bool falling = true; // Começa caindo ao spawnar
     private Vector2 rollDirection = Vector2.zero; // Direção de rolamento calculada
 
@@ -34,7 +31,6 @@ public class Barrel : MonoBehaviour
     private void Awake()
     {
         rigidbody = GetComponent<Rigidbody2D>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
         collider = GetComponent<Collider2D>();
 
         // Cria um material de física sem atrito para deslizar suavemente com rotação Z travada
@@ -48,16 +44,6 @@ public class Barrel : MonoBehaviour
         {
             collider.sharedMaterial = frictionlessMaterial;
         }
-    }
-
-    private void OnEnable()
-    {
-        InvokeRepeating(nameof(AnimateSprite), 1f / 12f, 1f / 12f);
-    }
-
-    private void OnDisable()
-    {
-        CancelInvoke();
     }
 
     private void FixedUpdate()
@@ -227,22 +213,5 @@ public class Barrel : MonoBehaviour
         rigidbody.position = new Vector2(ladderX, rigidbody.position.y);
 
         rigidbody.linearVelocity = Vector2.down * ladderDescendSpeed;
-    }
-
-    // Não existe mais uma animação de queda separada — o barril mantém o mesmo ciclo de sprites
-    // de rolagem o tempo todo (caindo, rolando ou descendo escada).
-    private void AnimateSprite()
-    {
-        if (rollSprites == null || rollSprites.Length == 0)
-        {
-            return;
-        }
-
-        spriteIndex++;
-        if (spriteIndex >= rollSprites.Length)
-        {
-            spriteIndex = 0;
-        }
-        spriteRenderer.sprite = rollSprites[spriteIndex];
     }
 }
