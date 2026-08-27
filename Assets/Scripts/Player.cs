@@ -14,6 +14,7 @@ public class Player : MonoBehaviour
 
     private new Rigidbody2D rigidbody;
     private Collider2D collider;
+    private PlayerInput input; // Camada de Entrada — todo Input.* do jogador vem daqui, nunca direto
 
     private Collider2D[] results;
     private Vector2 direction;
@@ -51,7 +52,13 @@ public class Player : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         rigidbody = GetComponent<Rigidbody2D>();
         collider = GetComponent<Collider2D>();
+        input = GetComponent<PlayerInput>();
         results = new Collider2D[8];
+
+        if (input == null)
+        {
+            Debug.LogWarning($"{name}: nenhum PlayerInput encontrado — adicione esse componente no mesmo GameObject.");
+        }
 
         startPosition = transform.position;
     }
@@ -334,7 +341,7 @@ public class Player : MonoBehaviour
 
     CheckCollision();
 
-    float vertical = Input.GetAxis("Vertical");
+    float vertical = input.Vertical;
 
     // só considera "escalando" se estiver perto da escada E pressionando pra cima/baixo
     bool wasClimbing = climbing;
@@ -356,7 +363,7 @@ public class Player : MonoBehaviour
             ignoredPlatformCollider = currentPlatformCollider;
         }
     }
-    else if (grounded && Input.GetButtonDown("Jump"))
+    else if (grounded && input.JumpPressed)
     {
         direction = Vector2.up * jumpStrength;
     }
@@ -373,7 +380,7 @@ public class Player : MonoBehaviour
         ignoredPlatformCollider = null;
     }
 
-    direction.x = Input.GetAxis("Horizontal") * moveSpeed;
+    direction.x = input.Horizontal * moveSpeed;
 
     if (grounded)
     {
