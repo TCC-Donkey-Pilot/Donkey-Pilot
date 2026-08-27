@@ -5,16 +5,11 @@ using UnityEngine;
 public class Player : MonoBehaviour
 {
     private SpriteRenderer spriteRenderer;
-    public Sprite jumpSprite;
-    public Sprite[] runSprites;
-    public Sprite[] climbingSprites;
-    public Sprite idleSprite;
-    public int spriteIndex;
-    public int climbingSpriteIndex;
 
     private new Rigidbody2D rigidbody;
     private Collider2D collider;
     private PlayerInput input; // Camada de Entrada — todo Input.* do jogador vem daqui, nunca direto
+    private PlayerAnimator animator; // Camada de Apresentação — quem decide o sprite é ele, Player.cs só informa o estado
 
     private Collider2D[] results;
     private Vector2 direction;
@@ -53,6 +48,7 @@ public class Player : MonoBehaviour
         rigidbody = GetComponent<Rigidbody2D>();
         collider = GetComponent<Collider2D>();
         input = GetComponent<PlayerInput>();
+        animator = GetComponent<PlayerAnimator>();
         results = new Collider2D[8];
 
         if (input == null)
@@ -60,19 +56,13 @@ public class Player : MonoBehaviour
             Debug.LogWarning($"{name}: nenhum PlayerInput encontrado — adicione esse componente no mesmo GameObject.");
         }
 
+        if (animator == null)
+        {
+            Debug.LogWarning($"{name}: nenhum PlayerAnimator encontrado — adicione esse componente no mesmo GameObject.");
+        }
+
         startPosition = transform.position;
     }
-
-    private void OnEnable()
-    {
-        InvokeRepeating(nameof(AnimateSprite), 1f / 12f, 1f / 12f);
-    }
-
-    private void OnDisable()
-    {
-        CancelInvoke();
-    }
-    
 
     private void CheckCollision()
     {
@@ -268,7 +258,7 @@ public class Player : MonoBehaviour
 
         // Pausa a animação normal (correr/parado/pular) pra ela não competir pelo sprite
         // com a animação de choque durante o congelamento.
-        CancelInvoke(nameof(AnimateSprite));
+        animator.PauseAnimation();
 
         int hitSpriteIndex = 0;
         float elapsed = 0f;
@@ -289,7 +279,7 @@ public class Player : MonoBehaviour
         spriteRenderer.enabled = true;
 
         // Retoma a animação normal antes do reset, pra ele já reaparecer com o sprite parado/correndo
-        InvokeRepeating(nameof(AnimateSprite), 1f / 12f, 1f / 12f);
+        animator.ResumeAnimation();
 
         ResetToStart();
         isStunned = false;
@@ -387,6 +377,8 @@ public class Player : MonoBehaviour
         direction.y = Mathf.Max(direction.y, -1f);
     }
 
+    animator.SetState(climbing, grounded, direction.x);
+
     if (direction.x > 0f)
     {
         transform.eulerAngles = Vector3.zero;
@@ -400,34 +392,5 @@ public class Player : MonoBehaviour
     private void FixedUpdate()
     {
         rigidbody.MovePosition(rigidbody.position + direction * Time.fixedDeltaTime);
-    }
-
-    private void AnimateSprite()
-    {
-        if (climbing)
-        {
-            climbingSpriteIndex++;
-            if (climbingSpriteIndex >= climbingSprites.Length)
-            {
-                climbingSpriteIndex = 0;
-            }
-            spriteRenderer.sprite = climbingSprites[climbingSpriteIndex];
-        }else if (!grounded)
-        {
-            spriteRenderer.sprite = jumpSprite; // novo
-        }
-        else if (Mathf.Abs(direction.x) > 0.01f)
-        {
-            spriteIndex++;
-            if (spriteIndex >= runSprites.Length)
-            {
-                spriteIndex = 0;
-            }
-            spriteRenderer.sprite = runSprites[spriteIndex];
-        }
-        else
-        {
-            spriteRenderer.sprite = idleSprite; // novo: cobre o estado parado
-        }
     }
 }
