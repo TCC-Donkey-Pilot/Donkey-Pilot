@@ -1,11 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Player : MonoBehaviour
 {
-    private SpriteRenderer spriteRenderer;
-
     private new Rigidbody2D rigidbody;
     private Collider2D collider;
     private PlayerInput input; // Camada de Entrada — todo Input.* do jogador vem daqui, nunca direto
@@ -24,27 +20,22 @@ public class Player : MonoBehaviour
     public float oneWayProbeExtraHeight = 1.2f; // até onde acima do Mario a checagem alcança, pra já ignorar a colisão com a próxima plataforma antes dele encostar nela
     private readonly Collider2D[] oneWayResults = new Collider2D[8];
 
-    [Header("Reação ao ser atingido por um barril")]
-    public float hitStunDuration = 1f;   // tempo total congelado/piscando, estilo arcade clássico
-    public float hitBlinkInterval = 0.1f; // intervalo entre cada "piscada" do sprite
-    public float invulnerabilityDuration = 1.5f; // tempo após o reset em que novos barris não acertam o Mario
-    public Sprite[] hitSprites; // animação tocada (em loop) durante o congelamento; opcional — sem sprites atribuídos, ele só pisca
-
     private bool grounded;
     private bool nearLadder;
     private bool climbing;
-    private bool isStunned; // true durante a animação de choque com o barril (input/física ficam travados)
-    private bool isInvulnerable; // true logo após o reset: Mario já pode se mover, mas ainda não pode ser atingido de novo
+
+    // Congelamento de movimento: quem decide QUANDO congelar é o PlayerHealth (Lógica de
+    // Jogo) — o Player só sabe travar/destravar a própria física quando mandado, sem saber
+    // o motivo (choque com barril, ou qualquer outra coisa que precise disso no futuro).
+    public bool IsFrozen { get; private set; }
 
     private Vector3 startPosition; // posição inicial do Mario, usada para resetar ao colidir com um barril
-    private readonly List<Collider2D> ignoredBarrelColliders = new List<Collider2D>(); // barris com colisão física desativada durante a invencibilidade
 
     private Collider2D currentPlatformCollider; // plataforma em que o Mario está apoiado no momento (detectada pelo raycast de chão)
     private Collider2D ignoredPlatformCollider; // plataforma com colisão temporariamente ignorada enquanto ele desce por uma escada
 
     private void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
         rigidbody = GetComponent<Rigidbody2D>();
         collider = GetComponent<Collider2D>();
         input = GetComponent<PlayerInput>();
@@ -160,151 +151,21 @@ public class Player : MonoBehaviour
         }
     }
 
-    // Detecta o choque com um barril (colisão física normal)
-    private void OnCollisionEnter2D(Collision2D collision)
+    // Trava/destrava a física de movimento. Quem chama isso (ex: PlayerHealth durante o
+    // congelamento por choque com barril) não precisa saber nada sobre direction/rigidbody.
+    public void Freeze()
     {
-        TryHandleBarrelHit(collision.gameObject);
+        direction = Vector2.zero;
+        IsFrozen = true;
     }
 
-    // Cobre o caso do colisor do barril estar marcado como "Is Trigger"
-    private void OnTriggerEnter2D(Collider2D other)
+    public void Unfreeze()
     {
-        TryHandleBarrelHit(other.gameObject);
-    }
-
-    private void TryHandleBarrelHit(GameObject other)
-    {
-        if (other.GetComponent<Barrel>() == null)
-        {
-            return;
-        }
-
-        if (isStunned || isInvulnerable)
-        {
-            // Já foi atingido (congelando/piscando) ou está na invencibilidade pós-reset:
-            // garante que esse barril — inclusive um que acabou de spawnar durante esse
-            // período — também não empurre fisicamente o Mario.
-            IgnoreBarrelCollision(other, true);
-            return;
-        }
-
-        StartCoroutine(BarrelHitRoutine());
-    }
-
-    // Desativa (ou reativa) a colisão física entre o Mario e um barril específico,
-    // sem mexer no collider do Mario como um todo — assim ele continua apoiado
-    // normalmente nas plataformas/escadas enquanto "atravessa" os barris.
-    private void IgnoreBarrelCollision(GameObject barrelObject, bool ignore)
-    {
-        Collider2D barrelCollider = barrelObject.GetComponent<Collider2D>();
-        if (barrelCollider == null)
-        {
-            return;
-        }
-
-        Physics2D.IgnoreCollision(collider, barrelCollider, ignore);
-
-        if (ignore)
-        {
-            if (!ignoredBarrelColliders.Contains(barrelCollider))
-            {
-                ignoredBarrelColliders.Add(barrelCollider);
-            }
-        }
-        else
-        {
-            ignoredBarrelColliders.Remove(barrelCollider);
-        }
-    }
-
-    // Ignora a colisão com todos os barris já presentes na cena no instante em que
-    // a invencibilidade começa (cobre o caso do Mario resetar bem em cima de um barril).
-    private void IgnoreAllCurrentBarrels(bool ignore)
-    {
-        Barrel[] barrels = FindObjectsByType<Barrel>(FindObjectsSortMode.None);
-        foreach (Barrel barrel in barrels)
-        {
-            IgnoreBarrelCollision(barrel.gameObject, ignore);
-        }
-    }
-
-    // Reverte a ignorância de colisão para todos os barris marcados durante a invencibilidade
-    // (inclui tanto os pegos no início quanto os que apareceram depois).
-    private void RestoreBarrelCollisions()
-    {
-        foreach (Collider2D barrelCollider in ignoredBarrelColliders)
-        {
-            if (barrelCollider != null)
-            {
-                Physics2D.IgnoreCollision(collider, barrelCollider, false);
-            }
-        }
-
-        ignoredBarrelColliders.Clear();
-    }
-
-    // Congela o Mario no ponto do choque, faz o sprite piscar (efeito clássico de arcade),
-    // reposiciona ele no início e depois concede um tempo de invencibilidade para ele conseguir
-    // sair do lugar antes que outro barril possa acertá-lo de novo.
-    private IEnumerator BarrelHitRoutine()
-    {
-        isStunned = true;
-        direction = Vector2.zero; // trava a física: sem gravidade/movimento residual durante o congelamento
-
-        // Ignora a colisão física com todos os barris já a partir do instante do choque —
-        // senão o barril que acabou de acertar o Mario continua empurrando ele pela cena
-        // enquanto a animação de congelamento/piscar roda, até o reset acontecer.
-        IgnoreAllCurrentBarrels(true);
-
-        // Pausa a animação normal (correr/parado/pular) pra ela não competir pelo sprite
-        // com a animação de choque durante o congelamento.
-        animator.PauseAnimation();
-
-        int hitSpriteIndex = 0;
-        float elapsed = 0f;
-        while (elapsed < hitStunDuration)
-        {
-            spriteRenderer.enabled = !spriteRenderer.enabled;
-
-            // A cada "piscada" visível, avança um frame da animação de choque (se houver sprites atribuídos)
-            if (spriteRenderer.enabled && hitSprites != null && hitSprites.Length > 0)
-            {
-                spriteRenderer.sprite = hitSprites[hitSpriteIndex % hitSprites.Length];
-                hitSpriteIndex++;
-            }
-
-            yield return new WaitForSeconds(hitBlinkInterval);
-            elapsed += hitBlinkInterval;
-        }
-        spriteRenderer.enabled = true;
-
-        // Retoma a animação normal antes do reset, pra ele já reaparecer com o sprite parado/correndo
-        animator.ResumeAnimation();
-
-        ResetToStart();
-        isStunned = false;
-
-        // Invencibilidade: o Mario já responde ao input normalmente, mas não pode ser
-        // atingido de novo até se afastar do ponto de spawn. O piscar continua como aviso visual,
-        // e a colisão física com os barris (já ignorada desde o momento do choque) continua
-        // desativada até o fim dessa janela.
-        isInvulnerable = true;
-
-        elapsed = 0f;
-        while (elapsed < invulnerabilityDuration)
-        {
-            spriteRenderer.enabled = !spriteRenderer.enabled;
-            yield return new WaitForSeconds(hitBlinkInterval);
-            elapsed += hitBlinkInterval;
-        }
-        spriteRenderer.enabled = true;
-
-        RestoreBarrelCollisions();
-        isInvulnerable = false;
+        IsFrozen = false;
     }
 
     // Volta o Mario para a posição inicial. Público para poder ser chamado
-    // futuramente pelo sistema de vidas/game over.
+    // pelo PlayerHealth (ou futuramente por um sistema de vidas/game over).
     public void ResetToStart()
     {
         direction = Vector2.zero;
@@ -324,9 +185,9 @@ public class Player : MonoBehaviour
 
     private void Update()
 {
-    if (isStunned)
+    if (IsFrozen)
     {
-        return; // Mario fica congelado (sem ler input nem se mover) durante a reação ao barril
+        return; // travado por fora (ex: PlayerHealth durante a reação ao barril) — sem ler input nem se mover
     }
 
     CheckCollision();
