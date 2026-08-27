@@ -1,37 +1,49 @@
 using UnityEngine;
-using System.Collections;
 
+// Camada de Lógica de Jogo: escuta o evento do Spawner (barril criado) e manda o
+// DonkeyKongAnimator tocar a animação de arremesso. Não sabe nada sobre sprites —
+// isso é responsabilidade só do DonkeyKongAnimator (Camada de Apresentação).
 public class DonkeyKong : MonoBehaviour
 {
-    private SpriteRenderer spriteRenderer;
-    public Sprite idleSprite;
-    public Sprite[] throwSprites;
-    public float frameRate = 1f / 12f;
+    public Spawner spawner; // arraste o Spawner da cena aqui
+
+    private DonkeyKongAnimator animator;
 
     private void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
-    }
+        animator = GetComponent<DonkeyKongAnimator>();
 
-    private void Start()
-    {
-        spriteRenderer.sprite = idleSprite;
-    }
-
-    public void PlayThrowAnimation()
-    {
-        StopAllCoroutines(); // evita sobrepor se for chamado de novo antes de terminar
-        StartCoroutine(ThrowAnimationRoutine());
-    }
-
-    private IEnumerator ThrowAnimationRoutine()
-    {
-        foreach (Sprite frame in throwSprites)
+        if (animator == null)
         {
-            spriteRenderer.sprite = frame;
-            yield return new WaitForSeconds(frameRate);
+            Debug.LogWarning($"{name}: nenhum DonkeyKongAnimator encontrado — adicione esse componente no mesmo GameObject.");
         }
+    }
 
-        spriteRenderer.sprite = idleSprite; // volta pro parado ao final
+    private void OnEnable()
+    {
+        if (spawner != null)
+        {
+            spawner.OnBarrelSpawned += HandleBarrelSpawned;
+        }
+        else
+        {
+            Debug.LogWarning($"{name}: nenhum Spawner atribuído — a animação de arremesso não vai tocar automaticamente.");
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (spawner != null)
+        {
+            spawner.OnBarrelSpawned -= HandleBarrelSpawned;
+        }
+    }
+
+    private void HandleBarrelSpawned()
+    {
+        if (animator != null)
+        {
+            animator.PlayThrowAnimation();
+        }
     }
 }
