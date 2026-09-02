@@ -12,17 +12,29 @@ public class Player : MonoBehaviour
 
     public float moveSpeed = 1f;
     public float jumpStrength = 1f;
+    public float climbSpeed = 0.5f; // velocidade vertical ao subir/descer escada — separada do moveSpeed horizontal, pra poder deixar a escalada mais lenta e "pixel a pixel", como no jogo original
 
     [Header("Detecção de escada")]
     public float ladderProbeExtension = 0.15f; // margem extra abaixo dos pés pra detectar escadas cujo topo fica exatamente no nível da plataforma (necessário pra conseguir começar a descer)
+    public float ladderAlignmentTolerance = 0.03f; // margem de folga (em units) pra considerar o corpo do Mario alinhado com a largura da escada — sem isso, só a ponta do hitbox encostando já deixava subir, mesmo torto
 
     [Header("Plataformas 'só por cima' (via código — não depende do Platform Effector 2D)")]
     public float oneWayProbeExtraHeight = 1.2f; // até onde acima do Mario a checagem alcança, pra já ignorar a colisão com a próxima plataforma antes dele encostar nela
     private readonly Collider2D[] oneWayResults = new Collider2D[8];
 
+    [Header("Poses de escalada (visual, não afeta a física)")]
+    public float descendRevealDistance = 0.0625f; // quanto os pés precisam estar abaixo do topo da plataforma antes da pose de descida aparecer — antes disso ele ainda está, na prática, em pé nela
+    public float climbDownStartDistance = 0.2f; // depois de revelado, por quantos units a pose de "começando a descer" ainda toca antes de cair no ciclo normal de escalada
+    public float climbFinishDistance = 0.2f; // a partir de quantos units abaixo do topo da escada já mostra a pose de "acabando de subir"
+
     private bool grounded;
     private bool nearLadder;
-    private bool climbing;
+    private bool onLadder; // preso na escada — diferente de "se mexendo nela": uma vez preso, só solta quando realmente sai da área da escada (chegou no topo/base), soltar a seta no meio do caminho não derruba, igual no jogo original
+    private bool restingAtLadderEnd; // true depois que ele atravessa de vez uma ponta da escada (chegou no topo subindo, ou na base descendo) — trava nesse "descanso" até reengatar de propósito; não recalcula por posição/grounded a cada frame pra não oscilar bem na borda
+    private float? lastNearLadderTopY; // topo da escada relevante nesse frame — só válido enquanto nearLadder for true
+    private float? lastNearLadderBottomY; // base da mesma escada — só válido enquanto nearLadder for true
+    private const float LadderEndEpsilon = 0.02f; // folga (em units) pra considerar que os pés já chegaram numa ponta da escada (topo ou base), driblando arredondamento de pixel/física
+    private float? descendReferenceTopY; // topo da plataforma de onde ele começou a descer, capturado uma vez no início da descida
 
     // Congelamento de movimento: quem decide QUANDO congelar é o PlayerHealth (Lógica de
     // Jogo) — o Player só sabe travar/destravar a própria física quando mandado, sem saber
@@ -58,6 +70,8 @@ public class Player : MonoBehaviour
     private void CheckCollision()
     {
         nearLadder = false;
+        lastNearLadderTopY = null;
+        lastNearLadderBottomY = null;
 
         float rayLength = 0.1f;
         float halfWidth = collider.bounds.extents.x * 0.8f;
@@ -107,6 +121,21 @@ public class Player : MonoBehaviour
                 continue;
             }
 
+            // Só considera a escada se o corpo INTEIRO do Mario (largura completa do collider,
+            // não só um pedaço) estiver dentro da largura do colisor dela, com uma folga pequena
+            // pra arredondamento de pixel. Sem isso, só a ponta do hitbox encostando na escada
+            // já deixava subir, mesmo com o Mario claramente torto/fora do centro dela.
+            float marioLeft = collider.bounds.min.x;
+            float marioRight = collider.bounds.max.x;
+            float ladderLeft = hitCollider.bounds.min.x;
+            float ladderRight = hitCollider.bounds.max.x;
+            bool alignedWithLadder = marioLeft >= ladderLeft - ladderAlignmentTolerance && marioRight <= ladderRight + ladderAlignmentTolerance;
+
+            if (!alignedWithLadder)
+            {
+                continue;
+            }
+
             // Se os pés do Mario já estão claramente dentro do colisor da escada (subindo, ou
             // já no meio dela), não precisa validar mais nada — ele já está escalando de verdade.
             float ladderTopY = hitCollider.bounds.max.y;
@@ -121,6 +150,8 @@ public class Player : MonoBehaviour
             if (alreadyInsideLadder || isValidTopEntry)
             {
                 nearLadder = true;
+                lastNearLadderTopY = ladderTopY;
+                lastNearLadderBottomY = hitCollider.bounds.min.y;
             }
         }
     }
@@ -147,6 +178,20 @@ public class Player : MonoBehaviour
         int amount = Physics2D.OverlapBoxNonAlloc(center, size, 0f, oneWayResults, groundMask);
         for (int i = 0; i < amount; i++)
         {
+            // A plataforma que está sendo ignorada de propósito pra descer uma escada
+            // (ignoredPlatformCollider, controlada lá no Update()) não pode ser tocada aqui.
+            // Raycast NÃO respeita Physics2D.IgnoreCollision — então, nos primeiros frames
+            // da descida, o raycast de chão do CheckCollision() continua "vendo" essa mesma
+            // plataforma por baixo dela e grounded fica true por alguns frames mesmo com a
+            // colisão já ignorada. Sem este guard, esta função lia esse "grounded" falso e
+            // restaurava (IgnoreCollision(..., false)) a colisão que acabamos de desativar,
+            // travando o Mario bem no início da descida. Quem restaura de verdade essa
+            // plataforma é só o próprio bloco de escalada, quando o Mario sai da escada.
+            if (oneWayResults[i] == ignoredPlatformCollider)
+            {
+                continue;
+            }
+
             Physics2D.IgnoreCollision(collider, oneWayResults[i], !grounded);
         }
     }
@@ -169,7 +214,8 @@ public class Player : MonoBehaviour
     public void ResetToStart()
     {
         direction = Vector2.zero;
-        climbing = false;
+        onLadder = false;
+        restingAtLadderEnd = false;
 
         // Segurança: se ele for resetado (ex: atingido por um barril) bem no meio de uma
         // descida de escada, garante que a colisão com a plataforma ignorada volte ao normal.
@@ -177,6 +223,7 @@ public class Player : MonoBehaviour
         {
             Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
             ignoredPlatformCollider = null;
+            descendReferenceTopY = null;
         }
 
         transform.position = startPosition;
@@ -193,52 +240,159 @@ public class Player : MonoBehaviour
     CheckCollision();
 
     float vertical = input.Vertical;
+    float feetY = collider.bounds.min.y;
 
-    // só considera "escalando" se estiver perto da escada E pressionando pra cima/baixo
-    bool wasClimbing = climbing;
-    climbing = nearLadder && vertical != 0f;
+    bool wasOnLadder = onLadder;
 
-    if (climbing)
+    if (onLadder)
     {
-        direction.y = vertical * moveSpeed;
+        // Já estava preso: só solta quando a escada deixa de estar realmente ali (chegou no
+        // topo/base e saiu da área dela). Soltar a seta no meio do caminho NÃO derruba o
+        // Mario — ele só para no lugar e fica esperando o próximo comando, igual no jogo
+        // original, em vez de cair como acontecia antes.
+        onLadder = nearLadder;
+    }
+    else
+    {
+        // Só gruda na escada com um comando explícito de subir/descer — estar só perto dela
+        // não basta (senão ele grudaria sozinho ao passar por baixo, sem intenção nenhuma).
+        onLadder = nearLadder && vertical != 0f;
+    }
+
+    // Chegou numa ponta da escada (topo ou base)? Geometricamente essa posição é idêntica à
+    // de "prestes a entrar por ali" — só a direção do comando (ver abaixo) distingue os dois.
+    bool atTop = onLadder && lastNearLadderTopY.HasValue && feetY >= lastNearLadderTopY.Value - LadderEndEpsilon;
+    bool atBottom = onLadder && lastNearLadderBottomY.HasValue && feetY <= lastNearLadderBottomY.Value + LadderEndEpsilon;
+
+    if (!onLadder)
+    {
+        restingAtLadderEnd = false;
+    }
+    else
+    {
+        // Chegou numa ponta sem estar tentando ir além dela (subiu até o topo e não está
+        // pedindo pra descer; desceu até a base e não está pedindo pra subir — parado conta
+        // igual): trava esse "descanso" de propósito, numa decisão só. Não fica reavaliando
+        // por posição/grounded a cada frame, porque bem na borda esses dois podem oscilar por
+        // causa da física (o Mario assenta e afunda uns milímetros, sai da faixa, volta a
+        // entrar...) e isso fazia tanto a física quanto a pose piscarem sem parar entre
+        // "travado" e "livre", aparentando estar preso na animação de escalada mesmo sem
+        // realmente subir mais nada.
+        if (!restingAtLadderEnd && ((atTop && vertical >= 0f) || (atBottom && vertical <= 0f)))
+        {
+            restingAtLadderEnd = true;
+        }
+        // Reengatou de propósito a partir do descanso (desceu de novo no topo, subiu de novo
+        // na base): destrava já neste mesmo frame, senão o primeiro frame do comando novo
+        // ainda tentaria andar livre em vez de começar a escalar.
+        else if (restingAtLadderEnd && ((atTop && vertical < 0f) || (atBottom && vertical > 0f)))
+        {
+            restingAtLadderEnd = false;
+        }
+    }
+
+    // Só trava na escada (sem andar pros lados, só vertical) quando realmente está no meio
+    // dela OU reengatando por uma ponta — descansando numa ponta, ele fica livre pra andar e
+    // pular normalmente, mesmo continuando "alinhado" com a escada (pose parada ainda mostra
+    // isso, ver mais abaixo) até sair de vez do alinhamento.
+    bool lockedToLadder = onLadder && !restingAtLadderEnd;
+
+    // "Se movendo de verdade" na escada = travado nela E com um comando vertical que realmente
+    // vai ser respeitado (não um comando ignorado por já estar descansando numa ponta).
+    bool movingOnLadder = lockedToLadder && vertical != 0f;
+
+    if (lockedToLadder)
+    {
+        // Travado na escada não cai (sem gravidade) nem anda pros lados (sem isso ele saía do
+        // alinhamento sem querer) — só se move na vertical quando há comando.
+        direction.x = 0f;
+        direction.y = movingOnLadder ? vertical * climbSpeed : 0f;
 
         // Ao começar a descer parado em cima da própria plataforma que serve de topo da
         // escada, a física normalmente empurraria o Mario de volta pra cima — a plataforma
         // é sólida por cima, exatamente pra sustentar quem está em pé nela. Por isso, no
         // instante em que ele começa a descer, ignoramos a colisão com essa plataforma
         // específica (mesma solução já usada pros barris em Barrel.cs) e restauramos assim
-        // que ele parar de escalar.
+        // que ele sair da escada.
         if (vertical < 0f && ignoredPlatformCollider == null && currentPlatformCollider != null)
         {
             Physics2D.IgnoreCollision(collider, currentPlatformCollider, true);
             ignoredPlatformCollider = currentPlatformCollider;
+            descendReferenceTopY = currentPlatformCollider.bounds.max.y;
         }
-    }
-    else if (grounded && input.JumpPressed)
-    {
-        direction = Vector2.up * jumpStrength;
     }
     else
     {
-        direction += Physics2D.gravity * Time.deltaTime;
+        direction.x = input.Horizontal * moveSpeed;
+
+        if (grounded && input.JumpPressed)
+        {
+            direction = Vector2.up * jumpStrength;
+        }
+        else if (onLadder)
+        {
+            // Apoiado numa ponta da escada, sem comando que valha pra continuar nela — já
+            // está em pé numa plataforma de verdade, não precisa de gravidade nem de force
+            // vertical nenhuma.
+            direction.y = 0f;
+        }
+        else
+        {
+            direction += Physics2D.gravity * Time.deltaTime;
+        }
     }
 
-    // Parou de escalar (chegou embaixo, chegou em cima, ou soltou o input no meio do
-    // caminho): restaura a colisão normal com a plataforma que tinha sido ignorada.
-    if (wasClimbing && !climbing && ignoredPlatformCollider != null)
+    // Saiu de vez da escada (chegou embaixo, chegou em cima e andou pra outro lado, etc.):
+    // restaura a colisão normal com a plataforma que tinha sido ignorada.
+    if (wasOnLadder && !onLadder && ignoredPlatformCollider != null)
     {
         Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
         ignoredPlatformCollider = null;
+        descendReferenceTopY = null;
     }
-
-    direction.x = input.Horizontal * moveSpeed;
 
     if (grounded)
     {
         direction.y = Mathf.Max(direction.y, -1f);
     }
 
-    animator.SetState(climbing, grounded, direction.x);
+    ClimbVisualState climbVisual = ClimbVisualState.None;
+    if (onLadder)
+    {
+        if (!movingOnLadder)
+        {
+            // Parado sem comando: duas poses diferentes dependendo de ONDE ele parou.
+            // restingAtLadderEnd já sabe a diferença (é o mesmo flag que libera andar/pular).
+            climbVisual = restingAtLadderEnd ? ClimbVisualState.RestingAtLadderEnd : ClimbVisualState.OnLadderIdle;
+        }
+        else if (vertical < 0f)
+        {
+            // Descendo: só mostra alguma pose de escalada quando os pés já estão visivelmente
+            // abaixo do topo da plataforma de onde ele saiu — antes disso ele ainda está,
+            // na prática, em pé nela, e a pose aparecendo cedo demais ficava artificial. Logo
+            // depois disso, toca a pose de "começando a descer" por um trecho curto, antes de
+            // cair no ciclo normal de escalada.
+            bool stillOnPlatform = descendReferenceTopY.HasValue && feetY >= descendReferenceTopY.Value - descendRevealDistance;
+            if (stillOnPlatform)
+            {
+                climbVisual = ClimbVisualState.None;
+            }
+            else
+            {
+                bool startingDescend = descendReferenceTopY.HasValue && feetY >= descendReferenceTopY.Value - descendRevealDistance - climbDownStartDistance;
+                climbVisual = startingDescend ? ClimbVisualState.StartingClimbDown : ClimbVisualState.Climbing;
+            }
+        }
+        else
+        {
+            // Subindo: perto o suficiente do topo da escada, troca pra pose de "acabando de
+            // subir" em vez de continuar o ciclo normal — é o último passo antes de ficar em pé.
+            bool nearTop = lastNearLadderTopY.HasValue && feetY >= lastNearLadderTopY.Value - climbFinishDistance;
+            climbVisual = nearTop ? ClimbVisualState.FinishingClimbUp : ClimbVisualState.Climbing;
+        }
+    }
+
+    animator.SetState(climbVisual, grounded, direction.x);
 
     if (direction.x > 0f)
     {
