@@ -9,6 +9,13 @@ using UnityEngine;
 // usar outra instância deste componente, configurada com os nomes de eixo do segundo
 // jogador no Input Manager (ex: "Horizontal2", "Vertical2", "Jump2"), sem duplicar nada
 // da lógica de movimento do Player.cs.
+// Roda ANTES de qualquer outro script (Player.cs, PlayerHealth.cs, etc.) nesse mesmo frame.
+// Sem isso, a ordem de execução entre componentes do Unity não é garantida — se o Player.cs
+// rodasse primeiro, ele leria o JumpPressed ainda com o valor do frame anterior (esse método
+// só atualiza a propriedade aqui embaixo), perdendo o toque real do botão. Na prática isso se
+// via como precisar apertar espaço duas vezes pra pular: a primeira leitura vinha atrasada um
+// frame e "sumia", só a segunda pegava o valor certo.
+[DefaultExecutionOrder(-100)]
 public class PlayerInput : MonoBehaviour
 {
     [Header("Nomes dos eixos/botão (Project Settings > Input Manager)")]

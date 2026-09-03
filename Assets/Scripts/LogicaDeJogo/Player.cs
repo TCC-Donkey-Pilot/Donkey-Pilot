@@ -325,9 +325,21 @@ public class Player : MonoBehaviour
     {
         direction.x = input.Horizontal * moveSpeed;
 
-        if (grounded && input.JumpPressed)
+        // Descansando numa ponta da escada, ele já está em pé numa plataforma de verdade — por
+        // definição, mesmo que o raycast de chão (rente à escada, na borda) não pegue direito
+        // esse frame. Sem esse "ou", o pulo ficava recusado bem ali: ele conseguia andar pros
+        // lados (isso não depende de grounded), mas o botão de pular nunca disparava.
+        bool canJumpHere = grounded || restingAtLadderEnd;
+
+        if (canJumpHere && input.JumpPressed)
         {
             direction = Vector2.up * jumpStrength;
+
+            // Pulando a partir da escada, solta de vez — senão, ainda alinhado com ela, o
+            // próximo frame regrudava (onLadder = nearLadder) e zerava a velocidade vertical
+            // de novo ali embaixo, cancelando o pulo assim que ele saía do chão.
+            onLadder = false;
+            restingAtLadderEnd = false;
         }
         else if (onLadder)
         {
