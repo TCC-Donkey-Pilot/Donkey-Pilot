@@ -5,12 +5,20 @@ using UnityEngine;
 // atravessa essa linha (ou seja, sai da tela por baixo da última plataforma), disparamos
 // o aviso de saída e destruímos o barril.
 //
+// Essa mesma linha também é o "vão" que um Mario caindo por um buraco na plataforma acaba
+// atravessando — quando é ele quem entra aqui (não um barril), a reação é a mesma de ser
+// atingido por um barril: aciona o PlayerHealth.cs (Lógica de Jogo) pra congelar, piscar e
+// resetar pro início. Continua sendo esta mesma zona porque geometricamente é o ponto exato
+// em que "saiu da área jogável" pra qualquer um dos dois — não faz sentido duplicar isso numa
+// segunda zona só pro Mario.
+//
 // A posição e o tamanho são calculados automaticamente a partir da câmera principal, então
 // não é preciso ajustar manualmente pra cada resolução/proporção de tela — inclusive útil
 // caso a tela final do gabinete físico tenha uma proporção diferente da do editor.
 //
 // Este é o "gatilho" que futuramente vai avisar o sistema de comunicação com o Arduino/servo
-// motor pra liberar a esfera retida no tubo.
+// motor pra liberar a esfera retida no tubo (só na saída de barril — a queda do Mario não
+// mexe com a esfera física).
 [ExecuteAlways]
 [RequireComponent(typeof(BoxCollider2D))]
 public class BarrelExitZone : MonoBehaviour
@@ -95,16 +103,26 @@ public class BarrelExitZone : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         Barrel barrel = other.GetComponent<Barrel>();
-        if (barrel == null)
+        if (barrel != null)
         {
+            ExitedCount++;
+            Debug.Log($"[BarrelExitZone] Barril saiu da tela. Total até agora: {ExitedCount}");
+            OnBarrelExited?.Invoke(ExitedCount);
+
+            Destroy(other.gameObject);
             return;
         }
 
-        ExitedCount++;
-        Debug.Log($"[BarrelExitZone] Barril saiu da tela. Total até agora: {ExitedCount}");
-        OnBarrelExited?.Invoke(ExitedCount);
-
-        Destroy(other.gameObject);
+        // Não é um barril — se for o próprio Mario caindo por um vão sem plataforma embaixo,
+        // conta como a mesma "morte" de ser atingido por um barril. Quem sabe fazer a reação
+        // inteira (congelar/piscar/resetar) é o PlayerHealth — esta zona só avisa que ele saiu
+        // da área jogável, igual já faz com os barris.
+        PlayerHealth playerHealth = other.GetComponent<PlayerHealth>();
+        if (playerHealth != null)
+        {
+            Debug.Log("[BarrelExitZone] Mario caiu fora da área jogável.");
+            playerHealth.HandleFallOutOfBounds();
+        }
     }
 
     private void OnDrawGizmos()
