@@ -28,10 +28,13 @@ public class Barrel : MonoBehaviour
     private Collider2D currentPlatformCollider; // plataforma em que o barril está apoiado no momento
     private Collider2D ignoredPlatformCollider; // plataforma com colisão temporariamente ignorada durante a descida
 
+    private BarrelAnimator animator; // Apresentação: só avisada do estado, nunca lida por esta classe
+
     private void Awake()
     {
         rigidbody = GetComponent<Rigidbody2D>();
         collider = GetComponent<Collider2D>();
+        animator = GetComponent<BarrelAnimator>();
 
         // Cria um material de física sem atrito para deslizar suavemente com rotação Z travada
         PhysicsMaterial2D frictionlessMaterial = new PhysicsMaterial2D("FrictionlessBarrel")
@@ -127,6 +130,7 @@ public class Barrel : MonoBehaviour
     private void LandOnPlatform(Collider2D platformCollider)
     {
         descendingLadder = false; // chegou numa plataforma (seja rolando ou vindo de uma escada): volta a rolar
+        animator?.SetDescendingLadder(false); // avisa a Apresentação para voltar a ciclar o rollSprites
 
         // Restaura a colisão com a plataforma anterior, caso tenha sido liberada pra descer uma escada
         if (ignoredPlatformCollider != null)
@@ -198,6 +202,7 @@ public class Barrel : MonoBehaviour
     {
         descendingLadder = true;
         rollDirection = Vector2.zero;
+        animator?.SetDescendingLadder(true); // avisa a Apresentação para ciclar os ladderSprites
 
         // Libera a colisão com a plataforma em que está apoiado agora: como ela usa
         // PlatformEffector2D (sólida só por cima), a física empurraria o barril de volta
