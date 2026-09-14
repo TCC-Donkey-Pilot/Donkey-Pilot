@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7310284519630020001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7310284519630020002}
+  - component: {fileID: 7310284519630020003}
+  - component: {fileID: 7310284519630020004}
+  m_Layer: 0
+  m_Name: Elevator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7310284519630020002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310284519630020001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7310284519630020003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310284519630020001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d3bc4d6909043ffa4d154bfec6efd56, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ElevatorShaft
+  height: 6
+  pixelsPerUnit: 16
+  motorSprite: {fileID: -5910473751191533211, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  ropeWidthPixels: 2
+  ropeColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  sortingOrder: -1
+--- !u!114 &7310284519630020004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7310284519630020001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a0d8ebf1de9497592ba151669bc7c98, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Elevator
+  platformPrefab: {fileID: 468464897161083881, guid: c163dd93d60b4f74b910399e96a850c8, type: 3}
+  platformCount: 3
+  platformWidth: 1
+  speed: 1
+  crushContactTolerance: 0.02
