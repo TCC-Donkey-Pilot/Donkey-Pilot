@@ -66,5 +66,6 @@ MonoBehaviour:
   platformPrefab: {fileID: 468464897161083881, guid: c163dd93d60b4f74b910399e96a850c8, type: 3}
   platformCount: 3
   platformWidth: 1
+  direction: 0
   speed: 1
   crushContactTolerance: 0.02

@@ -60,7 +60,11 @@ Pasta reservada pra Fase 6 do plano de refatoração — a ponte com o microcont
 
 **`BarrelExitZone.cs`** — zona invisível abaixo da câmera que detecta quando um barril sai da tela, incrementa `ExitedCount` e dispara o evento estático `OnBarrelExited`. Já é o ponto de conexão pronto pra, no futuro, avisar o hardware que a esfera física correspondente pode ser liberada.
 
-**`Elevator.cs`** — cria as plataformas do elevador (instâncias do `Platform.prefab`, só em Play), faz elas descerem pela corda e voltarem pro topo quando chegam no motor de baixo. Também detecta quando uma plataforma esmaga o Mario — só quando ele está em pé em cima de um motor do elevador e encostando na plataforma (cabeça ou lateral) ao mesmo tempo — e avisa o `PlayerHealth.HandleCrushed()`. Os limites do percurso vêm do `ElevatorShaft.cs`, no mesmo GameObject.
+**`Elevator.cs`** — cria as plataformas do elevador (instâncias do `Platform.prefab`, só em Play), faz elas andarem pela corda no sentido do campo `direction` (Descendo/Subindo) e voltarem pro começo do percurso quando chegam no motor do outro lado. Também detecta o esmagamento e avisa o `PlayerHealth.HandleCrushed()`:
+- **Descendo:** o Mario está em pé em cima de um motor e encostando na plataforma (cabeça ou lateral) ao mesmo tempo.
+- **Subindo:** o Mario está em pé em cima da plataforma e a cabeça dele encosta no motor de cima ao mesmo tempo.
+
+Prefabs prontos: `Elevator.prefab` (descendo) e `ElevatorUp.prefab` (subindo). Os limites do percurso vêm do `ElevatorShaft.cs`, no mesmo GameObject.
 
 **`MovingPlatform.cs`** — marcador colocado em plataformas que se movem, com a velocidade atual delas. O `Player.cs` soma essa velocidade ao movimento do Mario enquanto ele está em pé em cima, pra ele não descolar da plataforma.
 
@@ -109,7 +113,7 @@ As Build Settings do projeto (`Tools > Build Settings`) hoje listam só `Assets/
 | Quando/como o DK arremessa | `LogicaDeJogo/DonkeyKong.cs` |
 | De quanto em quanto tempo nasce um barril | `LogicaDeJogo/Spawner.cs` |
 | O que acontece quando o barril some da tela | `LogicaDeJogo/BarrelExitZone.cs` |
-| Velocidade/quantidade de plataformas do elevador, esmagamento | `LogicaDeJogo/Elevator.cs` |
+| Sentido (subindo/descendo), velocidade/quantidade de plataformas do elevador, esmagamento | `LogicaDeJogo/Elevator.cs` |
 | Altura/visual do poço do elevador (motores e corda) | `Nivel/ElevatorShaft.cs` |
 | Qual sprite o Mario/DK/barril está mostrando | `Apresentacao/*Animator.cs` |
 | Layout físico de uma plataforma/escada (gerada) | `Nivel/PlatformGrid.cs` / `Nivel/LadderGrid.cs` |

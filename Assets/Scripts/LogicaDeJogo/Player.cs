@@ -189,6 +189,23 @@ public class Player : MonoBehaviour
 
     // Volta o Mario para a posição inicial. Público para poder ser chamado
     // pelo PlayerHealth (ou futuramente por um sistema de vidas/game over).
+    // Coloca o Mario com os pés exatamente na altura "feetY", sem mexer no X. Usado pelo
+    // Elevator.cs quando uma plataforma surge embaixo dele (ex: em pé no motor de baixo de um
+    // elevador subindo), pra ele ficar em cima dela e subir junto em vez de ser atravessado.
+    public void PlaceFeetAt(float feetY)
+    {
+        float offset = feetY - collider.bounds.min.y;
+        Vector2 newPosition = rigidbody.position + new Vector2(0f, offset);
+
+        rigidbody.position = newPosition;
+        transform.position = new Vector3(newPosition.x, newPosition.y, transform.position.z);
+
+        if (direction.y < 0f)
+        {
+            direction.y = 0f; // não "chega" já caindo com a gravidade acumulada
+        }
+    }
+
     public void ResetToStart()
     {
         direction = Vector2.zero;
