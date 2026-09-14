@@ -10,6 +10,10 @@ using UnityEngine;
 // As plataformas são instâncias normais do Platform.prefab, criadas só ao dar Play. Cada uma
 // ganha um Rigidbody2D Kinematic (pra física tratar o movimento de um collider que anda) e um
 // MovingPlatform (pra o Player.cs carregar o Mario junto quando ele estiver em cima).
+//
+// Diferente das plataformas normais da fase, as do elevador são SÓLIDAS por todos os lados: o
+// Mario bate a cabeça nelas e não consegue atravessar por baixo. Sem isso, pulando do motor de
+// baixo no momento certo, ele atravessava a plataforma que vinha descendo e subia nela.
 [RequireComponent(typeof(ElevatorShaft))]
 public class Elevator : MonoBehaviour
 {
@@ -39,6 +43,11 @@ public class Elevator : MonoBehaviour
 
     private readonly List<Collider2D> crushResults = new List<Collider2D>();
     private ContactFilter2D crushFilter;
+
+    // Pares (Mario, plataforma) com a colisão desligada por causa de um esmagamento. Como as
+    // plataformas do elevador são SolidGround, o Player.cs não religa essa colisão sozinho —
+    // então o próprio Elevator religa assim que os dois deixam de se encostar.
+    private readonly List<(Collider2D player, Collider2D platform)> ignoredCrushPairs = new List<(Collider2D, Collider2D)>();
 
     private void Awake()
     {
@@ -75,6 +84,16 @@ public class Elevator : MonoBehaviour
                 spriteRenderer.size = new Vector2(platformWidth, spriteRenderer.size.y);
             }
             platformCollider.size = new Vector2(platformWidth, platformCollider.size.y);
+
+            // Tira o "só por cima" das duas formas que ele existe nas plataformas:
+            //  - o PlatformEffector2D do Platform.prefab (one way), que deixa passar por baixo;
+            //  - a lógica do Player.cs, que desliga a colisão com plataformas enquanto o Mario
+            //    está no ar — o SolidGround faz o Player.cs deixar esta plataforma de fora.
+            platformCollider.usedByEffector = false;
+            if (platform.GetComponent<SolidGround>() == null)
+            {
+                platform.AddComponent<SolidGround>();
+            }
 
             Rigidbody2D body = platform.GetComponent<Rigidbody2D>();
             if (body == null)
@@ -125,6 +144,8 @@ public class Elevator : MonoBehaviour
         {
             return;
         }
+
+        RestoreCrushCollisions();
 
         float step = speed * Time.fixedDeltaTime;
 
@@ -185,7 +206,36 @@ public class Elevator : MonoBehaviour
             // Solta a colisão física com essa plataforma: ela continua descendo durante a
             // animação de morte e, sem isso, empurraria o Mario pra dentro do motor.
             Physics2D.IgnoreCollision(hit, platformCollider, true);
+            if (!ignoredCrushPairs.Contains((hit, platformCollider)))
+            {
+                ignoredCrushPairs.Add((hit, platformCollider));
+            }
+
             playerHealth.HandleCrushed();
+        }
+    }
+
+    // Religa a colisão Mario x plataforma desligada no esmagamento assim que eles não estão mais
+    // se encostando (a plataforma já passou por ele, ou ele já foi resetado pro início). Religar
+    // antes disso faria a física empurrar o Mario pra fora da plataforma de uma vez só.
+    private void RestoreCrushCollisions()
+    {
+        for (int i = ignoredCrushPairs.Count - 1; i >= 0; i--)
+        {
+            (Collider2D player, Collider2D platform) = ignoredCrushPairs[i];
+            if (player == null || platform == null)
+            {
+                ignoredCrushPairs.RemoveAt(i);
+                continue;
+            }
+
+            if (Physics2D.Distance(player, platform).distance <= crushContactTolerance)
+            {
+                continue;
+            }
+
+            Physics2D.IgnoreCollision(player, platform, false);
+            ignoredCrushPairs.RemoveAt(i);
         }
     }
 
