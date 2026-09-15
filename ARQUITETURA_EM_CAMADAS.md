@@ -18,11 +18,14 @@ Assets/Scripts/
 │   ├── Spawner.cs
 │   ├── BarrelExitZone.cs
 │   ├── Elevator.cs
-│   └── MovingPlatform.cs
+│   ├── MovingPlatform.cs
+│   ├── Fireball.cs
+│   └── FireballSpawner.cs
 ├── Apresentacao/
 │   ├── PlayerAnimator.cs
 │   ├── DonkeyKongAnimator.cs
-│   └── BarrelAnimator.cs
+│   ├── BarrelAnimator.cs
+│   └── FireballAnimator.cs
 └── Nivel/
     ├── PlatformGrid.cs
     ├── LadderGrid.cs
@@ -50,7 +53,7 @@ Pasta reservada pra Fase 6 do plano de refatoração — a ponte com o microcont
 
 **`Player.cs`** — hoje é, na prática, o "PlayerMovement": cuida só de física e movimento do Mario (andar, pular, escalar escada, detecção de chão/escada via raycast, e o mecanismo de plataforma "só por cima" feito em código com `Physics2D.IgnoreCollision`, no lugar do `Platform Effector 2D`, que não estava se comportando de forma confiável nas instâncias manuais do `Platform.prefab`). Expõe `Freeze()`/`Unfreeze()` e `ResetToStart()` pra quem precisar travar/reposicionar o Mario, sem saber o motivo.
 
-**`PlayerHealth.cs`** — detecta a colisão com barril e comanda a reação inteira (congelar, piscar, invencibilidade temporária, reset de posição), delegando a parte física pro `Player` e a parte visual pro `PlayerAnimator`.
+**`PlayerHealth.cs`** — detecta a colisão com barril e foguinho (Fireball) e comanda a reação inteira (congelar, piscar, invencibilidade temporária, reset de posição), delegando a parte física pro `Player` e a parte visual pro `PlayerAnimator`.
 
 **`Barrel.cs`** — só física e comportamento do barril: rolamento sobre as plataformas, chance de descer por escadas, detecção de chão por raycast (mesma razão do `Player.cs`: eventos de colisão eram pouco confiáveis com dezenas de instâncias manuais de `Platform.prefab` encostadas). Não sabe mais nada sobre sprite — essa parte foi extraída pro `BarrelAnimator.cs`.
 
@@ -68,13 +71,19 @@ Prefabs prontos: `Elevator.prefab` (descendo) e `ElevatorUp.prefab` (subindo). O
 
 **`MovingPlatform.cs`** — marcador colocado em plataformas que se movem, com a velocidade atual delas. O `Player.cs` soma essa velocidade ao movimento do Mario enquanto ele está em pé em cima, pra ele não descolar da plataforma.
 
+**`Fireball.cs`** — física e tomada de decisão autônoma do foguinho (IA): patrulha nas plataformas, inversão de sentido ao atingir bordas/paredes e decisão probabilística de subir/descer escadas. Notifica `FireballAnimator` sobre o estado visual.
+
+**`FireballSpawner.cs`** — controla o ponto de surgimento do foguinho na fornalha de carvão, suportando temporizador automático (MVP), tecla de teste (`F`) e limite máximo de instâncias ativas na tela.
+
 ## Apresentação
 
 **`PlayerAnimator.cs`** — decide qual sprite do Mario mostrar (parado/correndo/pulando/escalando/piscando por choque), a partir do estado que o `Player.cs`/`PlayerHealth.cs` empurram via `SetState()`/`BlinkHitFrame()`/etc. Não conhece input, física nem regra de jogo.
 
 **`DonkeyKongAnimator.cs`** — mesma ideia, só que pro DK: `idleSprite`/`throwSprites` e a coroutine de animação. Só sabe tocar `PlayThrowAnimation()`.
 
-**`BarrelAnimator.cs`** — cicla o `rollSprites` do barril. Mais simples que os outros dois animators porque o barril não tem estados diferentes de animação (rolando, caindo ou descendo escada usam sempre o mesmo ciclo de sprites), então não precisa de um `SetState()` — só liga/desliga o ciclo via `OnEnable`/`OnDisable`.
+**`BarrelAnimator.cs`** — cicla o `rollSprites` do barril e `ladderSprites` na descida de escada.
+
+**`FireballAnimator.cs`** — cicla os sprites da chama no chão (`fireSprites`) e os sprites de escalada de escada (`ladderSprites`), espelhando a orientação conforme a direção horizontal informada pelo `Fireball.cs`.
 
 ## Nivel
 

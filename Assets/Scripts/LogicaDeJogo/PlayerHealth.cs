@@ -43,21 +43,22 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Detecta o choque com um barril (colisão física normal)
+    // Detecta o choque com um barril ou foguinho (colisão física normal)
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        TryHandleBarrelHit(collision.gameObject);
+        TryHandleHazardHit(collision.gameObject);
     }
 
-    // Cobre o caso do colisor do barril estar marcado como "Is Trigger"
+    // Cobre o caso do colisor estar marcado como "Is Trigger"
     private void OnTriggerEnter2D(Collider2D other)
     {
-        TryHandleBarrelHit(other.gameObject);
+        TryHandleHazardHit(other.gameObject);
     }
 
-    private void TryHandleBarrelHit(GameObject other)
+    private void TryHandleHazardHit(GameObject other)
     {
-        if (other.GetComponent<Barrel>() == null)
+        bool isHazard = other.GetComponent<Barrel>() != null || other.GetComponent<Fireball>() != null;
+        if (!isHazard)
         {
             return;
         }
@@ -65,9 +66,8 @@ public class PlayerHealth : MonoBehaviour
         if (isStunned || isInvulnerable)
         {
             // Já foi atingido (congelando/piscando) ou está na invencibilidade pós-reset:
-            // garante que esse barril — inclusive um que acabou de spawnar durante esse
-            // período — também não empurre fisicamente o Mario.
-            IgnoreBarrelCollision(other, true);
+            // garante que esse obstáculo não empurre fisicamente o Mario.
+            IgnoreHazardCollision(other, true);
             return;
         }
 
@@ -103,52 +103,58 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(HitStunRoutine());
     }
 
-    // Desativa (ou reativa) a colisão física entre o Mario e um barril específico,
+    // Desativa (ou reativa) a colisão física entre o Mario e um obstáculo específico (barril ou foguinho),
     // sem mexer no collider do Mario como um todo — assim ele continua apoiado
-    // normalmente nas plataformas/escadas enquanto "atravessa" os barris.
-    private void IgnoreBarrelCollision(GameObject barrelObject, bool ignore)
+    // normalmente nas plataformas/escadas enquanto "atravessa" os perigos.
+    private void IgnoreHazardCollision(GameObject hazardObject, bool ignore)
     {
-        Collider2D barrelCollider = barrelObject.GetComponent<Collider2D>();
-        if (barrelCollider == null)
+        Collider2D hazardCollider = hazardObject.GetComponent<Collider2D>();
+        if (hazardCollider == null)
         {
             return;
         }
 
-        Physics2D.IgnoreCollision(collider, barrelCollider, ignore);
+        Physics2D.IgnoreCollision(collider, hazardCollider, ignore);
 
         if (ignore)
         {
-            if (!ignoredBarrelColliders.Contains(barrelCollider))
+            if (!ignoredBarrelColliders.Contains(hazardCollider))
             {
-                ignoredBarrelColliders.Add(barrelCollider);
+                ignoredBarrelColliders.Add(hazardCollider);
             }
         }
         else
         {
-            ignoredBarrelColliders.Remove(barrelCollider);
+            ignoredBarrelColliders.Remove(hazardCollider);
         }
     }
 
-    // Ignora a colisão com todos os barris já presentes na cena no instante em que
-    // a invencibilidade começa (cobre o caso do Mario resetar bem em cima de um barril).
+    // Ignora a colisão com todos os barris e foguinhos já presentes na cena no instante em que
+    // a invencibilidade começa (cobre o caso do Mario resetar bem em cima de um obstáculo).
     private void IgnoreAllCurrentBarrels(bool ignore)
     {
-        Barrel[] barrels = FindObjectsByType<Barrel>(FindObjectsSortMode.None);
+        Barrel[] barrels = FindObjectsByType<Barrel>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         foreach (Barrel barrel in barrels)
         {
-            IgnoreBarrelCollision(barrel.gameObject, ignore);
+            IgnoreHazardCollision(barrel.gameObject, ignore);
+        }
+
+        Fireball[] fireballs = FindObjectsByType<Fireball>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (Fireball fireball in fireballs)
+        {
+            IgnoreHazardCollision(fireball.gameObject, ignore);
         }
     }
 
-    // Reverte a ignorância de colisão para todos os barris marcados durante a invencibilidade
+    // Reverte a ignorância de colisão para todos os obstáculos marcados durante a invencibilidade
     // (inclui tanto os pegos no início quanto os que apareceram depois).
     private void RestoreBarrelCollisions()
     {
-        foreach (Collider2D barrelCollider in ignoredBarrelColliders)
+        foreach (Collider2D hazardCollider in ignoredBarrelColliders)
         {
-            if (barrelCollider != null)
+            if (hazardCollider != null)
             {
-                Physics2D.IgnoreCollision(collider, barrelCollider, false);
+                Physics2D.IgnoreCollision(collider, hazardCollider, false);
             }
         }
 
