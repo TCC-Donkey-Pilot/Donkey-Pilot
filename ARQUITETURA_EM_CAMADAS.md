@@ -17,6 +17,8 @@ Assets/Scripts/
 │   ├── DonkeyKong.cs
 │   ├── Spawner.cs
 │   ├── BarrelExitZone.cs
+│   ├── Elevator.cs
+│   ├── MovingPlatform.cs
 │   ├── Fireball.cs
 │   └── FireballSpawner.cs
 ├── Apresentacao/
@@ -28,9 +30,12 @@ Assets/Scripts/
     ├── PlatformGrid.cs
     ├── LadderGrid.cs
     ├── PlatformRollDirection.cs
+    ├── ElevatorShaft.cs
+    ├── SolidGround.cs
     └── Editor/
         ├── PlatformGridEditor.cs
         ├── LadderGridEditor.cs
+        ├── ElevatorShaftEditor.cs
         └── PlatformConverter.cs
 ```
 
@@ -58,6 +63,14 @@ Pasta reservada pra Fase 6 do plano de refatoração — a ponte com o microcont
 
 **`BarrelExitZone.cs`** — zona invisível abaixo da câmera que detecta quando um barril sai da tela, incrementa `ExitedCount` e dispara o evento estático `OnBarrelExited`. Já é o ponto de conexão pronto pra, no futuro, avisar o hardware que a esfera física correspondente pode ser liberada.
 
+**`Elevator.cs`** — cria as plataformas do elevador (instâncias do `Platform.prefab`, só em Play), faz elas andarem pela corda no sentido do campo `direction` (Descendo/Subindo) e voltarem pro começo do percurso quando chegam no motor do outro lado. Também detecta o esmagamento e avisa o `PlayerHealth.HandleCrushed()`:
+- **Descendo:** o Mario está em pé em cima de um motor e encostando na plataforma (cabeça ou lateral) ao mesmo tempo.
+- **Subindo:** o Mario está em pé em cima da plataforma e a cabeça dele encosta no motor de cima ao mesmo tempo.
+
+Prefabs prontos: `Elevator.prefab` (descendo) e `ElevatorUp.prefab` (subindo). Os limites do percurso vêm do `ElevatorShaft.cs`, no mesmo GameObject.
+
+**`MovingPlatform.cs`** — marcador colocado em plataformas que se movem, com a velocidade atual delas. O `Player.cs` soma essa velocidade ao movimento do Mario enquanto ele está em pé em cima, pra ele não descolar da plataforma.
+
 **`Fireball.cs`** — física e tomada de decisão autônoma do foguinho (IA): patrulha nas plataformas, inversão de sentido ao atingir bordas/paredes e decisão probabilística de subir/descer escadas. Notifica `FireballAnimator` sobre o estado visual.
 
 **`FireballSpawner.cs`** — controla o ponto de surgimento do foguinho na fornalha de carvão, suportando temporizador automático (MVP), tecla de teste (`F`) e limite máximo de instâncias ativas na tela.
@@ -82,7 +95,11 @@ Scripts de **construção/geração do cenário** — não são gameplay em si, 
 
 **`PlatformRollDirection.cs`** — não gera nada sozinho; é um "marcador" que força manualmente a direção de rolagem dos barris numa plataforma específica (`Auto`/`Left`/`Right`), lido pelo `Barrel.cs` (Lógica de Jogo). Existe porque, nas instâncias manuais de `Platform.prefab`, uma rotação pequena só de ajuste visual nem sempre indica a direção real de rolagem esperada ali.
 
-**`Editor/PlatformGridEditor.cs`** e **`Editor/LadderGridEditor.cs`** — alças visuais no Scene View (arrastar pra mudar largura/inclinação da plataforma, ou altura da escada) pros dois scripts acima. Só existem em tempo de Editor, não entram na build.
+**`ElevatorShaft.cs`** — monta o visual do poço do elevador: motor no topo (`dk_sprites_104`), o mesmo motor espelhado na base e a corda entre eles (sem collider). As peças são filhos gerados e não salvos na cena (a corda é um sprite criado em código). Os motores têm collider sólido (layer Ground + `SolidGround`), a corda não tem collider. Expõe `TravelTopY`/`TravelBottomY` e `MotorColliders` pro `Elevator.cs`. Usado pelo `Elevator.prefab`.
+
+**`SolidGround.cs`** — marcador pra um collider do layer Ground que deve ser sólido por todos os lados. O `Player.cs` pula esses colliders na lógica de plataforma "só por cima", então o Mario pisa, bate a cabeça e se choca pelas laterais. Usado nos motores do elevador.
+
+**`Editor/PlatformGridEditor.cs`**, **`Editor/LadderGridEditor.cs`** e **`Editor/ElevatorShaftEditor.cs`** — alças visuais no Scene View (arrastar pra mudar largura/inclinação da plataforma, altura da escada ou altura do poço do elevador) pros três scripts acima. Só existem em tempo de Editor, não entram na build.
 
 **`Editor/PlatformConverter.cs`** — ferramenta de menu (`Tools > Donkey Kong > ...`) pra converter objetos antigos em `PlatformGrid`/`LadderGrid` e mesclar plataformas adjacentes. Foi pensada pro fluxo antigo, de plataformas únicas e compridas geradas via `PlatformGrid` — hoje que o nível principal usa instâncias pequenas e manuais de `Platform.prefab` (pra encaixar no background do professor), esse conversor tende a ser usado com bem menos frequência do que antes. Não atrapalha ficar no projeto (é só um menu, não roda sozinho), mas vale saber que ele não reflete mais o fluxo de trabalho atual — pode ser útil de novo só se algum dia vocês voltarem a gerar plataformas longas via `PlatformGrid` em vez de posicionar `Platform.prefab` manualmente.
 
@@ -105,6 +122,8 @@ As Build Settings do projeto (`Tools > Build Settings`) hoje listam só `Assets/
 | Quando/como o DK arremessa | `LogicaDeJogo/DonkeyKong.cs` |
 | De quanto em quanto tempo nasce um barril | `LogicaDeJogo/Spawner.cs` |
 | O que acontece quando o barril some da tela | `LogicaDeJogo/BarrelExitZone.cs` |
+| Sentido (subindo/descendo), velocidade/quantidade de plataformas do elevador, esmagamento | `LogicaDeJogo/Elevator.cs` |
+| Altura/visual do poço do elevador (motores e corda) | `Nivel/ElevatorShaft.cs` |
 | Qual sprite o Mario/DK/barril está mostrando | `Apresentacao/*Animator.cs` |
 | Layout físico de uma plataforma/escada (gerada) | `Nivel/PlatformGrid.cs` / `Nivel/LadderGrid.cs` |
 | Forçar a direção do barril numa plataforma específica | `Nivel/PlatformRollDirection.cs` |

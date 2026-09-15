@@ -4,7 +4,8 @@ using UnityEngine;
 
 // Camada de Lógica de Jogo: cuida da reação do Mario a "perder" — seja atingido por um
 // barril, seja caindo fora da área jogável (mesmo vão embaixo da última plataforma onde os
-// barris são contados como "saíram da tela", ver BarrelExitZone.cs) — nos dois casos a reação
+// barris são contados como "saíram da tela", ver BarrelExitZone.cs), seja esmagado por uma
+// plataforma do elevador (ver Elevator.cs) — em todos os casos a reação
 // é idêntica: congela, pisca, reseta a posição e concede invencibilidade temporária. Delega a
 // parte física (travar/destravar movimento, reposicionar) pro Player (Movimento) e a parte
 // visual (piscar, trocar sprite) pro PlayerAnimator (Apresentação) — esta classe não move nem
@@ -79,6 +80,18 @@ public class PlayerHealth : MonoBehaviour
     // barril específico porque não existe um — por isso a rotina em si já era genérica o
     // suficiente pra ser reaproveitada aqui sem mudanças.
     public void HandleFallOutOfBounds()
+    {
+        TryStartHitStun();
+    }
+
+    // Chamado de fora (Elevator.cs) quando uma plataforma do elevador esmaga o Mario — mesma
+    // "morte" do barril e da queda no vão.
+    public void HandleCrushed()
+    {
+        TryStartHitStun();
+    }
+
+    private void TryStartHitStun()
     {
         if (isStunned || isInvulnerable)
         {

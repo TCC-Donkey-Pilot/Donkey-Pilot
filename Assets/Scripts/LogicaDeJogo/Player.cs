@@ -29,10 +29,24 @@ public class Player : MonoBehaviour
     // o motivo (choque com barril, ou qualquer outra coisa que precise disso no futuro).
     public bool IsFrozen { get; private set; }
 
+    // Lido pelo Elevator.cs pra saber se o Mario está apoiado em algo (e, portanto, sem pra
+    // onde fugir) quando uma plataforma desce em cima dele.
+    public bool IsGrounded => grounded;
+
+    // Lido pelo Elevator.cs: o Mario só é esmagado se estiver em pé em cima de um motor do
+    // elevador. Confere os dois pés, pra valer mesmo com só metade dele em cima do motor.
+    public bool IsStandingOn(Collider2D ground)
+    {
+        return grounded && ground != null && (groundColliderLeft == ground || groundColliderRight == ground);
+    }
+
     private Vector3 startPosition; // posição inicial do Mario, usada para resetar ao colidir com um barril
 
     private Collider2D currentPlatformCollider; // plataforma em que o Mario está apoiado no momento (detectada pelo raycast de chão)
     private Collider2D ignoredPlatformCollider; // plataforma com colisão temporariamente ignorada enquanto ele desce por uma escada
+    private MovingPlatform currentMovingPlatform; // preenchido quando a plataforma em que ele está apoiado se move (ex: elevador)
+    private Collider2D groundColliderLeft;  // o que o raycast do pé esquerdo encontrou (ou null)
+    private Collider2D groundColliderRight; // o que o raycast do pé direito encontrou (ou null)
 
     private void Awake()
     {
@@ -70,8 +84,11 @@ public class Player : MonoBehaviour
         RaycastHit2D hitLeft = Physics2D.Raycast(originLeft, Vector2.down, rayLength, LayerMask.GetMask("Ground"));
         RaycastHit2D hitRight = Physics2D.Raycast(originRight, Vector2.down, rayLength, LayerMask.GetMask("Ground"));
 
+        groundColliderLeft = hitLeft.collider;
+        groundColliderRight = hitRight.collider;
         grounded = hitLeft.collider != null || hitRight.collider != null;
         currentPlatformCollider = hitLeft.collider != null ? hitLeft.collider : hitRight.collider;
+        currentMovingPlatform = currentPlatformCollider != null ? currentPlatformCollider.GetComponent<MovingPlatform>() : null;
 
         UpdateOneWayPlatformCollisions();
 
@@ -147,6 +164,12 @@ public class Player : MonoBehaviour
         int amount = Physics2D.OverlapBoxNonAlloc(center, size, 0f, oneWayResults, groundMask);
         for (int i = 0; i < amount; i++)
         {
+            // Obstáculos sólidos (ex: motores do elevador) nunca são atravessados por baixo nem pelos lados
+            if (oneWayResults[i].GetComponent<SolidGround>() != null)
+            {
+                continue;
+            }
+
             Physics2D.IgnoreCollision(collider, oneWayResults[i], !grounded);
         }
     }
@@ -166,10 +189,30 @@ public class Player : MonoBehaviour
 
     // Volta o Mario para a posição inicial. Público para poder ser chamado
     // pelo PlayerHealth (ou futuramente por um sistema de vidas/game over).
+    // Coloca o Mario com os pés exatamente na altura "feetY", sem mexer no X. Usado pelo
+    // Elevator.cs quando uma plataforma surge embaixo dele (ex: em pé no motor de baixo de um
+    // elevador subindo), pra ele ficar em cima dela e subir junto em vez de ser atravessado.
+    public void PlaceFeetAt(float feetY)
+    {
+        float offset = feetY - collider.bounds.min.y;
+        Vector2 newPosition = rigidbody.position + new Vector2(0f, offset);
+
+        rigidbody.position = newPosition;
+        transform.position = new Vector3(newPosition.x, newPosition.y, transform.position.z);
+
+        if (direction.y < 0f)
+        {
+            direction.y = 0f; // não "chega" já caindo com a gravidade acumulada
+        }
+    }
+
     public void ResetToStart()
     {
         direction = Vector2.zero;
         climbing = false;
+        currentMovingPlatform = null;
+        groundColliderLeft = null;
+        groundColliderRight = null;
 
         // Segurança: se ele for resetado (ex: atingido por um barril) bem no meio de uma
         // descida de escada, garante que a colisão com a plataforma ignorada volte ao normal.
@@ -252,6 +295,14 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rigidbody.MovePosition(rigidbody.position + direction * Time.fixedDeltaTime);
+        // Em pé numa plataforma que se move (elevador), soma a velocidade dela à do Mario pra
+        // ele acompanhar a plataforma em vez de descolar dela a cada passo de física.
+        Vector2 platformVelocity = Vector2.zero;
+        if (!IsFrozen && grounded && !climbing && currentMovingPlatform != null)
+        {
+            platformVelocity = currentMovingPlatform.Velocity;
+        }
+
+        rigidbody.MovePosition(rigidbody.position + (direction + platformVelocity) * Time.fixedDeltaTime);
     }
 }
