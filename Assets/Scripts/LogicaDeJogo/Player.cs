@@ -244,6 +244,13 @@ public class Player : MonoBehaviour
 
     bool wasOnLadder = onLadder;
 
+    // Realmente apoiado em algo AGORA (não só o raycast batendo): exige que a colisão com a
+    // plataforma detectada não esteja sendo ignorada no momento. Sem esse "!GetIgnoreCollision",
+    // o raycast de chão (que não respeita Physics2D.IgnoreCollision, mesmo motivo já documentado
+    // em UpdateOneWayPlatformCollisions) contava como "grounded" mesmo enquanto ele ainda
+    // atravessava uma das dezenas de plataformas "só por cima" da fase no meio do pulo/queda.
+    bool trulyGrounded = grounded && currentPlatformCollider != null && !Physics2D.GetIgnoreCollision(collider, currentPlatformCollider);
+
     if (onLadder)
     {
         // Já estava preso: só solta quando a escada deixa de estar realmente ali (chegou no
@@ -254,9 +261,13 @@ public class Player : MonoBehaviour
     }
     else
     {
-        // Só gruda na escada com um comando explícito de subir/descer — estar só perto dela
-        // não basta (senão ele grudaria sozinho ao passar por baixo, sem intenção nenhuma).
-        onLadder = nearLadder && vertical != 0f;
+        // Só gruda na escada com um comando explícito de subir/descer, e só estando realmente
+        // apoiado em algo agora (chão de verdade ou descansando numa ponta de escada) — nunca
+        // no meio do ar. Recalculado do zero a cada frame (não uma flag "isJumping" com
+        // lifecycle próprio), então não há como ficar dessincronizado: se não está apoiado
+        // nesse instante, não gruda, ponto. Estar só perto da escada também não basta (senão
+        // ele grudaria sozinho ao passar por baixo, sem intenção nenhuma).
+        onLadder = (trulyGrounded || restingAtLadderEnd) && nearLadder && vertical != 0f;
     }
 
     // Chegou numa ponta da escada (topo ou base)? Geometricamente essa posição é idêntica à
@@ -337,7 +348,9 @@ public class Player : MonoBehaviour
 
             // Pulando a partir da escada, solta de vez — senão, ainda alinhado com ela, o
             // próximo frame regrudava (onLadder = nearLadder) e zerava a velocidade vertical
-            // de novo ali embaixo, cancelando o pulo assim que ele saía do chão.
+            // de novo ali embaixo, cancelando o pulo assim que ele saía do chão. Daqui em
+            // diante, "trulyGrounded" (ver início do Update) já impede regrudar em QUALQUER
+            // escada até ele realmente pousar em algo — não precisa de flag própria pra isso.
             onLadder = false;
             restingAtLadderEnd = false;
         }
