@@ -171,14 +171,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bb92cda639c9f24bb6da7811fa5ba62, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fireball
-  moveSpeed: 1.8
-  minChangeDirectionInterval: 3
-  maxChangeDirectionInterval: 6
-  ladderDecisionChance: 0.5
-  ladderClimbSpeed: 1.2
-  ladderTolerance: 0.25
+  moveSpeed: 2.4
+  initialDirection: 0
+  edgeCheckDistance: 0.3
+  edgeTurnCooldown: 0.35
+  minChangeDirectionInterval: 1.5
+  maxChangeDirectionInterval: 4
+  randomTurnChance: 0.65
+  ladderDecisionChance: 0.6
+  ladderClimbSpeed: 1.5
+  ladderEntryTolerance: 0.4
+  ladderCooldownAfterExit: 1.5
   groundCheckDistance: 0.25
-  edgeCheckForwardDistance: 0.2
+  groundCheckWidthFactor: 0.7
 --- !u!114 &8455152552942584486
 MonoBehaviour:
   m_ObjectHideFlags: 0

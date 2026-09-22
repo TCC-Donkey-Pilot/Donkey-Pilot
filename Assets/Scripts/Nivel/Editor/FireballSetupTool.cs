@@ -97,11 +97,9 @@ public static class FireballSetupTool
         }
 
         existingSpawner.fireballPrefab = prefabAsset;
-        existingSpawner.autoSpawn = true;
-        existingSpawner.initialDelay = 5f;
-        existingSpawner.spawnInterval = 12f;
-        existingSpawner.maxConcurrentFireballs = 2;
-        existingSpawner.debugSpawnKey = KeyCode.F;
+        existingSpawner.barrelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/barrel.prefab");
+        existingSpawner.launchKey = KeyCode.F;
+        existingSpawner.fireballInitialDirection = Fireball.InitialDirection.Left;
 
         EditorUtility.SetDirty(existingSpawner);
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());

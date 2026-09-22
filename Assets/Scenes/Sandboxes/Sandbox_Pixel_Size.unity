@@ -1219,12 +1219,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21b2bdddc805aec4f92f1b9e10d1fcb1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FireballSpawner
+  barrelPrefab: {fileID: 4348391589956630623, guid: ba0ecc6f696474446835bc52dcf45e13, type: 3}
   fireballPrefab: {fileID: 8737343224633072743, guid: cf9c6f930e1d0f342b14e8604cdab00f, type: 3}
-  autoSpawn: 1
-  initialDelay: 5
-  spawnInterval: 12
-  maxConcurrentFireballs: 2
-  debugSpawnKey: 102
+  launchKey: 102
+  fireballInitialDirection: 0
+  fireballSpawnDelay: 0.5
 --- !u!4 &272176404
 Transform:
   m_ObjectHideFlags: 0
