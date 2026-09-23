@@ -1,83 +1,92 @@
-using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 
-// Camada de Lógica de Jogo: controla o surgimento dos foguinhos a partir da
-// fornalha de carvão. Suporta disparo automático periódico, acionamento via
-// tecla de teste (F), direção inicial configurável e limite opcional de instâncias.
+// Camada de Lógica de Jogo: controla o lançamento de barris e o surgimento
+// do foguinho a partir da fornalha de carvão (fogueira).
+// - Ao teclar F: instancia um barril a partir da fornalha.
+// - No PRIMEIRO lançamento de barril: spawna o foguinho logo após o barril (com delay configurável).
+// - Lançamentos subsequentes geram apenas o barril (o foguinho não repete).
+// - Sem spawn automático temporizado.
 public class FireballSpawner : MonoBehaviour
 {
-    [Header("Prefab")]
+    [Header("Prefabs")]
+    public GameObject barrelPrefab;
     public GameObject fireballPrefab;
 
-    [Header("Configuração de Spawn Automático")]
-    public bool autoSpawn = true;
-    public float initialDelay = 4f;
-    public float spawnInterval = 10f;
+    [Header("Controles")]
+    public KeyCode launchKey = KeyCode.F;
 
-    [Header("Direção Inicial do Foguinho")]
-    public Fireball.InitialDirection initialDirection = Fireball.InitialDirection.Left;
+    [Header("Configuração do Foguinho")]
+    public Fireball.InitialDirection fireballInitialDirection = Fireball.InitialDirection.Left;
+    [Tooltip("Tempo de espera (em segundos) após o lançamento do barril para o foguinho emergir da fornalha")]
+    public float fireballSpawnDelay = 0.5f;
 
-    [Header("Controle de Limite de Instâncias")]
-    public bool limitConcurrentFireballs = false; // Por padrão desligado para facilitar testes livres
-    public int maxConcurrentFireballs = 3;
+    private bool hasSpawnedFireball = false;
 
-    [Header("Tecla de Teste / Debug")]
-    public KeyCode debugSpawnKey = KeyCode.F;
-
-    private readonly List<GameObject> activeFireballs = new List<GameObject>();
-
-    private void Start()
+    private void Awake()
     {
-        if (autoSpawn)
+#if UNITY_EDITOR
+        if (barrelPrefab == null)
         {
-            InvokeRepeating(nameof(TryAutoSpawn), initialDelay, spawnInterval);
+            barrelPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/barrel.prefab");
         }
+        if (fireballPrefab == null)
+        {
+            fireballPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Fireball.prefab");
+        }
+#endif
     }
 
     private void Update()
     {
-        // Limpa instâncias destruídas
-        activeFireballs.RemoveAll(item => item == null);
-
-        // Tecla de atalho para testes
-        if (Input.GetKeyDown(debugSpawnKey))
+        if (Input.GetKeyDown(launchKey))
         {
-            SpawnFireball();
+            LaunchFromFurnace();
         }
     }
 
-    private void TryAutoSpawn()
+    // Acionado ao pressionar a tecla configurada (F) ou externamente
+    public void LaunchFromFurnace()
     {
-        SpawnFireball();
+        // 1. Spawna o barril imediatamente na fogueira
+        if (barrelPrefab != null)
+        {
+            Instantiate(barrelPrefab, transform.position, Quaternion.identity);
+            Debug.Log("[FireballSpawner] Barril lançado pela fogueira!");
+        }
+        else
+        {
+            Debug.LogWarning("[FireballSpawner] Prefab do Barril não atribuído!");
+        }
+
+        // 2. No primeiro lançamento, agenda o surgimento do foguinho logo após o barril
+        if (!hasSpawnedFireball)
+        {
+            hasSpawnedFireball = true;
+            StartCoroutine(SpawnFireballDelayed(fireballSpawnDelay));
+        }
     }
 
-    // Método público para gerar o foguinho na fornalha
-    public void SpawnFireball()
+    private IEnumerator SpawnFireballDelayed(float delay)
     {
-        activeFireballs.RemoveAll(item => item == null);
-
-        if (limitConcurrentFireballs && activeFireballs.Count >= maxConcurrentFireballs)
+        if (delay > 0f)
         {
-            Debug.Log($"[FireballSpawner] Limite atingido ({maxConcurrentFireballs}).");
-            return;
+            yield return new WaitForSeconds(delay);
         }
 
-        if (fireballPrefab == null)
+        if (fireballPrefab != null)
         {
-            Debug.LogWarning("[FireballSpawner] Prefab do Fireball não foi atribuído no Inspector!");
-            return;
+            GameObject newFireball = Instantiate(fireballPrefab, transform.position, Quaternion.identity);
+            Fireball fbComponent = newFireball.GetComponent<Fireball>();
+            if (fbComponent != null)
+            {
+                fbComponent.initialDirection = fireballInitialDirection;
+            }
+            Debug.Log("[FireballSpawner] Primeiro barril lançado: foguinho saindo da fogueira após o barril!");
         }
-
-        GameObject newFireball = Instantiate(fireballPrefab, transform.position, Quaternion.identity);
-        
-        // Aplica a direção inicial configurada no spawner
-        Fireball fbComponent = newFireball.GetComponent<Fireball>();
-        if (fbComponent != null)
+        else
         {
-            fbComponent.initialDirection = initialDirection;
+            Debug.LogWarning("[FireballSpawner] Prefab do Foguinho não atribuído!");
         }
-
-        activeFireballs.Add(newFireball);
-        Debug.Log($"[FireballSpawner] Foguinho gerado! Total ativos: {activeFireballs.Count}");
     }
 }

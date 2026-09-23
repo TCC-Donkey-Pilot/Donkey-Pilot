@@ -71,9 +71,9 @@ Prefabs prontos: `Elevator.prefab` (descendo) e `ElevatorUp.prefab` (subindo). O
 
 **`MovingPlatform.cs`** — marcador colocado em plataformas que se movem, com a velocidade atual delas. O `Player.cs` soma essa velocidade ao movimento do Mario enquanto ele está em pé em cima, pra ele não descolar da plataforma.
 
-**`Fireball.cs`** — física e tomada de decisão autônoma do foguinho (IA): patrulha nas plataformas, inversão de sentido ao atingir bordas/paredes e decisão probabilística de subir/descer escadas. Notifica `FireballAnimator` sobre o estado visual.
+**`Fireball.cs`** — física e tomada de decisão autônoma do foguinho (IA): patrulha nas plataformas com velocidade aumentada, inversão de sentido ao detectar beiradas (não cai para fora do mapa) e paredes, alta imprevisibilidade com viradas aleatórias frequentes, subida e descida de escadas com proteção anti-travamento. Notifica `FireballAnimator` sobre o estado visual.
 
-**`FireballSpawner.cs`** — controla o ponto de surgimento do foguinho na fornalha de carvão, suportando temporizador automático (MVP), tecla de teste (`F`) e limite máximo de instâncias ativas na tela.
+**`FireballSpawner.cs`** — controla o ponto de lançamento na fornalha de carvão (fogueira): ao teclar `F`, lança um barril e, no primeiro lançamento, instancia o foguinho junto ao barril. Sem spawn automático temporizado.
 
 ## Apresentação
 
