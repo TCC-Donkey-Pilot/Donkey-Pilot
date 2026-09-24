@@ -43,6 +43,7 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
             serialPort = new SerialPort(portName, baudRate)
             {
                 ReadTimeout = readTimeoutMs,
+                WriteTimeout = readTimeoutMs,
                 NewLine = "\n",
                 DtrEnable = true,
                 RtsEnable = true
@@ -113,7 +114,19 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
                 break;
 
             default:
-                Debug.LogWarning($"[SerialBallCommunication] Mensagem desconhecida: '{message}'");
+                // Linha de debug de calibração do sketch ("LEITURA:680") -- só pra
+                // acompanhar os valores do sensor sem virar um monte de aviso de
+                // "mensagem desconhecida". Remover/ignorar quando a calibração religar
+                // o Serial.println(leitura) puro no sketch, ou quando a linha de debug
+                // for desligada de novo lá.
+                if (message.StartsWith("LEITURA:"))
+                {
+                    Debug.Log($"[SerialBallCommunication] {message}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[SerialBallCommunication] Mensagem desconhecida: '{message}'");
+                }
                 break;
         }
     }
@@ -129,6 +142,7 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
         try
         {
             serialPort.WriteLine("RELEASE_BALL");
+            Debug.Log("[SerialBallCommunication] RELEASE_BALL enviado.");
         }
         catch (Exception e)
         {

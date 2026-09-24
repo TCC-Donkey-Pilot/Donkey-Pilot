@@ -23,6 +23,12 @@
  * passa direto pelo sensor, não fica fisicamente presa esperando o servo abrir. Este
  * sketch serve pra validar a integração Arduino <-> Unity (mensagens chegando nos dois
  * sentidos), não o mecanismo físico final de retenção/fila de esferas.
+ *
+ * Calibração automática: os limiares do sensor não são fixos, são calculados sozinhos a
+ * cada boot/reset (calibrarSensor(), chamada em setup()), a partir de uma leitura "livre"
+ * medida na hora. Isso adapta o sensor à luz ambiente e à distância atual sem precisar
+ * editar o código toda vez -- MAS exige que o caminho do sensor esteja livre no instante
+ * em que o Arduino liga/reseta (o que acontece toda vez que o Unity conecta).
  */
 
 #include <Servo.h>
@@ -31,14 +37,22 @@ const int pinoEmissor = 8;
 const int pinoReceptor = A0;
 const int pinoServo = 9;
 
-// Dois limiares (histerese) em vez de um só: acima de limiarBloqueado conta como esfera
-// bloqueando o feixe, abaixo de limiarLivre conta como feixe livre de novo. Entre os
-// dois fica uma "faixa morta" que evita ficar alternando por causa de ruído da leitura
-// perto da borda. Recalibrar aqui sempre que a distância emissor/receptor mudar --
-// meça o "livre" e o "com esfera" com a linha de debug (Serial.println(leitura), logo
-// abaixo) e escolha um valor no meio de cada faixa, com folga.
-const int limiarBloqueado = 850;
-const int limiarLivre = 750;
+// Em vez de limiares fixos, o Arduino mede sozinho a leitura "livre" assim que liga
+// (calibrarSensor(), chamada em setup()) e calcula os dois limiares a partir dela. Isso
+// faz o sensor se adaptar à luz ambiente e à distância atual do sensor automaticamente a
+// cada boot/reset, em vez de depender de um número fixo calibrado numa sessão específica
+// -- já vimos a leitura "livre" variar bastante entre sessões (270, depois 680, depois
+// 700) só por causa de luz/realinhamento, e isso quebrava os limiares fixos.
+//
+// IMPORTANTE: como a calibração assume que o caminho está livre no instante do boot,
+// não pode ter nada bloqueando o sensor quando o Arduino liga/reseta (o que acontece
+// toda vez que o Unity conecta, por causa do DtrEnable). Se tiver uma esfera parada ali
+// bem na hora do boot, a calibração sai errada.
+const int margemBloqueado = 150;  // esfera deve elevar a leitura pelo menos isso acima do "livre" medido no boot
+const int margemLivre = 60;       // volta a considerar "livre" quando cair a esse tanto acima do "livre" medido no boot
+
+int limiarBloqueado;
+int limiarLivre;
 
 const int anguloTravado = 0;       // AJUSTAR na Etapa 6, quando o mecanismo existir
 const int anguloLiberado = 90;     // AJUSTAR na Etapa 6, quando o mecanismo existir
@@ -78,7 +92,26 @@ void setup() {
   meuServo.write(anguloTravado);
 
   Serial.begin(9600);
+
+  calibrarSensor();
+
   Serial.println("READY");
+}
+
+// Mede a leitura "livre" (várias amostras, com o caminho do sensor desobstruído) e
+// calcula os dois limiares em cima dela. Ver comentário de margemBloqueado/margemLivre.
+void calibrarSensor() {
+  const int amostras = 20;
+  long soma = 0;
+
+  for (int i = 0; i < amostras; i++) {
+    soma += analogRead(pinoReceptor);
+    delay(5);
+  }
+
+  int baseLivre = soma / amostras;
+  limiarBloqueado = baseLivre + margemBloqueado;
+  limiarLivre = baseLivre + margemLivre;
 }
 
 void loop() {
@@ -95,12 +128,13 @@ void verificarSensor() {
   }
 
   int leitura = analogRead(pinoReceptor);
-  // Serial.println(leitura);  // debug de calibração -- religar só se precisar recalibrar
-                                // limiarBloqueado/limiarLivre (ex: mudou a distância do
-                                // sensor). Desligado agora porque manda uma linha por
-                                // volta do loop() sem parar, o que o Unity não separa de
-                                // BALL_DETECTED/READY e loga como "mensagem desconhecida"
-                                // a cada uma -- enche o Console e disfarça o que importa.
+
+  // Debug -- religar as duas linhas abaixo pra acompanhar a leitura ao vivo (ex: pra
+  // conferir se a calibração automática do boot ficou razoável, ou ajustar
+  // margemBloqueado/margemLivre). O prefixo "LEITURA:" faz o Unity mostrar isso de forma
+  // legível em vez de "mensagem desconhecida" (ver SerialBallCommunication.HandleMessage).
+  // Serial.print("LEITURA:");
+  // Serial.println(leitura);
 
   bool podeDetectar = (millis() - marcaDeteccao) > cooldownDeteccao;
 

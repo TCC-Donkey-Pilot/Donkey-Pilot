@@ -40,6 +40,7 @@ public class BallReleaseBridge : MonoBehaviour
 
     private void HandleBarrelExited(int totalExited)
     {
+        Debug.Log($"[BallReleaseBridge] Barril saiu da tela (total {totalExited}) — pedindo liberação de esfera.");
         communication?.SendReleaseBall();
     }
 }
