@@ -1,26 +1,29 @@
 using System.Collections;
 using UnityEngine;
 
-// Camada de Lógica de Jogo: controla o lançamento de barris e o surgimento
-// do foguinho a partir da fornalha de carvão (fogueira).
-// - Ao teclar F: instancia um barril a partir da fornalha.
+// Camada de Lógica de Jogo: controla o lançamento de barris e o surgimento do foguinho a
+// partir da fornalha de carvão (fogueira).
+// - Ao detectar uma esfera na chaminé da fornalha: instancia um barril.
 // - No PRIMEIRO lançamento de barril: spawna o foguinho logo após o barril (com delay configurável).
 // - Lançamentos subsequentes geram apenas o barril (o foguinho não repete).
-// - Sem spawn automático temporizado.
+// - Sem spawn automático temporizado, sem leitura de tecla própria — quem detecta a esfera
+//   (real ou simulada, via MockBallCommunication) é a Comunicação, ver Comunicacao/.
 public class FireballSpawner : MonoBehaviour
 {
     [Header("Prefabs")]
     public GameObject barrelPrefab;
     public GameObject fireballPrefab;
 
-    [Header("Controles")]
-    public KeyCode launchKey = KeyCode.F;
+    [Header("Comunicação")]
+    [Tooltip("Arraste um componente que implemente IBallCommunication (ex: MockBallCommunication)")]
+    public MonoBehaviour communicationSource;
 
     [Header("Configuração do Foguinho")]
     public Fireball.InitialDirection fireballInitialDirection = Fireball.InitialDirection.Left;
     [Tooltip("Tempo de espera (em segundos) após o lançamento do barril para o foguinho emergir da fornalha")]
     public float fireballSpawnDelay = 0.5f;
 
+    private IBallCommunication communication;
     private bool hasSpawnedFireball = false;
 
     private void Awake()
@@ -35,18 +38,32 @@ public class FireballSpawner : MonoBehaviour
             fireballPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Fireball.prefab");
         }
 #endif
-    }
 
-    private void Update()
-    {
-        if (Input.GetKeyDown(launchKey))
+        communication = communicationSource as IBallCommunication;
+        if (communication == null)
         {
-            LaunchFromFurnace();
+            Debug.LogError($"{name}: 'communicationSource' precisa implementar IBallCommunication (ex: MockBallCommunication).");
         }
     }
 
-    // Acionado ao pressionar a tecla configurada (F) ou externamente
-    public void LaunchFromFurnace()
+    private void OnEnable()
+    {
+        if (communication != null)
+        {
+            communication.OnFireballBallDetected += LaunchFromFurnace;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (communication != null)
+        {
+            communication.OnFireballBallDetected -= LaunchFromFurnace;
+        }
+    }
+
+    // Acionado quando a chaminé da fornalha detecta uma esfera.
+    private void LaunchFromFurnace()
     {
         // 1. Spawna o barril imediatamente na fogueira
         if (barrelPrefab != null)

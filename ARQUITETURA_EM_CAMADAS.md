@@ -9,7 +9,10 @@ Assets/Scripts/
 ├── Entrada/
 │   └── PlayerInput.cs
 ├── Comunicacao/
-│   └── (vazia por enquanto — ver README dentro da pasta)
+│   ├── IBallCommunication.cs
+│   ├── MockBallCommunication.cs
+│   ├── BallReleaseBridge.cs
+│   └── SerialBallCommunication.cs (ainda não implementada — ver README dentro da pasta)
 ├── LogicaDeJogo/
 │   ├── Player.cs
 │   ├── PlayerHealth.cs
@@ -47,7 +50,15 @@ Assets/Scripts/
 
 ## Comunicação
 
-Pasta reservada pra Fase 6 do plano de refatoração — a ponte com o microcontrolador (esfera física detectada por sensor óptico → mensagem serial → evento no jogo). Ainda não existe nenhum arquivo aqui porque o hardware do TCC2 ainda não foi construído; o design já está pronto (`IBallCommunication`/`MockBallCommunication`/`SerialBallCommunication`, entregues no chat) e só depende de implementar quando o Arduino existir. Detalhes no README dentro da própria pasta.
+Ponte com o microcontrolador (esfera física detectada por sensor IR → mensagem serial → evento no jogo). O hardware (Arduino Uno + sensores IR + servos) ainda está em bring-up isolado (fora do Unity, em `Hardware/Arduino/`), então por enquanto quem implementa `IBallCommunication` é o `MockBallCommunication`, simulando por teclado.
+
+**`IBallCommunication.cs`** — contrato: `OnNormalBallDetected`/`OnFireballBallDetected` (um por chaminé) e `SendReleaseBall()` (liberação única, compartilhada entre as duas — não importa de qual chaminé veio o barril que saiu da tela).
+
+**`MockBallCommunication.cs`** — simulador por teclado (padrão: `B` = esfera na chaminé normal, `F` = esfera na chaminé da fornalha). Sem timer, sem spawn automático — mesma regra que o hardware final vai ter.
+
+**`BallReleaseBridge.cs`** — escuta `BarrelExitZone.OnBarrelExited` e chama `SendReleaseBall()`. Fica separado do `Spawner`/`FireballSpawner` pra não liberar duas esferas por barril.
+
+**`SerialBallCommunication.cs`** *(ainda não implementada)* — vai ler a porta serial de um Arduino Uno via `System.IO.Ports.SerialPort`. Detalhes e ordem de implementação no README dentro da própria pasta.
 
 ## Lógica de Jogo
 
@@ -59,9 +70,9 @@ Pasta reservada pra Fase 6 do plano de refatoração — a ponte com o microcont
 
 **`DonkeyKong.cs`** — escuta o evento `Spawner.OnBarrelSpawned` e manda o `DonkeyKongAnimator` tocar a animação de arremesso. Não sabe nada sobre sprites.
 
-**`Spawner.cs`** — gera os barris periodicamente e expõe `OnBarrelSpawned`, sem conhecer quem reage a isso (hoje o DK; futuramente também vai ser o gatilho de quando a Comunicação existir).
+**`Spawner.cs`** — cria um barril sempre que a chaminé normal detecta uma esfera (`IBallCommunication.OnNormalBallDetected` — ver Comunicação), e expõe `OnBarrelSpawned` sem conhecer quem reage a isso (hoje o DK). Sem timer: sem esfera, sem barril.
 
-**`BarrelExitZone.cs`** — zona invisível abaixo da câmera que detecta quando um barril sai da tela, incrementa `ExitedCount` e dispara o evento estático `OnBarrelExited`. Já é o ponto de conexão pronto pra, no futuro, avisar o hardware que a esfera física correspondente pode ser liberada.
+**`BarrelExitZone.cs`** — zona invisível abaixo da câmera que detecta quando um barril sai da tela, incrementa `ExitedCount` e dispara o evento estático `OnBarrelExited`. É o ponto que o `BallReleaseBridge.cs` (Comunicação) escuta pra liberar a esfera física correspondente.
 
 **`Elevator.cs`** — cria as plataformas do elevador (instâncias do `Platform.prefab`, só em Play), faz elas andarem pela corda no sentido do campo `direction` (Descendo/Subindo) e voltarem pro começo do percurso quando chegam no motor do outro lado. Também detecta o esmagamento e avisa o `PlayerHealth.HandleCrushed()`:
 - **Descendo:** o Mario está em pé em cima de um motor e encostando na plataforma (cabeça ou lateral) ao mesmo tempo.
@@ -73,7 +84,7 @@ Prefabs prontos: `Elevator.prefab` (descendo) e `ElevatorUp.prefab` (subindo). O
 
 **`Fireball.cs`** — física e tomada de decisão autônoma do foguinho (IA): patrulha nas plataformas com velocidade aumentada, inversão de sentido ao detectar beiradas (não cai para fora do mapa) e paredes, alta imprevisibilidade com viradas aleatórias frequentes, subida e descida de escadas com proteção anti-travamento. Notifica `FireballAnimator` sobre o estado visual.
 
-**`FireballSpawner.cs`** — controla o ponto de lançamento na fornalha de carvão (fogueira): ao teclar `F`, lança um barril e, no primeiro lançamento, instancia o foguinho junto ao barril. Sem spawn automático temporizado.
+**`FireballSpawner.cs`** — controla o ponto de lançamento na fornalha de carvão (fogueira): a cada esfera detectada na chaminé da fornalha (`IBallCommunication.OnFireballBallDetected` — ver Comunicação), lança um barril; no primeiro lançamento, instancia também o foguinho junto ao barril. Sem spawn automático temporizado.
 
 ## Apresentação
 
@@ -89,7 +100,7 @@ Prefabs prontos: `Elevator.prefab` (descendo) e `ElevatorUp.prefab` (subindo). O
 
 Scripts de **construção/geração do cenário** — não são gameplay em si, por isso não se encaixam nas 4 camadas do TCC. Continuam ativos e em uso, coexistindo com a abordagem mais recente de posicionar `Platform.prefab` manualmente peça por peça:
 
-**`PlatformGrid.cs`** — gera proceduralmente uma plataforma inclinada "pixel perfect" (vigas retas + `EdgeCollider2D` liso + `PlatformEffector2D`), mesmo com o objeto pai rotacionado. Ainda usado por um pequeno grupo de plataformas "especiais"/compostas na cena (confirmado: presente em `Level1.unity` e `Sandbox_Pixel_Size.unity`) — a maioria das outras ~53 plataformas do nível atual são instâncias manuais de `Platform.prefab` e não passam por este script.
+**`PlatformGrid.cs`** — gera proceduralmente uma plataforma inclinada "pixel perfect" (vigas retas + `EdgeCollider2D` liso + `PlatformEffector2D`), mesmo com o objeto pai rotacionado. Ainda usado por um pequeno grupo de plataformas "especiais"/compostas na cena (`MainScene.unity`) — a maioria das outras ~53 plataformas do nível atual são instâncias manuais de `Platform.prefab` e não passam por este script.
 
 **`LadderGrid.cs`** — gera a escada com `SpriteRenderer` em modo Tiled e `BoxCollider2D` do tamanho certo. Usado pelo `Ladder.prefab` — ou seja, toda escada do jogo depende deste script. Continua sendo a forma padrão de criar escadas.
 
@@ -105,12 +116,6 @@ Scripts de **construção/geração do cenário** — não são gameplay em si, 
 
 ---
 
-## Observação à parte (fora do escopo de scripts, mas vale registrar)
-
-As Build Settings do projeto (`Tools > Build Settings`) hoje listam só `Assets/Scenes/Level1.unity` como cena de build. Todo o trabalho recente de reposicionamento de plataformas pro novo background aconteceu em `Assets/Scenes/Sandboxes/Sandbox_Pixel_Size.unity`. Se `Level1.unity` for uma versão mais antiga da fase (sem o novo background/plataformas), vale conferir isso antes de gerar qualquer build final — senão o build sai com o layout antigo mesmo com o código todo atualizado.
-
----
-
 ## Resumo rápido (o que fica onde, quando bater a dúvida)
 
 | Se você precisa mexer em... | Vai em... |
@@ -120,7 +125,8 @@ As Build Settings do projeto (`Tools > Build Settings`) hoje listam só `Assets/
 | Congelar/piscar/resetar ao levar barrilada | `LogicaDeJogo/PlayerHealth.cs` |
 | Rolamento do barril, descida por escada | `LogicaDeJogo/Barrel.cs` |
 | Quando/como o DK arremessa | `LogicaDeJogo/DonkeyKong.cs` |
-| De quanto em quanto tempo nasce um barril | `LogicaDeJogo/Spawner.cs` |
+| Quando/como nasce um barril na chaminé normal | `LogicaDeJogo/Spawner.cs` |
+| Quando/como nasce um barril (+foguinho) na fornalha | `LogicaDeJogo/FireballSpawner.cs` |
 | O que acontece quando o barril some da tela | `LogicaDeJogo/BarrelExitZone.cs` |
 | Sentido (subindo/descendo), velocidade/quantidade de plataformas do elevador, esmagamento | `LogicaDeJogo/Elevator.cs` |
 | Altura/visual do poço do elevador (motores e corda) | `Nivel/ElevatorShaft.cs` |
@@ -128,4 +134,4 @@ As Build Settings do projeto (`Tools > Build Settings`) hoje listam só `Assets/
 | Layout físico de uma plataforma/escada (gerada) | `Nivel/PlatformGrid.cs` / `Nivel/LadderGrid.cs` |
 | Forçar a direção do barril numa plataforma específica | `Nivel/PlatformRollDirection.cs` |
 | Ferramentas de menu do Editor pra cenário | `Nivel/Editor/*` |
-| Esfera física / microcontrolador (ainda não existe) | `Comunicacao/` (ver README) |
+| Esfera física / microcontrolador (Mock por teclado por enquanto) | `Comunicacao/` (ver README) |

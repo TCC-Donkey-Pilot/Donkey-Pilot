@@ -98,7 +98,6 @@ public static class FireballSetupTool
 
         existingSpawner.fireballPrefab = prefabAsset;
         existingSpawner.barrelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/barrel.prefab");
-        existingSpawner.launchKey = KeyCode.F;
         existingSpawner.fireballInitialDirection = Fireball.InitialDirection.Left;
 
         EditorUtility.SetDirty(existingSpawner);
@@ -106,7 +105,7 @@ public static class FireballSetupTool
 
         EditorUtility.DisplayDialog(
             "Setup Concluído!",
-            $"O Prefab do Foguinho foi criado em '{prefabPath}' e o 'Furnace_FireballSpawner' foi configurado na cena aberta com sucesso!\n\nVocê pode testar dando Play no Unity e apertando a tecla 'F'.",
+            $"O Prefab do Foguinho foi criado em '{prefabPath}' e o 'Furnace_FireballSpawner' foi configurado na cena aberta com sucesso!\n\nFalta arrastar um componente IBallCommunication (ex: MockBallCommunication) para o campo 'Communication Source' do FireballSpawner — ver Assets/Scripts/Comunicacao/README.md.",
             "OK"
         );
     }
