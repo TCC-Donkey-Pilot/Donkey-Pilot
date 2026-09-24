@@ -18,14 +18,32 @@ pendente — não importa de qual chaminé ela veio nem qual barril foi. É por 
 - **`IBallCommunication.cs`** — contrato comum: `OnNormalBallDetected`, `OnFireballBallDetected`, `SendReleaseBall()`.
 - **`MockBallCommunication.cs`** — simulador por teclado, usado hoje no lugar do hardware. Sem timer, sem spawn automático: cada chaminé só "recebe uma esfera" quando a tecla configurada é pressionada (padrão: `B` para a chaminé normal, `F` para a da fornalha). Mantém a mesma regra do hardware final — sem esfera, sem barril.
 - **`BallReleaseBridge.cs`** — liga `BarrelExitZone.OnBarrelExited` a `SendReleaseBall()`. Fica separado do `Spawner`/`FireballSpawner` de propósito: se cada um escutasse a saída de barril por conta própria, cada barril liberaria duas esferas em vez de uma.
-- **`SerialBallCommunication.cs`** *(ainda não implementada)* — implementação real via `System.IO.Ports.SerialPort`, um Arduino Uno por USB. Depende de mudar o Api Compatibility Level do projeto para .NET Framework (`System.IO.Ports` não existe em .NET Standard 2.1, que é o nível atual) e de ler a serial numa thread separada (a API do Unity só pode ser chamada da thread principal).
+- **`SerialBallCommunication.cs`** — implementação real via `System.IO.Ports.SerialPort`, falando com o sketch em `Hardware/Arduino/sensor_servo_serial/` por USB. Lê a serial numa thread separada (uma fila drena as mensagens no `Update`, porque a API do Unity só pode ser chamada da thread principal) e fecha a porta em `OnDestroy`/`OnApplicationQuit`. Só existe hardware montado pra **uma** chaminé até agora — toda mensagem `BALL_DETECTED` dispara `OnNormalBallDetected` (chaminé normal); `OnFireballBallDetected` ainda não é disparado por falta do segundo sensor.
+
+## Protocolo serial (Unity ↔ Arduino)
+
+Uma mensagem por linha, terminada em `\n`:
+
+| Direção | Mensagem | Quando |
+|---|---|---|
+| Arduino → Unity | `READY` | ao ligar/resetar |
+| Arduino → Unity | `BALL_DETECTED` | esfera passou pelo sensor |
+| Unity → Arduino | `RELEASE_BALL` | enfileira uma liberação do servo |
+
+Detecção e liberação são independentes: várias esferas seguidas geram várias
+`BALL_DETECTED` sem precisar de `RELEASE_BALL` entre elas, e cada `RELEASE_BALL` recebido
+entra numa fila no firmware (não se perde mesmo se chegarem vários em sequência rápida).
 
 ## Como ligar no Editor
 
-1. Um GameObject com `MockBallCommunication` (e, no mesmo objeto, `BallReleaseBridge` — ele encontra o `MockBallCommunication` sozinho via `GetComponent`).
+**Com o Mock (sem hardware):**
+1. Um GameObject com `MockBallCommunication` (e, no mesmo objeto, `BallReleaseBridge` — ele encontra o componente de comunicação sozinho via `GetComponent`).
 2. No `Spawner` (objeto "Barrel Spawner"), arraste esse GameObject para o campo `Communication Source`.
 3. No `FireballSpawner` (objeto "Furnace_FireballSpawner"), o mesmo.
 
-Quando `SerialBallCommunication` existir, ela troca de lugar com o `MockBallCommunication`
-nesses três campos — nada mais muda em `Spawner`/`FireballSpawner`, porque os dois só
-conhecem a interface `IBallCommunication`.
+**Com o Arduino real:** troque `MockBallCommunication` por `SerialBallCommunication` no
+mesmo GameObject, configure `Port Name` (ver Gerenciador de Dispositivos) e `Baud Rate`
+(9600), e arraste esse GameObject nos mesmos três campos. Nada muda em
+`Spawner`/`FireballSpawner`, porque os dois só conhecem a interface `IBallCommunication`.
+Feche o Monitor Serial da Arduino IDE antes de dar Play — as duas coisas não conseguem
+abrir a mesma porta COM ao mesmo tempo.
