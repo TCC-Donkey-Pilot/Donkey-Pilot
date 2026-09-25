@@ -11,14 +11,15 @@ using UnityEngine;
 //
 // Protocolo (uma mensagem por linha, terminada em '\n'), combinado com o sketch em
 // Hardware/Arduino/sensor_servo_serial/:
-//   Arduino -> Unity: "READY"          (ao ligar/resetar)
-//                     "BALL_DETECTED"  (esfera passou pelo sensor)
-//   Unity   -> Arduino: "RELEASE_BALL" (libera uma esfera pendente)
+//   Arduino -> Unity: "READY"                   (ao ligar/resetar)
+//                     "BALL_DETECTED"           (esfera passou pelo sensor da chaminé normal)
+//                     "BALL_DETECTED_FIREBALL"  (esfera passou pelo sensor da chaminé da fornalha)
+//                     "WARN:..."                (aviso do firmware, ex: possível fio solto)
+//   Unity   -> Arduino: "RELEASE_BALL"          (libera uma esfera pendente, qualquer chaminé)
 //
-// Por enquanto só existe hardware montado pra UMA chaminé, então toda mensagem
-// "BALL_DETECTED" é tratada como a chaminé normal (OnNormalBallDetected).
-// OnFireballBallDetected existe porque a interface exige, mas este componente ainda não
-// tem como dispará-lo (falta o segundo sensor).
+// As duas chaminés já têm sensor físico próprio: "BALL_DETECTED" dispara
+// OnNormalBallDetected, "BALL_DETECTED_FIREBALL" dispara OnFireballBallDetected. A
+// liberação continua única e compartilhada entre as duas (só existe um servo).
 public class SerialBallCommunication : MonoBehaviour, IBallCommunication
 {
     [Header("Conexão serial")]
@@ -113,15 +114,25 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
                 OnNormalBallDetected?.Invoke();
                 break;
 
+            case "BALL_DETECTED_FIREBALL":
+                Debug.Log("[SerialBallCommunication] Esfera detectada (chaminé da fornalha).");
+                OnFireballBallDetected?.Invoke();
+                break;
+
             default:
-                // Linha de debug de calibração do sketch ("LEITURA:680") -- só pra
-                // acompanhar os valores do sensor sem virar um monte de aviso de
-                // "mensagem desconhecida". Remover/ignorar quando a calibração religar
-                // o Serial.println(leitura) puro no sketch, ou quando a linha de debug
-                // for desligada de novo lá.
+                // Linha de debug de calibração do sketch ("LEITURA:S1=680,S2=700") -- só
+                // pra acompanhar os valores dos sensores sem virar um monte de aviso de
+                // "mensagem desconhecida". Só aparece quando a linha de debug do sketch
+                // está religada.
                 if (message.StartsWith("LEITURA:"))
                 {
                     Debug.Log($"[SerialBallCommunication] {message}");
+                }
+                else if (message.StartsWith("WARN:"))
+                {
+                    // Aviso do próprio firmware (ex: "WARN:A1_SUSPEITO" -- as duas bases
+                    // calibradas saíram parecidas demais, possível fio de receptor solto).
+                    Debug.LogWarning($"[SerialBallCommunication] {message}");
                 }
                 else
                 {

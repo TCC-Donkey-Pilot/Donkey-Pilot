@@ -1129,7 +1129,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FireballSpawner
   barrelPrefab: {fileID: 4348391589956630623, guid: ba0ecc6f696474446835bc52dcf45e13, type: 3}
   fireballPrefab: {fileID: 8737343224633072743, guid: cf9c6f930e1d0f342b14e8604cdab00f, type: 3}
-  communicationSource: {fileID: 392682416}
+  communicationSource: {fileID: 1909550431}
   fireballInitialDirection: 0
   fireballSpawnDelay: 0.5
 --- !u!4 &272176404

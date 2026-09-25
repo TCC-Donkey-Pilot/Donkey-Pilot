@@ -50,7 +50,7 @@ Assets/Scripts/
 
 ## Comunicação
 
-Ponte com o microcontrolador (esfera física detectada por sensor IR → mensagem serial → evento no jogo). O firmware do Arduino Uno vive fora do Unity, em `Hardware/Arduino/` (sketches `.ino`, gravados pela Arduino IDE, mas versionados neste mesmo repositório — ver README da pasta). Duas implementações de `IBallCommunication` convivem hoje: `MockBallCommunication` (teclado, sem hardware nenhum) e `SerialBallCommunication` (Arduino real, só a chaminé normal por enquanto — falta o segundo sensor pra fornalha).
+Ponte com o microcontrolador (esfera física detectada por sensor IR → mensagem serial → evento no jogo). O firmware do Arduino Uno vive fora do Unity, em `Hardware/Arduino/` (sketches `.ino`, gravados pela Arduino IDE, mas versionados neste mesmo repositório — ver README da pasta). Duas implementações de `IBallCommunication` convivem hoje: `MockBallCommunication` (teclado, sem hardware nenhum) e `SerialBallCommunication` (Arduino real, com as duas chaminés já com sensor físico próprio).
 
 **`IBallCommunication.cs`** — contrato: `OnNormalBallDetected`/`OnFireballBallDetected` (um por chaminé) e `SendReleaseBall()` (liberação única, compartilhada entre as duas — não importa de qual chaminé veio o barril que saiu da tela).
 
@@ -58,7 +58,7 @@ Ponte com o microcontrolador (esfera física detectada por sensor IR → mensage
 
 **`BallReleaseBridge.cs`** — escuta `BarrelExitZone.OnBarrelExited` e chama `SendReleaseBall()`. Fica separado do `Spawner`/`FireballSpawner` pra não liberar duas esferas por barril.
 
-**`SerialBallCommunication.cs`** — lê a porta serial de um Arduino Uno via `System.IO.Ports.SerialPort` (thread separada pra não travar o jogo, fila drenada no `Update`). Fala com o sketch `Hardware/Arduino/sensor_servo_serial/`: `BALL_DETECTED` vindo do Arduino dispara `OnNormalBallDetected`; `SendReleaseBall()` manda `RELEASE_BALL`. Protocolo completo no README da pasta.
+**`SerialBallCommunication.cs`** — lê a porta serial de um Arduino Uno via `System.IO.Ports.SerialPort` (thread separada pra não travar o jogo, fila drenada no `Update`). Fala com o sketch `Hardware/Arduino/sensor_servo_serial/`: `BALL_DETECTED` dispara `OnNormalBallDetected`, `BALL_DETECTED_FIREBALL` dispara `OnFireballBallDetected`; `SendReleaseBall()` manda `RELEASE_BALL`. Protocolo completo no README da pasta.
 
 ## Lógica de Jogo
 
