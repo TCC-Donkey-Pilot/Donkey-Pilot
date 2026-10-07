@@ -18,11 +18,13 @@
  *   IBallCommunication.cs / BallReleaseBridge.cs no lado do Unity).
  *
  * Protocolo (uma mensagem por linha, terminada em '\n'):
- *   Arduino -> Unity: "READY"                   (ao ligar/resetar, antes de aceitar comandos)
- *                     "BALL_DETECTED"           (esfera passou pelo sensor da chaminé normal)
- *                     "BALL_DETECTED_FIREBALL"  (esfera passou pelo sensor da chaminé da fornalha)
- *                     "WARN:A1_SUSPEITO"        (ver calibração automática, mais abaixo)
- *   Unity   -> Arduino: "RELEASE_BALL"          (enfileira uma liberação do servo)
+ *   Arduino -> Unity: "READY"                     (ao ligar/resetar, antes de aceitar comandos)
+ *                     "BALL_DETECTED"             (esfera passou pelo sensor da chaminé normal)
+ *                     "BALL_DETECTED_FIREBALL"    (esfera passou pelo sensor da chaminé da fornalha)
+ *                     "WARN:A1_SUSPEITO"          (ver "Proteção contra fio solto", mais abaixo)
+ *                     "WARN:S1_RUIDOSO" / "S2_..." (calibração daquele sensor instável, ver "Diagnóstico automático")
+ *                     "WARN:S1_LIMIAR_INATINGIVEL" / "S2_..." (idem)
+ *   Unity   -> Arduino: "RELEASE_BALL"            (enfileira uma liberação do servo)
  *
  * Sem hardware de retenção ainda (Etapa 6 do guia de bring-up não construída): a esfera
  * passa direto pelo sensor, não fica fisicamente presa esperando o servo abrir. Este
@@ -46,6 +48,20 @@
  * analógico próximo -- nesse caso os dois sensores calibrariam quase no mesmo valor. Se
  * isso acontecer no boot, o Arduino avisa "WARN:A1_SUSPEITO" pela serial (não trava nem
  * impede o jogo de funcionar, só ajuda a perceber o problema).
+ *
+ * Diagnóstico automático da calibração: além do fio solto acima, calibrarSensor() marca
+ * dois outros problemas por sensor, avisados pela serial logo depois do "READY":
+ * - "WARN:S1_RUIDOSO" (ou "S2_RUIDOSO"): as 20 amostras usadas pra calibrar variaram mais
+ *   que margemRuidoMaximo entre si -- a leitura "livre" não ficou parada num valor só,
+ *   sintoma de mau contato ou emissor instável. A base calibrada existe, mas não é
+ *   confiável.
+ * - "WARN:S1_LIMIAR_INATINGIVEL" (ou "S2_..."): o limiar de bloqueio calculado
+ *   (base + margemBloqueado) passou de limiteSeguroADC, perto demais do teto do ADC
+ *   (1023) -- mesmo uma esfera bloqueando 100% o feixe pode nunca alcançar esse número.
+ *   Sintoma de sinal fraco (emissor não iluminando o receptor de verdade): foi assim que
+ *   a gente descobriu que o emissor do sensor 1 não estava realmente acendendo, só
+ *   olhando a leitura "livre" manualmente -- esse aviso pega isso sozinho, sem precisar
+ *   religar o debug de LEITURA.
  */
 
 #include <Servo.h>
@@ -56,16 +72,20 @@
 struct Sensor {
   int pinoEmissor;
   int pinoReceptor;
+  const char *nome;             // só identifica o sensor nos avisos (ex: "S1")
   const char *mensagemDeteccao;
   int limiarBloqueado;
   int limiarLivre;
   bool feixeBloqueado;
   unsigned long marcaDeteccao;
+  bool avisoRuido;              // preenchido por calibrarSensor(), lido só em setup()
+  bool avisoLimiarAlto;         // preenchido por calibrarSensor(), lido só em setup()
+  bool quaseRegistrado;         // ver "QUASE" em verificarSensor() -- evita log repetido na mesma passagem
 };
 
 Sensor sensores[2] = {
-  { 8, A0, "BALL_DETECTED",          0, 0, false, 0 },  // chaminé normal
-  { 7, A1, "BALL_DETECTED_FIREBALL", 0, 0, false, 0 },  // chaminé da fornalha (foguinho)
+  { 8, A0, "S1", "BALL_DETECTED",          0, 0, false, 0, false, false, false },  // chaminé normal
+  { 7, A1, "S2", "BALL_DETECTED_FIREBALL", 0, 0, false, 0, false, false, false },  // chaminé da fornalha (foguinho)
 };
 
 const int pinoServo = 9;
@@ -80,6 +100,24 @@ const int margemLivre = 60;       // volta a considerar "livre" quando cair a es
 // cabeçalho) -- os valores normais dos dois sensores costumam ficar bem mais afastados
 // que isso quando estão ligados de verdade a pares emissor/receptor diferentes.
 const int margemBaseSuspeita = 15;
+
+// Se as amostras da calibração variarem mais que isso entre si, o sensor está instável
+// (fio com mau contato, emissor piscando, etc.) -- a calibração ainda roda normalmente,
+// mas o valor "livre" medido não é confiável. Maior que o ruído normal de um ADC (na
+// casa de poucas unidades), bem menor que uma oscilação de verdade entre dois patamares.
+const int margemRuidoMaximo = 80;
+
+// Se o limiar de bloqueio calculado passar disso, ele fica perto demais do teto do ADC
+// (1023) pra ser alcançável de verdade -- sintoma de sinal fraco (emissor não
+// iluminando o receptor de verdade), não de margem errada.
+const int limiteSeguroADC = 1000;
+
+// Diagnóstico de detecção perdida por pouco: se a leitura chegar perto do limiar de
+// bloqueio (dentro dessa margem) sem chegar a cruzar, loga "DEBUG:S1_QUASE" em vez de
+// passar batido. Não afeta a detecção em si (não gera BALL_DETECTED) -- só ajuda a saber
+// se uma falha foi "por pouco" (abaixa a margem) ou a esfera nem chegou perto (é
+// trajetória/alinhamento, não ajuste de número).
+const int margemQuase = 50;
 
 const int anguloTravado = 0;       // AJUSTAR na Etapa 6, quando o mecanismo existir
 const int anguloLiberado = 90;     // AJUSTAR na Etapa 6, quando o mecanismo existir
@@ -138,23 +176,46 @@ void setup() {
   if (abs(base0 - base1) < margemBaseSuspeita) {
     Serial.println("WARN:A1_SUSPEITO");
   }
+
+  for (int i = 0; i < 2; i++) {
+    if (sensores[i].avisoRuido) {
+      Serial.print("WARN:");
+      Serial.print(sensores[i].nome);
+      Serial.println("_RUIDOSO");
+    }
+    if (sensores[i].avisoLimiarAlto) {
+      Serial.print("WARN:");
+      Serial.print(sensores[i].nome);
+      Serial.println("_LIMIAR_INATINGIVEL");
+    }
+  }
 }
 
 // Mede a leitura "livre" do sensor (várias amostras, com o caminho desobstruído) e
 // calcula os dois limiares dele em cima disso. Retorna a base medida (usada só pra
-// comparar os dois sensores e detectar fio solto, ver margemBaseSuspeita).
+// comparar os dois sensores e detectar fio solto, ver margemBaseSuspeita). Também marca
+// em sensor.avisoRuido/avisoLimiarAlto se algo parecer errado, pra setup() avisar depois
+// do READY.
 int calibrarSensor(Sensor &sensor) {
   const int amostras = 20;
   long soma = 0;
+  int minimo = 1023;
+  int maximo = 0;
 
   for (int i = 0; i < amostras; i++) {
-    soma += analogRead(sensor.pinoReceptor);
+    int leitura = analogRead(sensor.pinoReceptor);
+    soma += leitura;
+    minimo = min(minimo, leitura);
+    maximo = max(maximo, leitura);
     delay(5);
   }
 
   int baseLivre = soma / amostras;
   sensor.limiarBloqueado = baseLivre + margemBloqueado;
   sensor.limiarLivre = baseLivre + margemLivre;
+  sensor.avisoRuido = (maximo - minimo) > margemRuidoMaximo;
+  sensor.avisoLimiarAlto = sensor.limiarBloqueado > limiteSeguroADC;
+
   return baseLivre;
 }
 
@@ -165,10 +226,10 @@ void loop() {
   // calibração automática do boot ficou razoável, ou ajustar margemBloqueado/
   // margemLivre). O prefixo "LEITURA:" faz o Unity mostrar isso de forma legível em vez
   // de "mensagem desconhecida" (ver SerialBallCommunication.HandleMessage).
-  Serial.print("LEITURA:S1=");
-  Serial.print(analogRead(sensores[0].pinoReceptor));
-  Serial.print(",S2=");
-  Serial.println(analogRead(sensores[1].pinoReceptor));
+  // Serial.print("LEITURA:S1=");
+  // Serial.print(analogRead(sensores[0].pinoReceptor));
+  // Serial.print(",S2=");
+  // Serial.println(analogRead(sensores[1].pinoReceptor));
 
   verificarSensor(sensores[0]);
   verificarSensor(sensores[1]);
@@ -191,14 +252,44 @@ void verificarSensor(Sensor &sensor) {
   if (!sensor.feixeBloqueado && leitura > sensor.limiarBloqueado) {
     sensor.feixeBloqueado = true;
 
+    // Debug -- só imprime nas transições (raras), não em todo loop() como o antigo
+    // "LEITURA:", então não derruba a taxa de leitura do sensor. Comentar quando não
+    // precisar mais diagnosticar.
+    Serial.print("DEBUG:");
+    Serial.print(sensor.nome);
+    Serial.print("_BLOQUEOU leitura=");
+    Serial.print(leitura);
+    Serial.print(" podeDetectar=");
+    Serial.println(podeDetectar ? "1" : "0");
+
     // Só dispara no instante em que passou de livre -> bloqueado, pra não detectar a
     // mesma esfera várias vezes se ela demorar pra atravessar o feixe.
     if (podeDetectar) {
       Serial.println(sensor.mensagemDeteccao);
       sensor.marcaDeteccao = millis();
     }
+
+    sensor.quaseRegistrado = false; // bloqueou de verdade, não é mais só "quase"
   } else if (sensor.feixeBloqueado && leitura < sensor.limiarLivre) {
     sensor.feixeBloqueado = false;
+
+    Serial.print("DEBUG:");
+    Serial.print(sensor.nome);
+    Serial.print("_LIVROU leitura=");
+    Serial.println(leitura);
+  } else if (!sensor.feixeBloqueado && leitura > (sensor.limiarBloqueado - margemQuase)) {
+    // Chegou perto do limiar sem cruzar -- não conta como detecção, só ajuda a saber se
+    // uma falha foi "por pouco" (margem meio apertada) ou nem chegou perto (trajetória/
+    // alinhamento da esfera naquela passagem, não é número de limiar).
+    if (!sensor.quaseRegistrado) {
+      sensor.quaseRegistrado = true;
+      Serial.print("DEBUG:");
+      Serial.print(sensor.nome);
+      Serial.print("_QUASE leitura=");
+      Serial.println(leitura);
+    }
+  } else if (!sensor.feixeBloqueado) {
+    sensor.quaseRegistrado = false; // saiu da zona de "quase" sem ter bloqueado
   }
 }
 

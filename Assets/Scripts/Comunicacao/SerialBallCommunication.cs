@@ -124,7 +124,7 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
                 // pra acompanhar os valores dos sensores sem virar um monte de aviso de
                 // "mensagem desconhecida". Só aparece quando a linha de debug do sketch
                 // está religada.
-                if (message.StartsWith("LEITURA:"))
+                if (message.StartsWith("LEITURA:") || message.StartsWith("DEBUG:"))
                 {
                     Debug.Log($"[SerialBallCommunication] {message}");
                 }
