@@ -23,6 +23,7 @@ public class Player : MonoBehaviour
     private bool grounded;
     private bool nearLadder;
     private bool climbing;
+    private Collider2D currentLadderCollider;
 
     // Congelamento de movimento: quem decide QUANDO congelar é o PlayerHealth (Lógica de
     // Jogo) — o Player só sabe travar/destravar a própria física quando mandado, sem saber
@@ -72,6 +73,7 @@ public class Player : MonoBehaviour
     private void CheckCollision()
     {
         nearLadder = false;
+        currentLadderCollider = null;
 
         float rayLength = 0.1f;
         float halfWidth = collider.bounds.extents.x * 0.8f;
@@ -138,6 +140,7 @@ public class Player : MonoBehaviour
             if (alreadyInsideLadder || isValidTopEntry)
             {
                 nearLadder = true;
+                currentLadderCollider = hitCollider;
             }
         }
     }
@@ -256,6 +259,20 @@ public class Player : MonoBehaviour
             Physics2D.IgnoreCollision(collider, currentPlatformCollider, true);
             ignoredPlatformCollider = currentPlatformCollider;
         }
+
+        // Ao subir: se os pés do Mario atingiram o topo da escada, ele chegou na plataforma de cima.
+        // Alinha os pés na altura do topo da escada, zera a velocidade vertical e encerra a subida
+        // suavemente, sem lançar o Mario no ar como um pulo/salto.
+        if (vertical > 0f && currentLadderCollider != null)
+        {
+            float ladderTopY = currentLadderCollider.bounds.max.y;
+            if (collider.bounds.min.y >= ladderTopY - 0.05f)
+            {
+                PlaceFeetAt(ladderTopY);
+                direction.y = 0f;
+                climbing = false;
+            }
+        }
     }
     else if (grounded && input.JumpPressed)
     {
@@ -268,10 +285,19 @@ public class Player : MonoBehaviour
 
     // Parou de escalar (chegou embaixo, chegou em cima, ou soltou o input no meio do
     // caminho): restaura a colisão normal com a plataforma que tinha sido ignorada.
-    if (wasClimbing && !climbing && ignoredPlatformCollider != null)
+    if (wasClimbing && !climbing)
     {
-        Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
-        ignoredPlatformCollider = null;
+        // Ao sair da escada, zera a velocidade vertical ascendente para não herdar impulso de pulo
+        if (direction.y > 0f)
+        {
+            direction.y = 0f;
+        }
+
+        if (ignoredPlatformCollider != null)
+        {
+            Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
+            ignoredPlatformCollider = null;
+        }
     }
 
     direction.x = input.Horizontal * moveSpeed;
