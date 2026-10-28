@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Player : MonoBehaviour
 {
     private new Rigidbody2D rigidbody;
-    private Collider2D collider;
+    private new Collider2D collider;
     private PlayerInput input; // Camada de Entrada — todo Input.* do jogador vem daqui, nunca direto
     private PlayerAnimator animator; // Camada de Apresentação — quem decide o sprite é ele, Player.cs só informa o estado
 
@@ -14,11 +15,13 @@ public class Player : MonoBehaviour
     public float jumpStrength = 1f;
 
     [Header("Detecção de escada")]
-    public float ladderProbeExtension = 0.15f; // margem extra abaixo dos pés pra detectar escadas cujo topo fica exatamente no nível da plataforma (necessário pra conseguir começar a descer)
+    public float ladderProbeExtension = 0.25f; // margem extra abaixo dos pés pra detectar escadas cujo topo fica no nível da plataforma
+    public float ladderMaxHorizontalDistance = 0.18f; // distância horizontal máxima do centro da escada (~3px para cada lado) para engatar na escada
 
     [Header("Plataformas 'só por cima' (via código — não depende do Platform Effector 2D)")]
     public float oneWayProbeExtraHeight = 1.2f; // até onde acima do Mario a checagem alcança, pra já ignorar a colisão com a próxima plataforma antes dele encostar nela
-    private readonly Collider2D[] oneWayResults = new Collider2D[8];
+    private readonly Collider2D[] oneWayResults = new Collider2D[16];
+    private readonly HashSet<Collider2D> ignoredPlatforms = new HashSet<Collider2D>();
 
     private bool grounded;
     private bool nearLadder;
@@ -44,7 +47,6 @@ public class Player : MonoBehaviour
     private Vector3 startPosition; // posição inicial do Mario, usada para resetar ao colidir com um barril
 
     private Collider2D currentPlatformCollider; // plataforma em que o Mario está apoiado no momento (detectada pelo raycast de chão)
-    private Collider2D ignoredPlatformCollider; // plataforma com colisão temporariamente ignorada enquanto ele desce por uma escada
     private MovingPlatform currentMovingPlatform; // preenchido quando a plataforma em que ele está apoiado se move (ex: elevador)
     private Collider2D groundColliderLeft;  // o que o raycast do pé esquerdo encontrou (ou null)
     private Collider2D groundColliderRight; // o que o raycast do pé direito encontrou (ou null)
@@ -92,30 +94,20 @@ public class Player : MonoBehaviour
         currentPlatformCollider = hitLeft.collider != null ? hitLeft.collider : hitRight.collider;
         currentMovingPlatform = currentPlatformCollider != null ? currentPlatformCollider.GetComponent<MovingPlatform>() : null;
 
-        UpdateOneWayPlatformCollisions();
-
         // Check for ladder using OverlapBox.
-        // A caixa é esticada só pra baixo (não pros dois lados) — o topo continua exatamente
-        // no topo do collider do Mario, mas a base desce mais além dos pés. Isso é necessário
-        // porque o caso que falhava era justamente começar a DESCER: quando o Mario está parado
-        // em cima de uma plataforma cujo nível é exatamente o topo de uma escada, os dois
-        // colisores só se tocam (não chegam a se sobrepor de verdade), então a detecção antiga
-        // nunca via a escada e ele ficava preso sem conseguir descer.
-        //
-        // Importante: filtramos por LayerMask("Ladder") diretamente na chamada. Sem isso, a caixa
-        // de checagem também captura qualquer BoxCollider2D de Ground que esteja sobreposto ali
-        // (bem mais provável agora, já que as 53 instâncias manuais de Platform.prefab ficam bem
-        // coladas umas nas outras) — como "results" tem tamanho fixo, esses colisores irrelevantes
-        // podiam encher o buffer inteiro e fazer a escada nem aparecer no resultado, impedindo o
-        // Mario de conseguir subir/descer nela.
+        // A caixa se estende abaixo dos pés para detectar escadas cujo topo fica no nível da
+        // plataforma (ou ligeiramente embutido na viga), permitindo iniciar a descida sem exigir
+        // posicionamento pixel-perfect.
+        float probeDown = Mathf.Max(ladderProbeExtension, 0.25f);
         Vector2 size = collider.bounds.size;
-        size.y += ladderProbeExtension;
-        size.x /= 2f;
-        Vector2 probeCenter = (Vector2)transform.position - new Vector2(0f, ladderProbeExtension / 2f);
+        size.y += probeDown;
+        size.x *= 0.8f;
+        Vector2 probeCenter = (Vector2)transform.position - new Vector2(0f, probeDown / 2f);
         int ladderMask = LayerMask.GetMask("Ladder");
         int amount = Physics2D.OverlapBoxNonAlloc(probeCenter, size, 0f, results, ladderMask);
 
         float feetY = collider.bounds.min.y;
+        float bestHorizontalDist = float.MaxValue;
 
         for (int i = 0; i < amount; i++)
         {
@@ -126,54 +118,89 @@ public class Player : MonoBehaviour
                 continue;
             }
 
-            // Se os pés do Mario já estão claramente dentro do colisor da escada (subindo, ou
-            // já no meio dela), não precisa validar mais nada — ele já está escalando de verdade.
             float ladderTopY = hitCollider.bounds.max.y;
-            bool alreadyInsideLadder = feetY < ladderTopY - 0.01f;
-
-            // Senão, só é uma entrada válida por CIMA se o ponto de contato estiver perto do
-            // TOPO do colisor dessa escada especificamente — evita confundir com uma escada que
-            // só atravessa essa plataforma no meio do caminho (conectando outros dois níveis),
-            // sem abertura de verdade aqui (mesmo cuidado que já tomamos no Barrel.cs).
-            bool isValidTopEntry = Mathf.Abs(ladderTopY - feetY) <= ladderProbeExtension;
+            bool alreadyInsideLadder = feetY < ladderTopY - 0.02f;
+            bool isValidTopEntry = Mathf.Abs(ladderTopY - feetY) <= probeDown;
 
             if (alreadyInsideLadder || isValidTopEntry)
             {
-                nearLadder = true;
-                currentLadderCollider = hitCollider;
+                float horizDist = Mathf.Abs(transform.position.x - hitCollider.bounds.center.x);
+                float maxAllowedDist = climbing ? ladderMaxHorizontalDistance + 0.1f : ladderMaxHorizontalDistance;
+                if (horizDist <= maxAllowedDist && horizDist < bestHorizontalDist)
+                {
+                    bestHorizontalDist = horizDist;
+                    nearLadder = true;
+                    currentLadderCollider = hitCollider;
+                }
             }
         }
     }
 
-    // Técnica clássica de tutorial pra plataforma "só por cima" feita via código, em vez de
-    // depender do Platform Effector 2D do Unity: enquanto o Mario NÃO está no chão (subindo),
-    // ignora a colisão com toda plataforma próxima, deixando ele atravessar por baixo livremente.
-    // Assim que ele pousa em cima de alguma (grounded = true), a colisão com o que estiver perto
-    // volta ao normal e ele fica apoiado igual antes. Usamos isso porque o Platform Effector 2D
-    // não estava aparecendo de forma confiável nas instâncias manuais do Platform.prefab — esse
-    // caminho não depende dele, é resolvido inteiramente aqui no código.
-    //
-    // A caixa de checagem cobre o Mario e se estende bastante pra cima (oneWayProbeExtraHeight)
-    // porque a colisão precisa ser ignorada ANTES dele encostar na próxima plataforma — se
-    // esperar até o contato físico acontecer, já é tarde.
+    // Gerencia a colisão "só por cima" (one-way) das plataformas comuns e a passagem pelas vigas
+    // ao subir ou descer escadas. Chamado DEPOIS de atualizar "climbing" no Update, garantindo
+    // que todas as vigas sob os dois pés do Mario sejam ignoradas durante a descida/subida.
     private void UpdateOneWayPlatformCollisions()
     {
         int groundMask = LayerMask.GetMask("Ground");
 
+        float extraDown = 0.35f;
         Vector2 size = collider.bounds.size;
-        size.y += oneWayProbeExtraHeight;
-        Vector2 center = (Vector2)transform.position + new Vector2(0f, oneWayProbeExtraHeight / 2f);
+        size.x += 0.3f;
+        size.y += oneWayProbeExtraHeight + extraDown;
+        Vector2 center = (Vector2)transform.position + new Vector2(0f, (oneWayProbeExtraHeight - extraDown) / 2f);
 
         int amount = Physics2D.OverlapBoxNonAlloc(center, size, 0f, oneWayResults, groundMask);
         for (int i = 0; i < amount; i++)
         {
-            // Obstáculos sólidos (ex: motores do elevador) nunca são atravessados por baixo nem pelos lados
-            if (oneWayResults[i].GetComponent<SolidGround>() != null)
+            Collider2D plat = oneWayResults[i];
+            if (plat == null)
             {
                 continue;
             }
 
-            Physics2D.IgnoreCollision(collider, oneWayResults[i], !grounded);
+            // Obstáculos sólidos (ex: motor superior do elevador) nunca são atravessados
+            if (plat.GetComponent<SolidGround>() != null)
+            {
+                continue;
+            }
+
+            bool shouldIgnore;
+            if (climbing && currentLadderCollider != null)
+            {
+                // Ignora todas as vigas da plataforma superior/intermediária por onde a escada passa,
+                // mas mantém sólidas as vigas do piso na base da escada para o Mario pousar ao terminar de descer.
+                float ladderBottomY = currentLadderCollider.bounds.min.y;
+                bool isUpperPlatform = plat.bounds.max.y > ladderBottomY + 0.25f;
+                shouldIgnore = isUpperPlatform;
+            }
+            else
+            {
+                shouldIgnore = !grounded;
+            }
+
+            Physics2D.IgnoreCollision(collider, plat, shouldIgnore);
+            if (shouldIgnore)
+            {
+                ignoredPlatforms.Add(plat);
+            }
+            else
+            {
+                ignoredPlatforms.Remove(plat);
+            }
+        }
+
+        // Se o Mario está no chão e não está escalando, garante que qualquer plataforma ignorada
+        // anteriormente que tenha saído da caixa de alcance tenha sua colisão restaurada.
+        if (grounded && !climbing && ignoredPlatforms.Count > 0)
+        {
+            foreach (Collider2D plat in ignoredPlatforms)
+            {
+                if (plat != null)
+                {
+                    Physics2D.IgnoreCollision(collider, plat, false);
+                }
+            }
+            ignoredPlatforms.Clear();
         }
     }
 
@@ -190,11 +217,8 @@ public class Player : MonoBehaviour
         IsFrozen = false;
     }
 
-    // Volta o Mario para a posição inicial. Público para poder ser chamado
-    // pelo PlayerHealth (ou futuramente por um sistema de vidas/game over).
     // Coloca o Mario com os pés exatamente na altura "feetY", sem mexer no X. Usado pelo
-    // Elevator.cs quando uma plataforma surge embaixo dele (ex: em pé no motor de baixo de um
-    // elevador subindo), pra ele ficar em cima dela e subir junto em vez de ser atravessado.
+    // Elevator.cs quando uma plataforma surge embaixo dele e ao concluir a subida de uma escada.
     public void PlaceFeetAt(float feetY)
     {
         float offset = feetY - collider.bounds.min.y;
@@ -217,107 +241,153 @@ public class Player : MonoBehaviour
         groundColliderLeft = null;
         groundColliderRight = null;
 
-        // Segurança: se ele for resetado (ex: atingido por um barril) bem no meio de uma
-        // descida de escada, garante que a colisão com a plataforma ignorada volte ao normal.
-        if (ignoredPlatformCollider != null)
+        foreach (Collider2D plat in ignoredPlatforms)
         {
-            Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
-            ignoredPlatformCollider = null;
+            if (plat != null)
+            {
+                Physics2D.IgnoreCollision(collider, plat, false);
+            }
         }
+        ignoredPlatforms.Clear();
 
         transform.position = startPosition;
         rigidbody.position = startPosition;
     }
 
     private void Update()
-{
-    if (IsFrozen)
     {
-        return; // travado por fora (ex: PlayerHealth durante a reação ao barril) — sem ler input nem se mover
-    }
-
-    CheckCollision();
-
-    float vertical = input.Vertical;
-
-    // só considera "escalando" se estiver perto da escada E pressionando pra cima/baixo
-    bool wasClimbing = climbing;
-    climbing = nearLadder && vertical != 0f;
-
-    if (climbing)
-    {
-        direction.y = vertical * moveSpeed;
-
-        // Ao começar a descer parado em cima da própria plataforma que serve de topo da
-        // escada, a física normalmente empurraria o Mario de volta pra cima — a plataforma
-        // é sólida por cima, exatamente pra sustentar quem está em pé nela. Por isso, no
-        // instante em que ele começa a descer, ignoramos a colisão com essa plataforma
-        // específica (mesma solução já usada pros barris em Barrel.cs) e restauramos assim
-        // que ele parar de escalar.
-        if (vertical < 0f && ignoredPlatformCollider == null && currentPlatformCollider != null)
+        if (IsFrozen)
         {
-            Physics2D.IgnoreCollision(collider, currentPlatformCollider, true);
-            ignoredPlatformCollider = currentPlatformCollider;
+            return; // travado por fora (ex: PlayerHealth durante a reação ao barril) — sem ler input nem se mover
         }
 
-        // Ao subir: se os pés do Mario atingiram o topo da escada, ele chegou na plataforma de cima.
-        // Alinha os pés na altura do topo da escada, zera a velocidade vertical e encerra a subida
-        // suavemente, sem lançar o Mario no ar como um pulo/salto.
-        if (vertical > 0f && currentLadderCollider != null)
+        CheckCollision();
+
+        float vertical = input.Vertical;
+        bool wasClimbing = climbing;
+
+        if (nearLadder && currentLadderCollider != null)
         {
+            float feetY = collider.bounds.min.y;
             float ladderTopY = currentLadderCollider.bounds.max.y;
-            if (collider.bounds.min.y >= ladderTopY - 0.05f)
+            float ladderBottomY = currentLadderCollider.bounds.min.y;
+
+            bool atTopSurface = feetY >= ladderTopY - 0.04f;
+            bool atBottomSurface = grounded && feetY <= ladderBottomY + 0.06f;
+
+            if (vertical > 0f && !atTopSurface)
             {
-                PlaceFeetAt(ladderTopY);
-                direction.y = 0f;
+                climbing = true;
+            }
+            else if (vertical < 0f && !atBottomSurface)
+            {
+                climbing = true;
+                if (!wasClimbing && atTopSurface)
+                {
+                    animator.PlayClimbTopTransition(true);
+                }
+            }
+            else if (vertical == 0f && wasClimbing && !atTopSurface && !atBottomSurface)
+            {
+                // Mantém na escada se o jogador soltar o botão no meio dos degraus
+                climbing = true;
+            }
+            else
+            {
                 climbing = false;
             }
         }
-    }
-    else if (grounded && input.JumpPressed)
-    {
-        direction = Vector2.up * jumpStrength;
-    }
-    else
-    {
-        direction += Physics2D.gravity * Time.deltaTime;
-    }
-
-    // Parou de escalar (chegou embaixo, chegou em cima, ou soltou o input no meio do
-    // caminho): restaura a colisão normal com a plataforma que tinha sido ignorada.
-    if (wasClimbing && !climbing)
-    {
-        // Ao sair da escada, zera a velocidade vertical ascendente para não herdar impulso de pulo
-        if (direction.y > 0f)
+        else
         {
-            direction.y = 0f;
+            climbing = false;
         }
 
-        if (ignoredPlatformCollider != null)
+        if (climbing)
         {
-            Physics2D.IgnoreCollision(collider, ignoredPlatformCollider, false);
-            ignoredPlatformCollider = null;
+            direction.y = vertical * moveSpeed;
+
+            if (currentLadderCollider != null)
+            {
+                float ladderTopY = currentLadderCollider.bounds.max.y;
+                float ladderBottomY = currentLadderCollider.bounds.min.y;
+                float feetY = collider.bounds.min.y;
+
+                // Centraliza suavemente o Mario no eixo X da escada enquanto sobe/desce
+                // (mesmo que o jogador esteja segurando para o lado ao mesmo tempo)
+                if (Mathf.Abs(vertical) > 0.01f)
+                {
+                    float targetX = currentLadderCollider.bounds.center.x;
+                    float newX = Mathf.MoveTowards(rigidbody.position.x, targetX, moveSpeed * 2f * Time.deltaTime);
+                    rigidbody.position = new Vector2(newX, rigidbody.position.y);
+                    transform.position = new Vector3(newX, transform.position.y, transform.position.z);
+                }
+
+                // Ao subir: quando os pés alcançam o topo da escada, posiciona no piso superior,
+                // zera a velocidade vertical e toca a animação de saída no topo.
+                if (vertical > 0f && feetY >= ladderTopY - 0.01f)
+                {
+                    PlaceFeetAt(ladderTopY);
+                    direction.y = 0f;
+                    climbing = false;
+                    grounded = true;
+                    animator.PlayClimbTopTransition(false);
+                }
+                // Ao descer: quando os pés alcançam a base da escada e tocam o piso inferior, encerra a descida.
+                else if (vertical < 0f && feetY <= ladderBottomY + 0.04f && grounded)
+                {
+                    direction.y = 0f;
+                    climbing = false;
+                }
+            }
+        }
+        else if (grounded && input.JumpPressed)
+        {
+            direction = Vector2.up * jumpStrength;
+        }
+        else
+        {
+            direction += Physics2D.gravity * Time.deltaTime;
+        }
+
+        if (wasClimbing && !climbing)
+        {
+            // Ao sair da escada, zera a velocidade vertical ascendente para não herdar impulso de pulo
+            if (direction.y > 0f)
+            {
+                direction.y = 0f;
+            }
+        }
+
+        // Atualiza as colisões one-way DEPOIS de definir o estado "climbing" deste frame
+        UpdateOneWayPlatformCollisions();
+
+        // Enquanto está escalando, trava o movimento horizontal nos degraus para que segurar
+        // CIMA + LADO não tire o Mario da escada com velocidade vertical ativa ("pulo" fantasma).
+        if (climbing)
+        {
+            direction.x = 0f;
+        }
+        else
+        {
+            direction.x = input.Horizontal * moveSpeed;
+        }
+
+        if (grounded && !climbing)
+        {
+            direction.y = Mathf.Max(direction.y, -1f);
+        }
+
+        animator.SetState(climbing, grounded, direction.x, direction.y);
+
+        if (direction.x > 0f)
+        {
+            transform.eulerAngles = Vector3.zero;
+        }
+        else if (direction.x < 0f)
+        {
+            transform.eulerAngles = new Vector3(0f, 180f, 0f);
         }
     }
-
-    direction.x = input.Horizontal * moveSpeed;
-
-    if (grounded)
-    {
-        direction.y = Mathf.Max(direction.y, -1f);
-    }
-
-    animator.SetState(climbing, grounded, direction.x);
-
-    if (direction.x > 0f)
-    {
-        transform.eulerAngles = Vector3.zero;
-    }
-    else if (direction.x < 0f)
-    {
-        transform.eulerAngles = new Vector3(0f, 180f, 0f);
-    }
-}
 
     private void FixedUpdate()
     {

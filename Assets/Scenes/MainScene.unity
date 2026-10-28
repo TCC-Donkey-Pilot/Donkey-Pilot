@@ -5058,12 +5058,15 @@ MonoBehaviour:
   - {fileID: -4247329174255277915, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   climbingSprites:
   - {fileID: -5756246307658135576, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 8049372445659400491, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: 476296213045958898, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 5768758342797339315, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   idleSprite: {fileID: -3507228741180236211, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   spriteIndex: 0
   climbingSpriteIndex: 0
+  climbTopSprites:
+  - {fileID: 8049372445659400491, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: 8399877646865614935, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: 2593693692619266306, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  climbTopFrameDuration: 0.065
   hitSprites:
   - {fileID: 743148243298683442, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: 1084985317321333217, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
