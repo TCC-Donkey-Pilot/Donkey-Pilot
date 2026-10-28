@@ -6,13 +6,9 @@ using UnityEngine;
 // Não move nada e não conhece o Mario: quem faz as plataformas descerem, resetarem e esmagarem
 // é o Elevator.cs (Lógica de Jogo), que fica no mesmo GameObject e lê TravelTopY/TravelBottomY.
 //
-// As peças visuais são geradas como filhos marcados com HideFlags.DontSave: são recriadas
-// sempre que a cena carrega ou algum valor do Inspector muda, e nunca são gravadas na cena.
-// É assim porque não existe sprite de corda no dk_sprites.png — ela é um sprite criado em
-// código, e um sprite criado em código não pode ser salvo dentro da cena.
-//
-// Os motores têm collider sólido (layer Ground + SolidGround): o Mario pode subir neles e se
-// chocar com eles. A corda não tem collider nenhum, então não interfere no Mario nem nos barris.
+// O Motor Topo recebe colisor sólido (Ground + SolidGround) para bloquear e prensar quem sobe.
+// O Motor Base recebe um colisor Trigger: não bloqueia a passagem horizontal do Mario pela
+// plataforma de baixo, mas delimita a zona onde uma plataforma descendo prensa o Mario contra o chão.
 [ExecuteAlways]
 public class ElevatorShaft : MonoBehaviour
 {
@@ -39,15 +35,15 @@ public class ElevatorShaft : MonoBehaviour
 
     private readonly List<Collider2D> motorColliders = new List<Collider2D>();
 
-    // Lido pelo Elevator.cs: o Mario só é esmagado se estiver em pé em cima de um destes.
     public IReadOnlyList<Collider2D> MotorColliders => motorColliders;
+    public Collider2D TopMotorCollider { get; private set; }
+    public Collider2D BottomMotorCollider { get; private set; }
 
     private float PixelSize => 1f / pixelsPerUnit;
     private float SnappedHeight => Mathf.Round(height / PixelSize) * PixelSize;
     private float MotorHeight => motorSprite != null ? motorSprite.bounds.size.y : 1f;
 
     // Limites do percurso das plataformas: da base do motor de cima até o topo do motor de baixo.
-    // O Elevator.cs reseta a plataforma quando a base dela chega em TravelBottomY.
     public float TravelTopY => transform.position.y + SnappedHeight / 2f - MotorHeight;
     public float TravelBottomY => transform.position.y - SnappedHeight / 2f + MotorHeight;
 
@@ -59,8 +55,6 @@ public class ElevatorShaft : MonoBehaviour
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        // Mesmo cuidado do LadderGrid.cs: criar/apagar objetos dentro do OnValidate gera avisos,
-        // então a geração fica pra logo depois.
         UnityEditor.EditorApplication.delayCall -= Build;
         UnityEditor.EditorApplication.delayCall += Build;
     }
@@ -73,9 +67,6 @@ public class ElevatorShaft : MonoBehaviour
 
     public void Build()
     {
-        // "this == null" cobre o delayCall chegando depois do objeto já ter sido destruído.
-        // A cena inválida cobre o próprio arquivo Elevator.prefab (asset): o Unity não deixa
-        // criar filhos dentro de um prefab asset, só nas instâncias dele que estão em cena.
         if (this == null || !gameObject.scene.IsValid())
         {
             return;
@@ -96,8 +87,18 @@ public class ElevatorShaft : MonoBehaviour
 
         if (motorSprite != null)
         {
-            AddMotorCollider(CreatePiece("Motor Topo", motorSprite, halfHeight - motorHeight / 2f, false, sortingOrder, Color.white));
-            AddMotorCollider(CreatePiece("Motor Base", motorSprite, -halfHeight + motorHeight / 2f, true, sortingOrder, Color.white));
+            TopMotorCollider = AddMotorCollider(
+                CreatePiece("Motor Topo", motorSprite, halfHeight - motorHeight / 2f, false, sortingOrder, Color.white),
+                isSolid: true
+            );
+
+            // O Motor Base fica na plataforma inferior: usamos Trigger para que o Mario possa
+            // atravessar/andar livremente na frente dele pela plataforma de baixo sem bater numa
+            // parede invisível, mantendo a detecção de prensagem quando uma plataforma desce nele.
+            BottomMotorCollider = AddMotorCollider(
+                CreatePiece("Motor Base", motorSprite, -halfHeight + motorHeight / 2f, true, sortingOrder, Color.white),
+                isSolid: false
+            );
         }
 
         float ropeLength = SnappedHeight - 2f * motorHeight;
@@ -108,25 +109,36 @@ public class ElevatorShaft : MonoBehaviour
         }
     }
 
-    // Collider do tamanho do sprite, no layer Ground (o raycast de chão do Player.cs e do
-    // Barrel.cs só enxerga esse layer) e marcado como SolidGround pra não virar "só por cima".
-    private void AddMotorCollider(SpriteRenderer motor)
+    private Collider2D AddMotorCollider(SpriteRenderer motor, bool isSolid)
     {
         GameObject piece = motor.gameObject;
-        piece.layer = LayerMask.NameToLayer("Ground");
 
         Bounds spriteBounds = motor.sprite.bounds;
         BoxCollider2D box = piece.AddComponent<BoxCollider2D>();
         box.size = spriteBounds.size;
         box.offset = new Vector2(spriteBounds.center.x, spriteBounds.center.y * (motor.flipY ? -1f : 1f));
 
-        piece.AddComponent<SolidGround>();
+        if (isSolid)
+        {
+            piece.layer = LayerMask.NameToLayer("Ground");
+            box.isTrigger = false;
+            piece.AddComponent<SolidGround>();
+        }
+        else
+        {
+            piece.layer = LayerMask.NameToLayer("Ignore Raycast");
+            box.isTrigger = true;
+        }
+
         motorColliders.Add(box);
+        return box;
     }
 
     private void ClearGenerated()
     {
         motorColliders.Clear();
+        TopMotorCollider = null;
+        BottomMotorCollider = null;
 
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
@@ -138,7 +150,7 @@ public class ElevatorShaft : MonoBehaviour
 
             if (Application.isPlaying)
             {
-                child.SetActive(false); // Destroy só age no fim do frame — some da tela já agora
+                child.SetActive(false);
                 Destroy(child);
             }
             else
@@ -154,7 +166,6 @@ public class ElevatorShaft : MonoBehaviour
         piece.hideFlags = HideFlags.DontSave;
         piece.transform.SetParent(transform, false);
 
-        // Compensa um pivot que não esteja no centro do sprite (espelhado, o deslocamento inverte)
         float pivotOffset = sprite.bounds.center.y * (flipY ? -1f : 1f);
         piece.transform.localPosition = new Vector3(0f, centerLocalY - pivotOffset, 0f);
 
@@ -166,8 +177,6 @@ public class ElevatorShaft : MonoBehaviour
         return spriteRenderer;
     }
 
-    // Sprite de 1x1 unidade totalmente branco: a cor vem do SpriteRenderer (ropeColor) e o
-    // tamanho vem da escala do objeto (largura em pixels x comprimento do percurso).
     private static Sprite GetRopeSprite()
     {
         if (ropeSprite != null)
@@ -188,7 +197,6 @@ public class ElevatorShaft : MonoBehaviour
         return ropeSprite;
     }
 
-    // Mostra no Scene View o trecho em que as plataformas andam (linha amarela)
     private void OnDrawGizmos()
     {
         Gizmos.color = new Color(1f, 0.85f, 0f, 0.8f);
