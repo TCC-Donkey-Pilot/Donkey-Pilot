@@ -1,0 +1,224 @@
+using System;
+using UnityEngine;
+
+public enum GameState
+{
+    Playing,
+    GameOver,
+    Victory
+}
+
+// Camada de Lógica de Jogo: gerencia o ciclo de partida (vidas do Jogador 1, condição de
+// derrota/vitória do Pete ao zerar vidas e condição de vitória do Mickey ao alcançar a GoalZone).
+// Possui modo de teste (infiniteLives) para permitir testar a fase sem interrupções de Game Over.
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance { get; private set; }
+
+    [Header("Regras de Vidas (RF14)")]
+    [Min(1)]
+    public int maxLives = 3;
+
+    [Header("Depuração e Testes")]
+    [Tooltip("Se ativado, o Mario não perde vidas e nunca dá Game Over (ideal para testar a fase livremente). Desmarque para testar o jogo valendo as 3 vidas.")]
+    public bool infiniteLives = true;
+
+    public int CurrentLives { get; private set; }
+    public GameState State { get; private set; } = GameState.Playing;
+
+    public event Action<int, bool> OnLivesChanged;
+    public event Action OnGameOver;
+    public event Action OnVictory;
+    public event Action OnGameRestarted;
+
+    private Player player;
+    private PlayerHealth playerHealth;
+    private PlayerInput playerInput;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnsureInstanceExists()
+    {
+        if (Instance == null && FindFirstObjectByType<GameManager>() == null)
+        {
+            GameObject go = new GameObject("GameManager");
+            go.AddComponent<GameManager>();
+            go.AddComponent<GameHUD>();
+        }
+    }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        CurrentLives = maxLives;
+
+        if (GetComponent<GameHUD>() == null && FindFirstObjectByType<GameHUD>() == null)
+        {
+            gameObject.AddComponent<GameHUD>();
+        }
+    }
+
+    private void Start()
+    {
+        FindPlayerReferences();
+        NotifyLivesChanged();
+    }
+
+    private void Update()
+    {
+        if (playerInput == null)
+        {
+            FindPlayerReferences();
+        }
+
+        if (playerInput != null && playerInput.RestartPressed)
+        {
+            RestartGame();
+        }
+    }
+
+    private void OnValidate()
+    {
+        if (Application.isPlaying && Instance == this)
+        {
+            if (infiniteLives && CurrentLives <= 0)
+            {
+                CurrentLives = maxLives;
+            }
+            NotifyLivesChanged();
+        }
+    }
+
+    private void FindPlayerReferences()
+    {
+        if (player == null)
+        {
+            player = FindFirstObjectByType<Player>();
+        }
+
+        if (player != null)
+        {
+            if (playerHealth == null)
+            {
+                playerHealth = player.GetComponent<PlayerHealth>();
+            }
+            if (playerInput == null)
+            {
+                playerInput = player.GetComponent<PlayerInput>();
+            }
+        }
+    }
+
+    // Chamado pelo PlayerHealth quando o Mario sofre dano ou cai fora da área jogável.
+    // Retorna true se o Mario ainda pode renascer no início, ou false se deu Game Over (0 vidas).
+    public bool OnPlayerDied()
+    {
+        if (State != GameState.Playing)
+        {
+            return false;
+        }
+
+        if (infiniteLives)
+        {
+            CurrentLives = maxLives;
+            NotifyLivesChanged();
+            return true;
+        }
+
+        CurrentLives = Mathf.Max(0, CurrentLives - 1);
+        NotifyLivesChanged();
+
+        if (CurrentLives > 0)
+        {
+            return true;
+        }
+
+        // Vidas chegaram a 0 -> Condição de derrota do J1 / Vitória do Pete (RF15)
+        State = GameState.GameOver;
+        ClearAllHazards();
+        OnGameOver?.Invoke();
+        return false;
+    }
+
+    // Chamado pela GoalZone quando o Mario alcança o objetivo no topo (RF16).
+    public void TriggerVictory()
+    {
+        if (State != GameState.Playing)
+        {
+            return;
+        }
+
+        State = GameState.Victory;
+        FindPlayerReferences();
+
+        if (player != null)
+        {
+            player.Freeze();
+        }
+
+        ClearAllHazards();
+        OnVictory?.Invoke();
+    }
+
+    public void RestartGame()
+    {
+        ClearAllHazards();
+
+        FireballSpawner[] fireballSpawners = FindObjectsByType<FireballSpawner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (FireballSpawner spawner in fireballSpawners)
+        {
+            if (spawner != null)
+            {
+                spawner.ResetSpawner();
+            }
+        }
+
+        CurrentLives = maxLives;
+        State = GameState.Playing;
+
+        FindPlayerReferences();
+        if (playerHealth != null)
+        {
+            playerHealth.ResetForNewGame();
+        }
+        else if (player != null)
+        {
+            player.ResetToStart();
+            player.Unfreeze();
+        }
+
+        NotifyLivesChanged();
+        OnGameRestarted?.Invoke();
+    }
+
+    private void ClearAllHazards()
+    {
+        Barrel[] barrels = FindObjectsByType<Barrel>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (Barrel barrel in barrels)
+        {
+            if (barrel != null)
+            {
+                Destroy(barrel.gameObject);
+            }
+        }
+
+        Fireball[] fireballs = FindObjectsByType<Fireball>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (Fireball fireball in fireballs)
+        {
+            if (fireball != null)
+            {
+                Destroy(fireball.gameObject);
+            }
+        }
+    }
+
+    private void NotifyLivesChanged()
+    {
+        OnLivesChanged?.Invoke(CurrentLives, infiniteLives);
+    }
+}

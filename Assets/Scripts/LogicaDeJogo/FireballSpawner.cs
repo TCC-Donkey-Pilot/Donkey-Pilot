@@ -62,9 +62,20 @@ public class FireballSpawner : MonoBehaviour
         }
     }
 
+    public void ResetSpawner()
+    {
+        StopAllCoroutines();
+        hasSpawnedFireball = false;
+    }
+
     // Acionado quando a chaminé da fornalha detecta uma esfera.
     private void LaunchFromFurnace()
     {
+        if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing)
+        {
+            return;
+        }
+
         // 1. Spawna o barril imediatamente na fogueira
         if (barrelPrefab != null)
         {
@@ -89,6 +100,11 @@ public class FireballSpawner : MonoBehaviour
         if (delay > 0f)
         {
             yield return new WaitForSeconds(delay);
+        }
+
+        if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing)
+        {
+            yield break;
         }
 
         if (fireballPrefab != null)

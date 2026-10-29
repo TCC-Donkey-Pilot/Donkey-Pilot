@@ -6,10 +6,8 @@ using UnityEngine;
 // barril, seja caindo fora da área jogável (mesmo vão embaixo da última plataforma onde os
 // barris são contados como "saíram da tela", ver BarrelExitZone.cs), seja esmagado por uma
 // plataforma do elevador (ver Elevator.cs) — em todos os casos a reação
-// é idêntica: congela, pisca, reseta a posição e concede invencibilidade temporária. Delega a
-// parte física (travar/destravar movimento, reposicionar) pro Player (Movimento) e a parte
-// visual (piscar, trocar sprite) pro PlayerAnimator (Apresentação) — esta classe não move nem
-// desenha nada sozinha.
+// é idêntica: congela, pisca, consulta o GameManager sobre as vidas restantes e, se ainda
+// houver vidas (ou modo infiniteLives ativo), reseta a posição e concede invencibilidade temporária.
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Reação ao ser atingido por um barril (ou cair fora da área jogável)")]
@@ -19,7 +17,7 @@ public class PlayerHealth : MonoBehaviour
 
     private Player movement;
     private PlayerAnimator animator;
-    private Collider2D collider;
+    private new Collider2D collider;
 
     private bool isStunned; // true durante a animação de choque com o barril (input/física ficam travados)
     private bool isInvulnerable; // true logo após o reset: Mario já pode se mover, mas ainda não pode ser atingido de novo
@@ -71,21 +69,17 @@ public class PlayerHealth : MonoBehaviour
             return;
         }
 
-        StartCoroutine(HitStunRoutine());
+        TryStartHitStun();
     }
 
     // Chamado de fora (BarrelExitZone.cs) quando o Mario cai no mesmo vão fora da área jogável
-    // por onde os barris saem da tela — mesma "morte" de ser atingido por um barril: congela,
-    // pisca, reseta pro início e concede a mesma invencibilidade temporária. Não recebe nenhum
-    // barril específico porque não existe um — por isso a rotina em si já era genérica o
-    // suficiente pra ser reaproveitada aqui sem mudanças.
+    // por onde os barris saem da tela.
     public void HandleFallOutOfBounds()
     {
         TryStartHitStun();
     }
 
-    // Chamado de fora (Elevator.cs) quando uma plataforma do elevador esmaga o Mario — mesma
-    // "morte" do barril e da queda no vão.
+    // Chamado de fora (Elevator.cs) quando uma plataforma do elevador esmaga o Mario.
     public void HandleCrushed()
     {
         TryStartHitStun();
@@ -95,12 +89,37 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isStunned || isInvulnerable)
         {
-            // Já está reagindo a alguma outra coisa (ex: acabou de resetar e ainda está na
-            // janela de invencibilidade) — evita empilhar duas rotinas de reset ao mesmo tempo.
+            return;
+        }
+
+        if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing)
+        {
             return;
         }
 
         StartCoroutine(HitStunRoutine());
+    }
+
+    // Chamado pelo GameManager ao reiniciar a partida (tecla R)
+    public void ResetForNewGame()
+    {
+        StopAllCoroutines();
+        RestoreBarrelCollisions();
+
+        isStunned = false;
+        isInvulnerable = false;
+
+        if (animator != null)
+        {
+            animator.SetVisible(true);
+            animator.ResumeAnimation();
+        }
+
+        if (movement != null)
+        {
+            movement.ResetToStart();
+            movement.Unfreeze();
+        }
     }
 
     // Desativa (ou reativa) a colisão física entre o Mario e um obstáculo específico (barril ou foguinho),
@@ -161,22 +180,16 @@ public class PlayerHealth : MonoBehaviour
         ignoredBarrelColliders.Clear();
     }
 
-    // Congela o Mario no ponto do "choque" (seja um barril, seja a queda fora da área jogável),
-    // faz o sprite piscar (efeito clássico de arcade), reposiciona ele no início e depois
-    // concede um tempo de invencibilidade para ele conseguir sair do lugar antes que outro
-    // barril possa acertá-lo de novo.
+    // Congela o Mario no ponto do "choque", faz o sprite piscar (efeito clássico de arcade),
+    // verifica com o GameManager se ainda restam vidas e, se sim, reposiciona no início com
+    // invencibilidade temporária. Se as vidas acabaram, permanece congelado em Game Over.
     private IEnumerator HitStunRoutine()
     {
         isStunned = true;
         movement.Freeze(); // trava a física: sem gravidade/movimento residual durante o congelamento
 
-        // Ignora a colisão física com todos os barris já a partir do instante do choque —
-        // senão o barril que acabou de acertar o Mario continua empurrando ele pela cena
-        // enquanto a animação de congelamento/piscar roda, até o reset acontecer.
         IgnoreAllCurrentBarrels(true);
 
-        // Pausa a animação normal (correr/parado/pular) pra ela não competir pelo sprite
-        // com a animação de choque durante o congelamento.
         animator.PauseAnimation();
         animator.ResetHitFrame();
 
@@ -189,6 +202,13 @@ public class PlayerHealth : MonoBehaviour
         }
         animator.SetVisible(true);
 
+        bool canRespawn = GameManager.Instance == null || GameManager.Instance.OnPlayerDied();
+        if (!canRespawn)
+        {
+            // Sem vidas restantes (Game Over): mantém o Mario travado até o jogador reiniciar a partida
+            yield break;
+        }
+
         // Retoma a animação normal antes do reset, pra ele já reaparecer com o sprite parado/correndo
         animator.ResumeAnimation();
 
@@ -196,10 +216,7 @@ public class PlayerHealth : MonoBehaviour
         isStunned = false;
         movement.Unfreeze();
 
-        // Invencibilidade: o Mario já responde ao input normalmente, mas não pode ser
-        // atingido de novo até se afastar do ponto de spawn. O piscar continua como aviso visual,
-        // e a colisão física com os barris (já ignorada desde o momento do choque) continua
-        // desativada até o fim dessa janela.
+        // Invencibilidade pós-reset
         isInvulnerable = true;
 
         elapsed = 0f;

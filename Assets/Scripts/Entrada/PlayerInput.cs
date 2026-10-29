@@ -15,15 +15,18 @@ public class PlayerInput : MonoBehaviour
     public string horizontalAxis = "Horizontal";
     public string verticalAxis = "Vertical";
     public string jumpButton = "Jump";
+    public KeyCode restartKey = KeyCode.R;
 
     public float Horizontal { get; private set; }
     public float Vertical { get; private set; }
     public bool JumpPressed { get; private set; }
+    public bool RestartPressed { get; private set; }
 
     private void Update()
     {
         Horizontal = Input.GetAxis(horizontalAxis);
         Vertical = Input.GetAxis(verticalAxis);
         JumpPressed = Input.GetButtonDown(jumpButton);
+        RestartPressed = Input.GetKeyDown(restartKey);
     }
 }
