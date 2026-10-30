@@ -119,10 +119,32 @@ const int limiteSeguroADC = 1000;
 // trajetória/alinhamento, não ajuste de número).
 const int margemQuase = 50;
 
-const int anguloTravado = 0;       // AJUSTAR na Etapa 6, quando o mecanismo existir
-const int anguloLiberado = 90;     // AJUSTAR na Etapa 6, quando o mecanismo existir
+// Os dois parâmetros abaixo controlam a liberação de UMA esfera por vez (~15mm de
+// diâmetro), sem deixar a próxima escapar atrás dela. O código não controla a velocidade
+// de giro do motor em si (isso é característica física do servo, fixa) -- só controla
+// até onde ele gira e por quanto tempo fica aberto. Os dois precisam ser calibrados na
+// bancada, testando com esferas de verdade; os valores abaixo são só ponto de partida:
+//
+// - anguloLiberado: quanto menor o curso (diferença pra anguloTravado), mais rápido é o
+//   ciclo completo de abrir+fechar, porque o servo tem menos distância física pra
+//   percorrer nos dois sentidos. Gire só o suficiente pra abrir um vão um pouco maior
+//   que 15mm -- não precisa ir até 90° se um curso menor já libera a esfera.
+// - tempoLiberado: tempo que o servo fica na posição aberta antes de já mandar fechar
+//   (a volta em si também leva um tempinho de deslocamento, que soma depois disso).
+//   Curto demais: a esfera não tem tempo de cair antes do servo já estar voltando.
+//   Longo demais: dá tempo da esfera seguinte também escapar atrás da primeira.
+//   Comece baixo (valor atual) e vá subindo de 20-30ms por vez até a esfera passar de
+//   forma confiável; se nesse ponto já estiver passando mais de uma, o problema passa a
+//   ser o curso (anguloLiberado) grande demais, não o tempo.
+const int anguloTravado = 0;
+const int anguloLiberado = 150;    // AJUSTAR: era 90, aumentado pra abrir mais vão pra esfera sair
 
-const unsigned long tempoLiberado = 500;  // ms que o servo fica na posição "liberado"
+// Atenção: aumentar anguloLiberado também aumenta o tempo que o servo leva pra
+// PERCORRER até lá (mais graus = mais distância física), então se o vão ainda não
+// estiver abrindo por completo antes de já começar a fechar, pode ser preciso subir
+// tempoLiberado também -- os logs DEBUG:SERVO_ABRIU/FECHOU com millis() ajudam a medir
+// isso.
+const unsigned long tempoLiberado = 150;  // ms que o servo fica na posição "liberado" -- AJUSTAR
 const unsigned long cooldownDeteccao = 1000; // ms mínimos entre duas detecções do mesmo sensor
 
 // O servo, ao se mexer, derruba brevemente a tensão de 5V (mesmo sintoma que já estava
@@ -300,10 +322,27 @@ void atualizarServo() {
     marcaAberturaServo = millis();
     marcaUltimoMovimentoServo = millis();
     liberacoesPendentes--;
+
+    // Debug -- confirma que o código chegou a mandar o comando pro servo (meuServo.write),
+    // separado de o motor ter respondido de verdade ou não (isso só se vê olhando o
+    // servo). Se esse log aparecer e o servo não se mover, é elétrico/mecânico, não código.
+    // O millis() ajuda a medir o tempo real entre abrir e fechar enquanto calibra
+    // tempoLiberado -- é só subtrair os dois valores que aparecerem no Console.
+    Serial.print("DEBUG:SERVO_ABRIU angulo=");
+    Serial.print(anguloLiberado);
+    Serial.print(" liberacoesRestantes=");
+    Serial.print(liberacoesPendentes);
+    Serial.print(" millis=");
+    Serial.println(marcaUltimoMovimentoServo);
   } else if (estadoServo == ABERTO && millis() - marcaAberturaServo >= tempoLiberado) {
     meuServo.write(anguloTravado);
     estadoServo = FECHADO;
     marcaUltimoMovimentoServo = millis();
+
+    Serial.print("DEBUG:SERVO_FECHOU angulo=");
+    Serial.print(anguloTravado);
+    Serial.print(" millis=");
+    Serial.println(marcaUltimoMovimentoServo);
   }
 }
 
@@ -330,6 +369,8 @@ void lerComandosSerial() {
 void processarComando(const String &comando) {
   if (comando == "RELEASE_BALL") {
     liberacoesPendentes++;
+    Serial.print("DEBUG:CMD_RELEASE_BALL recebido, liberacoesPendentes=");
+    Serial.println(liberacoesPendentes);
   }
   // Qualquer outro comando é ignorado.
 }
