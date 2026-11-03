@@ -136,15 +136,22 @@ const int margemQuase = 50;
 //   Comece baixo (valor atual) e vá subindo de 20-30ms por vez até a esfera passar de
 //   forma confiável; se nesse ponto já estiver passando mais de uma, o problema passa a
 //   ser o curso (anguloLiberado) grande demais, não o tempo.
-const int anguloTravado = 0;
-const int anguloLiberado = 150;    // AJUSTAR: era 90, aumentado pra abrir mais vão pra esfera sair
+// Valores achados na calibração manual (servo_bringup.ino, com a boca do mecanismo
+// observada ao vivo): 150° trava/segura a esfera em espera, 30° libera. São só 120° de
+// curso entre os dois -- a relação de engrenagem do mecanismo (ver Hardware/Arduino/
+// README.md) que faz esse curso do servo corresponder ao giro de 120° do cilindro.
+const int anguloTravado = 150;
+const int anguloLiberado = 30;
 
-// Atenção: aumentar anguloLiberado também aumenta o tempo que o servo leva pra
-// PERCORRER até lá (mais graus = mais distância física), então se o vão ainda não
-// estiver abrindo por completo antes de já começar a fechar, pode ser preciso subir
-// tempoLiberado também -- os logs DEBUG:SERVO_ABRIU/FECHOU com millis() ajudam a medir
-// isso.
-const unsigned long tempoLiberado = 150;  // ms que o servo fica na posição "liberado" -- AJUSTAR
+// Atenção: tempoLiberado precisa ser maior que o tempo real que o servo leva pra
+// PERCORRER os 120° inteiros (de anguloTravado até anguloLiberado) com a engrenagem e a
+// esfera no meio do caminho -- se for curto demais, o código já manda fechar antes do
+// servo chegar no 30° de verdade, e a abertura real fica pequena demais pra esfera cair
+// (foi exatamente isso que aconteceu com 150ms). Comece alto (valor atual, 400ms) pra
+// confirmar que o giro completa, e só depois vá DIMINUINDO de 30-50ms por vez até achar
+// o menor valor que ainda deixa passar uma esfera de forma confiável -- os logs
+// DEBUG:SERVO_ABRIU/FECHOU com millis() ajudam a medir o tempo real percorrido.
+const unsigned long tempoLiberado = 400;  // ms que o servo fica na posição "liberado" -- AJUSTAR (comece alto, desça com cuidado)
 const unsigned long cooldownDeteccao = 1000; // ms mínimos entre duas detecções do mesmo sensor
 
 // O servo, ao se mexer, derruba brevemente a tensão de 5V (mesmo sintoma que já estava
