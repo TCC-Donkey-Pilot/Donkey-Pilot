@@ -86,9 +86,16 @@ public class ElevatorShaft : MonoBehaviour
 
         if (motorSprite != null)
         {
+            // No elevador que desce (ElevatorDirection.Down), o Motor Topo fica no nível da plataforma
+            // superior: usamos Trigger (isSolid: false) para que barris e o Mario atravessem livremente
+            // sem bater numa parede invisível no andar de cima.
+            // No elevador que sobe, o Motor Topo fica no teto e serve de batente/bloqueio (isSolid: true).
+            Elevator elevator = GetComponent<Elevator>();
+            bool isTopSolid = elevator == null || elevator.direction == ElevatorDirection.Up;
+
             TopMotorCollider = AddMotorCollider(
                 CreatePiece("Motor Topo", motorSprite, halfHeight - motorHeight / 2f, false, sortingOrder, Color.white),
-                isSolid: true
+                isSolid: isTopSolid
             );
 
             // O Motor Base fica na plataforma inferior: usamos Trigger para que o Mario possa

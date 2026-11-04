@@ -9,8 +9,8 @@ public enum GameState
 }
 
 // Camada de Lógica de Jogo: gerencia o ciclo de partida (vidas do Jogador 1, condição de
-// derrota/vitória do Pete ao zerar vidas e condição de vitória do Mickey ao alcançar a GoalZone).
-// Possui modo de teste (infiniteLives) para permitir testar a fase sem interrupções de Game Over.
+// derrota/vitória do Pete ao zerar vidas, condição de vitória do Mickey ao alcançar a GoalZone,
+// pontuação de jogo e temporizador regressivo de bônus estilo Donkey Kong 1981).
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
@@ -23,10 +23,20 @@ public class GameManager : MonoBehaviour
     [Tooltip("Se ativado, o Mario não perde vidas e nunca dá Game Over (ideal para testar a fase livremente). Desmarque para testar o jogo valendo as 3 vidas.")]
     public bool infiniteLives = true;
 
+    [Header("Temporizador Bônus e Pontuação (RF17, RF19)")]
+    [Tooltip("Valor inicial do bônus no início de cada partida (geralmente 5000 no arcade original)")]
+    public int initialBonus = 5000;
+    [Tooltip("Intervalo em segundos para decrementar 100 pontos do bônus")]
+    public float bonusTickInterval = 2.5f;
+
     public int CurrentLives { get; private set; }
+    public int Score { get; private set; }
+    public int BonusTimer { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
 
     public event Action<int, bool> OnLivesChanged;
+    public event Action<int> OnScoreChanged;
+    public event Action<int> OnBonusChanged;
     public event Action OnGameOver;
     public event Action OnVictory;
     public event Action OnGameRestarted;
@@ -34,6 +44,8 @@ public class GameManager : MonoBehaviour
     private Player player;
     private PlayerHealth playerHealth;
     private PlayerInput playerInput;
+
+    private float bonusTickTimer;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstanceExists()
@@ -56,6 +68,8 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
         CurrentLives = maxLives;
+        BonusTimer = initialBonus;
+        Score = 0;
 
         if (GetComponent<GameHUD>() == null && FindFirstObjectByType<GameHUD>() == null)
         {
@@ -67,6 +81,8 @@ public class GameManager : MonoBehaviour
     {
         FindPlayerReferences();
         NotifyLivesChanged();
+        NotifyScoreChanged();
+        NotifyBonusChanged();
     }
 
     private void Update()
@@ -79,6 +95,27 @@ public class GameManager : MonoBehaviour
         if (playerInput != null && playerInput.RestartPressed)
         {
             RestartGame();
+        }
+
+        UpdateBonusTimer();
+    }
+
+    private void UpdateBonusTimer()
+    {
+        if (State != GameState.Playing)
+        {
+            return;
+        }
+
+        bonusTickTimer += Time.deltaTime;
+        if (bonusTickTimer >= bonusTickInterval)
+        {
+            bonusTickTimer -= bonusTickInterval;
+            if (BonusTimer > 0)
+            {
+                BonusTimer = Mathf.Max(0, BonusTimer - 100);
+                NotifyBonusChanged();
+            }
         }
     }
 
@@ -111,7 +148,24 @@ public class GameManager : MonoBehaviour
             {
                 playerInput = player.GetComponent<PlayerInput>();
             }
+
+            // Garante o detector de pulo para pontuação acoplado ao Player
+            if (player.GetComponent<PlayerScoreJumpDetector>() == null)
+            {
+                player.gameObject.AddComponent<PlayerScoreJumpDetector>();
+            }
         }
+    }
+
+    public void AddScore(int points)
+    {
+        if (points <= 0)
+        {
+            return;
+        }
+
+        Score += points;
+        NotifyScoreChanged();
     }
 
     // Chamado pelo PlayerHealth quando o Mario sofre dano ou cai fora da área jogável.
@@ -161,6 +215,14 @@ public class GameManager : MonoBehaviour
             player.Freeze();
         }
 
+        // Conversão 1:1 do Bônus restante em Score
+        if (BonusTimer > 0)
+        {
+            AddScore(BonusTimer);
+            BonusTimer = 0;
+            NotifyBonusChanged();
+        }
+
         ClearAllHazards();
         OnVictory?.Invoke();
     }
@@ -179,6 +241,9 @@ public class GameManager : MonoBehaviour
         }
 
         CurrentLives = maxLives;
+        BonusTimer = initialBonus;
+        Score = 0;
+        bonusTickTimer = 0f;
         State = GameState.Playing;
 
         FindPlayerReferences();
@@ -193,6 +258,8 @@ public class GameManager : MonoBehaviour
         }
 
         NotifyLivesChanged();
+        NotifyScoreChanged();
+        NotifyBonusChanged();
         OnGameRestarted?.Invoke();
     }
 
@@ -220,5 +287,15 @@ public class GameManager : MonoBehaviour
     private void NotifyLivesChanged()
     {
         OnLivesChanged?.Invoke(CurrentLives, infiniteLives);
+    }
+
+    private void NotifyScoreChanged()
+    {
+        OnScoreChanged?.Invoke(Score);
+    }
+
+    private void NotifyBonusChanged()
+    {
+        OnBonusChanged?.Invoke(BonusTimer);
     }
 }
