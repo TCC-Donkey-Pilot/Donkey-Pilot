@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Monta a parte VISUAL do poço do elevador — motor no topo, o mesmo motor espelhado na base
-// e a "corda" entre os dois — e informa onde começa e onde termina o percurso das plataformas.
-// Não move nada e não conhece o Mario: quem faz as plataformas descerem, resetarem e esmagarem
-// é o Elevator.cs (Lógica de Jogo), que fica no mesmo GameObject e lê TravelTopY/TravelBottomY.
+// Monta a parte VISUAL do poço do elevador — motor no topo, o mesmo motor espelhado na base,
+// a "corda" entre os dois e a máscara (SpriteMask) do vão livre — e informa onde começa e onde
+// termina o percurso das plataformas.
 //
 // O Motor Topo recebe colisor sólido (Ground + SolidGround) para bloquear e prensar quem sobe.
 // O Motor Base recebe um colisor Trigger: não bloqueia a passagem horizontal do Mario pela
@@ -28,8 +27,8 @@ public class ElevatorShaft : MonoBehaviour
     public Color ropeColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 
     [Header("Renderização")]
-    [Tooltip("Sorting Order dos motores — a corda fica uma camada atrás, pra passar por trás das plataformas")]
-    public int sortingOrder = -1;
+    [Tooltip("Sorting Order dos motores — as plataformas ficam 1 ordem atrás e a corda 2 ordens atrás")]
+    public int sortingOrder = 0;
 
     private static Sprite ropeSprite; // compartilhado entre todos os elevadores; criado uma vez só
 
@@ -43,7 +42,7 @@ public class ElevatorShaft : MonoBehaviour
     private float SnappedHeight => Mathf.Round(height / PixelSize) * PixelSize;
     private float MotorHeight => motorSprite != null ? motorSprite.bounds.size.y : 1f;
 
-    // Limites do percurso das plataformas: da base do motor de cima até o topo do motor de baixo.
+    // Limites do vão livre entre os motores: da base do motor de cima até o topo do motor de baixo.
     public float TravelTopY => transform.position.y + SnappedHeight / 2f - MotorHeight;
     public float TravelBottomY => transform.position.y - SnappedHeight / 2f + MotorHeight;
 
@@ -104,9 +103,25 @@ public class ElevatorShaft : MonoBehaviour
         float ropeLength = SnappedHeight - 2f * motorHeight;
         if (ropeLength > 0f)
         {
-            SpriteRenderer rope = CreatePiece("Corda", GetRopeSprite(), 0f, false, sortingOrder - 1, ropeColor);
+            SpriteRenderer rope = CreatePiece("Corda", GetRopeSprite(), 0f, false, sortingOrder - 2, ropeColor);
             rope.transform.localScale = new Vector3(ropeWidthPixels * PixelSize, ropeLength, 1f);
+
+            // Máscara do vão entre os dois motores: faz com que as plataformas do elevador
+            // apareçam e desapareçam gradualmente conforme saem/entram nos motores.
+            CreateShaftMask(ropeLength);
         }
+    }
+
+    private void CreateShaftMask(float maskHeight)
+    {
+        GameObject maskObj = new GameObject(GeneratedPrefix + "Mascara");
+        maskObj.hideFlags = HideFlags.DontSave;
+        maskObj.transform.SetParent(transform, false);
+        maskObj.transform.localPosition = Vector3.zero;
+        maskObj.transform.localScale = new Vector3(4f, maskHeight, 1f);
+
+        SpriteMask mask = maskObj.AddComponent<SpriteMask>();
+        mask.sprite = GetRopeSprite();
     }
 
     private Collider2D AddMotorCollider(SpriteRenderer motor, bool isSolid)
