@@ -30,6 +30,8 @@ public class Barrel : MonoBehaviour
 
     private BarrelAnimator animator; // Apresentação: só avisada do estado, nunca lida por esta classe
 
+    private readonly RaycastHit2D[] groundHitBuffer = new RaycastHit2D[8];
+
     private void Awake()
     {
         rigidbody = GetComponent<Rigidbody2D>();
@@ -46,6 +48,77 @@ public class Barrel : MonoBehaviour
         if (collider != null)
         {
             collider.sharedMaterial = frictionlessMaterial;
+        }
+
+        IgnoreElevatorCollisions();
+    }
+
+    private void Start()
+    {
+        IgnoreElevatorCollisions();
+    }
+
+    // O barril não deve interagir com nenhuma peça (plataformas ou motores) de elevadores
+    private void IgnoreElevatorCollisions()
+    {
+        if (collider == null)
+        {
+            return;
+        }
+
+        Elevator[] elevators = FindObjectsByType<Elevator>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (Elevator elevator in elevators)
+        {
+            foreach (Collider2D platformCollider in elevator.PlatformColliders)
+            {
+                if (platformCollider != null)
+                {
+                    Physics2D.IgnoreCollision(collider, platformCollider, true);
+                }
+            }
+
+            ElevatorShaft shaft = elevator.GetComponent<ElevatorShaft>();
+            if (shaft != null)
+            {
+                IgnoreShaftColliders(shaft);
+            }
+        }
+
+        ElevatorShaft[] shafts = FindObjectsByType<ElevatorShaft>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (ElevatorShaft shaft in shafts)
+        {
+            IgnoreShaftColliders(shaft);
+        }
+    }
+
+    private void IgnoreShaftColliders(ElevatorShaft shaft)
+    {
+        foreach (Collider2D motor in shaft.MotorColliders)
+        {
+            if (motor != null)
+            {
+                Physics2D.IgnoreCollision(collider, motor, true);
+            }
+        }
+        if (shaft.TopMotorCollider != null)
+        {
+            Physics2D.IgnoreCollision(collider, shaft.TopMotorCollider, true);
+        }
+        if (shaft.BottomMotorCollider != null)
+        {
+            Physics2D.IgnoreCollision(collider, shaft.BottomMotorCollider, true);
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (IsElevatorCollider(collision.collider))
+        {
+            Collider2D otherCol = collision.collider;
+            if (otherCol != null && collider != null)
+            {
+                Physics2D.IgnoreCollision(collider, otherCol, true);
+            }
         }
     }
 
@@ -86,8 +159,8 @@ public class Barrel : MonoBehaviour
         Vector2 originLeft = new Vector2(rigidbody.position.x - halfWidth, originY);
         Vector2 originRight = new Vector2(rigidbody.position.x + halfWidth, originY);
 
-        RaycastHit2D hitLeft = Physics2D.Raycast(originLeft, Vector2.down, groundCheckDistance, groundMask);
-        RaycastHit2D hitRight = Physics2D.Raycast(originRight, Vector2.down, groundCheckDistance, groundMask);
+        RaycastHit2D hitLeft = CastValidGroundRay(originLeft, groundCheckDistance, groundMask);
+        RaycastHit2D hitRight = CastValidGroundRay(originRight, groundCheckDistance, groundMask);
         RaycastHit2D hit = hitLeft.collider != null ? hitLeft : hitRight;
 
         if (hit.collider != null)
@@ -125,6 +198,56 @@ public class Barrel : MonoBehaviour
             velocity.x *= fallHorizontalDamping;
             rigidbody.linearVelocity = velocity;
         }
+    }
+
+    private RaycastHit2D CastValidGroundRay(Vector2 origin, float distance, int groundMask)
+    {
+        int count = Physics2D.RaycastNonAlloc(origin, Vector2.down, groundHitBuffer, distance, groundMask);
+        RaycastHit2D bestHit = default;
+        float minFraction = float.MaxValue;
+
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit2D candidate = groundHitBuffer[i];
+            Collider2D col = candidate.collider;
+            if (col == null || col == collider)
+            {
+                continue;
+            }
+
+            if (IsElevatorCollider(col))
+            {
+                continue;
+            }
+
+            if (candidate.fraction < minFraction)
+            {
+                minFraction = candidate.fraction;
+                bestHit = candidate;
+            }
+        }
+
+        return bestHit;
+    }
+
+    private static bool IsElevatorCollider(Collider2D col)
+    {
+        if (col == null)
+        {
+            return false;
+        }
+
+        if (col.GetComponent<MovingPlatform>() != null)
+        {
+            return true;
+        }
+
+        if (col.GetComponentInParent<Elevator>() != null || col.GetComponentInParent<ElevatorShaft>() != null)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     private void LandOnPlatform(Collider2D platformCollider)

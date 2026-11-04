@@ -34,6 +34,8 @@ public class Elevator : MonoBehaviour
     [Tooltip("Folga pra considerar que o Mario está encostando na plataforma (descendo) ou no motor de cima (subindo), em unidades")]
     public float crushContactTolerance = 0.02f;
 
+    public IReadOnlyList<BoxCollider2D> PlatformColliders => platformColliders;
+
     private ElevatorShaft shaft;
 
     private readonly List<Rigidbody2D> platformBodies = new List<Rigidbody2D>();
@@ -110,6 +112,9 @@ public class Elevator : MonoBehaviour
             platformBodies.Add(body);
             platformColliders.Add(platformCollider);
             platformMovers.Add(mover);
+
+            // Garante que barris existentes não colidam com a plataforma do elevador
+            IgnoreCollisionsWithBarrels(platformCollider);
         }
 
         BoxCollider2D reference = platformColliders[0];
@@ -436,6 +441,19 @@ public class Elevator : MonoBehaviour
         }
 
         return false;
+    }
+
+    private void IgnoreCollisionsWithBarrels(Collider2D platformCollider)
+    {
+        Barrel[] barrels = FindObjectsByType<Barrel>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (Barrel barrel in barrels)
+        {
+            Collider2D barrelCol = barrel.GetComponent<Collider2D>();
+            if (barrelCol != null)
+            {
+                Physics2D.IgnoreCollision(barrelCol, platformCollider, true);
+            }
+        }
     }
 
     private void OnDrawGizmosSelected()
