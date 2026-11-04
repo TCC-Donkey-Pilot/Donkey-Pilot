@@ -3,22 +3,37 @@ using UnityEngine;
 
 // Camada de Apresentação: renderiza o HUD diretamente na grade nativa Pixel Perfect (256x192,
 // 16 PPU) usando um SpriteRenderer com textura Point-filtered.
-// - Canto superior direito: ícones pixel-art das vidas (estilo arcade clássico / referência).
-// - Centro da tela (apenas em Vitória ou Game Over): caixa arcade proporcional à resolução 256x192.
+// Fiel à imagem de referência e ao arcade clássico de 1981:
+// - Canto superior direito:
+//   1. Box do BONUS (moldura retangular com "BONUS" no topo e valor numérico embaixo)
+//   2. Pontuação (SCORE de 5 dígitos)
+//   3. Ícones pixel-art das vidas
+// Todos os elementos possuem posições X e Y configuráveis individualmente e alças de arrastar
+// (Handles) no Scene View da Unity para você posicionar livremente pelo editor!
+[ExecuteAlways]
 public class GameHUD : MonoBehaviour
 {
-    private const int ScreenWidth = 256;
-    private const int ScreenHeight = 192;
-    private const float PixelsPerUnit = 16f;
+    public const int ScreenWidth = 256;
+    public const int ScreenHeight = 192;
+    public const float PixelsPerUnit = 16f;
 
     [Header("Exibição do HUD")]
-    public bool showLivesHUD = true;
+    public bool showHUD = true;
 
-    [Header("Posição das Vidas (em pixels na grade 256x192, canto superior direito)")]
-    public int livesRightMargin = 8;
-    public int livesTopY = 162;
+    [Header("Posição do Box BONUS (Pixel X: 0..256, Y: 0..192)")]
+    public Vector2Int bonusBoxPos = new Vector2Int(138, 160);
+    public Vector2Int bonusBoxSize = new Vector2Int(46, 20);
 
-    private int displayedLives = -1;
+    [Header("Posição do SCORE (Pixel X: 0..256, Y: 0..192)")]
+    public Vector2Int scorePos = new Vector2Int(192, 167);
+
+    [Header("Posição das VIDAS (Pixel X: 0..256, Y: 0..192)")]
+    public Vector2Int livesStartPos = new Vector2Int(237, 164);
+    public int livesSpacing = 13;
+
+    private int displayedLives = 3;
+    private int displayedScore = 0;
+    private int displayedBonus = 5000;
     private bool isInfiniteMode = true;
     private GameState displayedState = GameState.Playing;
     private bool isDirty = true;
@@ -119,10 +134,17 @@ public class GameHUD : MonoBehaviour
         if (GameManager.Instance != null)
         {
             GameManager.Instance.OnLivesChanged -= HandleLivesChanged;
+            GameManager.Instance.OnScoreChanged -= HandleScoreChanged;
+            GameManager.Instance.OnBonusChanged -= HandleBonusChanged;
             GameManager.Instance.OnGameOver -= HandleGameOver;
             GameManager.Instance.OnVictory -= HandleVictory;
             GameManager.Instance.OnGameRestarted -= HandleGameRestarted;
         }
+    }
+
+    private void OnValidate()
+    {
+        isDirty = true;
     }
 
     private void LateUpdate()
@@ -133,13 +155,17 @@ public class GameHUD : MonoBehaviour
             hudRenderer.transform.position = new Vector3(camPos.x, camPos.y, 0f);
         }
 
-        if (GameManager.Instance != null)
+        if (Application.isPlaying && GameManager.Instance != null)
         {
             if (displayedLives != GameManager.Instance.CurrentLives ||
+                displayedScore != GameManager.Instance.Score ||
+                displayedBonus != GameManager.Instance.BonusTimer ||
                 isInfiniteMode != GameManager.Instance.infiniteLives ||
                 displayedState != GameManager.Instance.State)
             {
                 displayedLives = GameManager.Instance.CurrentLives;
+                displayedScore = GameManager.Instance.Score;
+                displayedBonus = GameManager.Instance.BonusTimer;
                 isInfiniteMode = GameManager.Instance.infiniteLives;
                 displayedState = GameManager.Instance.State;
                 isDirty = true;
@@ -196,16 +222,22 @@ public class GameHUD : MonoBehaviour
         }
 
         GameManager.Instance.OnLivesChanged -= HandleLivesChanged;
+        GameManager.Instance.OnScoreChanged -= HandleScoreChanged;
+        GameManager.Instance.OnBonusChanged -= HandleBonusChanged;
         GameManager.Instance.OnGameOver -= HandleGameOver;
         GameManager.Instance.OnVictory -= HandleVictory;
         GameManager.Instance.OnGameRestarted -= HandleGameRestarted;
 
         GameManager.Instance.OnLivesChanged += HandleLivesChanged;
+        GameManager.Instance.OnScoreChanged += HandleScoreChanged;
+        GameManager.Instance.OnBonusChanged += HandleBonusChanged;
         GameManager.Instance.OnGameOver += HandleGameOver;
         GameManager.Instance.OnVictory += HandleVictory;
         GameManager.Instance.OnGameRestarted += HandleGameRestarted;
 
         displayedLives = GameManager.Instance.CurrentLives;
+        displayedScore = GameManager.Instance.Score;
+        displayedBonus = GameManager.Instance.BonusTimer;
         isInfiniteMode = GameManager.Instance.infiniteLives;
         displayedState = GameManager.Instance.State;
         isDirty = true;
@@ -215,6 +247,18 @@ public class GameHUD : MonoBehaviour
     {
         displayedLives = currentLives;
         isInfiniteMode = infinite;
+        isDirty = true;
+    }
+
+    private void HandleScoreChanged(int newScore)
+    {
+        displayedScore = newScore;
+        isDirty = true;
+    }
+
+    private void HandleBonusChanged(int newBonus)
+    {
+        displayedBonus = newBonus;
         isDirty = true;
     }
 
@@ -236,7 +280,7 @@ public class GameHUD : MonoBehaviour
         isDirty = true;
     }
 
-    private void RedrawHUD()
+    public void RedrawHUD()
     {
         EnsureCanvasSprite();
 
@@ -246,13 +290,12 @@ public class GameHUD : MonoBehaviour
             pixelBuffer[i] = Transparent;
         }
 
-        // 1. Desenha as vidas no canto superior direito (como na imagem de referência)
-        if (showLivesHUD)
+        if (showHUD)
         {
-            DrawTopRightLives();
+            DrawTopHUD();
         }
 
-        // 2. Desenha o card central estilo arcade se a partida terminou (Vitória ou Game Over)
+        // Card central estilo arcade se a partida terminou (Vitória ou Game Over)
         if (displayedState == GameState.Victory || displayedState == GameState.GameOver)
         {
             DrawEndGameArcadeBox();
@@ -262,41 +305,48 @@ public class GameHUD : MonoBehaviour
         hudTexture.Apply(false);
     }
 
-    private void DrawTopRightLives()
+    private void DrawTopHUD()
     {
-        int iconWidth = 11;
-        int iconSpacing = 13;
+        // 1. Box do BONUS
+        int boxW = bonusBoxSize.x;
+        int boxH = bonusBoxSize.y;
+        int boxX = bonusBoxPos.x;
+        int boxY = bonusBoxPos.y;
+
+        DrawRect(boxX, boxY, boxW, boxH, Black);
+        DrawBorder(boxX, boxY, boxW, boxH, White);
+
+        int bonusLabelW = MeasureTextWidth("BONUS");
+        int bonusLabelX = boxX + (boxW - bonusLabelW) / 2;
+        DrawText("BONUS", bonusLabelX, boxY + boxH - 9, White);
+
+        DrawRect(boxX + 1, boxY + boxH - 11, boxW - 2, 1, DarkGray);
+
+        string bonusValStr = displayedBonus.ToString();
+        int bonusValW = MeasureTextWidth(bonusValStr);
+        int bonusValX = boxX + (boxW - bonusValW) / 2;
+        DrawText(bonusValStr, bonusValX, boxY + 2, White);
+
+        // 2. SCORE (4 dígitos)
+        string scoreStr = displayedScore.ToString("D4");
+        DrawText(scoreStr, scorePos.x, scorePos.y, White);
+
+        // 3. Vidas
         int countToDraw = isInfiniteMode ? 3 : Mathf.Clamp(displayedLives, 0, 5);
-
-        int rightmostX = ScreenWidth - livesRightMargin - iconWidth;
-
         for (int i = 0; i < countToDraw; i++)
         {
-            int iconX = rightmostX - (countToDraw - 1 - i) * iconSpacing;
-            DrawLifeIcon(iconX, livesTopY);
-        }
-
-        // Se estiver em modo de teste (vidas infinitas), exibe uma tag discreta "TESTE" acima dos ícones
-        if (isInfiniteMode)
-        {
-            string badge = "TESTE";
-            int textW = MeasureTextWidth(badge);
-            int badgeX = ScreenWidth - livesRightMargin - textW;
-            int badgeY = livesTopY + 13;
-            DrawRect(badgeX - 2, badgeY - 1, textW + 4, 9, Black);
-            DrawText(badge, badgeX, badgeY, MidGray);
+            int iconX = livesStartPos.x - (countToDraw - 1 - i) * livesSpacing;
+            DrawLifeIcon(iconX, livesStartPos.y);
         }
     }
 
     private void DrawEndGameArcadeBox()
     {
-        // Caixa proporcional à tela de 256x192 (164x52 pixels, centralizada)
-        int boxW = 164;
-        int boxH = 52;
+        int boxW = 168;
+        int boxH = 58;
         int boxX = (ScreenWidth - boxW) / 2;
         int boxY = (ScreenHeight - boxH) / 2;
 
-        // Sombra externa preta + moldura dupla estilo arcade anos 80 / cinema mudo
         DrawRect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, Black);
         DrawBorder(boxX, boxY, boxW, boxH, White);
         DrawRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2, Black);
@@ -307,13 +357,13 @@ public class GameHUD : MonoBehaviour
             : "FIM DE JOGO";
 
         string line2 = displayedState == GameState.Victory
-            ? "OBJETIVO ALCANCADO"
+            ? $"SCORE FINAL: {displayedScore:D4}"
             : "VITORIA DO PETE!";
 
         string line3 = "[R] REINICIAR";
 
-        DrawCenteredTextWithShadow(line1, boxY + 36, White, DarkGray);
-        DrawCenteredText(line2, boxY + 22, MidGray);
+        DrawCenteredTextWithShadow(line1, boxY + 41, White, DarkGray);
+        DrawCenteredText(line2, boxY + 25, displayedState == GameState.Victory ? White : MidGray);
         DrawCenteredText(line3, boxY + 9, White);
     }
 
