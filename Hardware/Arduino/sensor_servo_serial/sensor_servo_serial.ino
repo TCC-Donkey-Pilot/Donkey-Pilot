@@ -78,21 +78,27 @@ struct Sensor {
   int limiarLivre;
   bool feixeBloqueado;
   unsigned long marcaDeteccao;
+  unsigned long marcaInicioBloqueio;  // millis() de quando o feixe ficou bloqueado -- usado pra estimar quantas esferas passaram, ver duracaoTransitoUmaEsfera
   bool avisoRuido;              // preenchido por calibrarSensor(), lido só em setup()
   bool avisoLimiarAlto;         // preenchido por calibrarSensor(), lido só em setup()
   bool quaseRegistrado;         // ver "QUASE" em verificarSensor() -- evita log repetido na mesma passagem
 };
 
 Sensor sensores[2] = {
-  { 8, A0, "S1", "BALL_DETECTED",          0, 0, false, 0, false, false, false },  // chaminé normal
-  { 7, A1, "S2", "BALL_DETECTED_FIREBALL", 0, 0, false, 0, false, false, false },  // chaminé da fornalha (foguinho)
+  { 8, A0, "S1", "BALL_DETECTED",          0, 0, false, 0, 0, false, false, false },  // chaminé normal
+  { 7, A1, "S2", "BALL_DETECTED_FIREBALL", 0, 0, false, 0, 0, false, false, false },  // chaminé da fornalha (foguinho)
 };
 
 const int pinoServo = 9;
 
 // Ver "Calibração automática" no cabeçalho. Os limiares ficam dentro de cada Sensor,
 // calculados em calibrarSensor(); estas duas margens valem para os dois sensores.
-const int margemBloqueado = 150;  // esfera deve elevar a leitura pelo menos isso acima do "livre" medido no boot
+// Era 100 por um teste, mas isso fez o sensor disparar sozinho (BLOQUEOU sem nenhuma
+// esfera -- o ruído de base cruzava o limiar). Voltou pro valor estável de antes. O
+// problema de jogadas rápidas ficarem só em "QUASE" (ver histórico abaixo) continua sem
+// solução segura ainda -- baixar a margem sem checar o ruído de base primeiro não é a
+// forma certa de resolver isso.
+const int margemBloqueado = 150;
 const int margemLivre = 60;       // volta a considerar "livre" quando cair a esse tanto acima do "livre" medido no boot
 
 // Se as duas bases calibradas ficarem mais perto que isso uma da outra, é sinal de que
@@ -118,6 +124,31 @@ const int limiteSeguroADC = 1000;
 // se uma falha foi "por pouco" (abaixa a margem) ou a esfera nem chegou perto (é
 // trajetória/alinhamento, não ajuste de número).
 const int margemQuase = 50;
+
+// Estimativa de quantas esferas passaram juntas, pela DURAÇÃO que o feixe fica
+// bloqueado (não dá pra "contar" objetos com um sensor de feixe único -- só dá pra medir
+// por quanto tempo ele ficou bloqueado e estimar a partir disso). Se o bloqueio durar
+// muito mais que o esperado pra uma esfera só, assume que passou mais de uma e manda a
+// mensagem de detecção esse tanto de vezes.
+//
+// duracaoTransitoUmaEsfera PRECISA ser calibrado na bancada: solte uma esfera sozinha
+// várias vezes e veja quanto apareceu em "DEBUG:S1_LIVROU duracaoBloqueio=..." -- ajusta
+// esse valor pra ficar perto da média observada (um pouco abaixo da média é mais seguro
+// que um pouco acima, pra não precisar de muito mais que o dobro do tempo real pra
+// contar como "duas").
+// ATENÇÃO: valor baixo demais aqui faz uma esfera SOZINHA ser contada como 2 ou 3 (já
+// aconteceu: 15ms, calibrado só com 2 amostras, fez 1 esfera soltar 3 barris -- qualquer
+// esfera sozinha com trânsito um pouco mais lento que as 2 amostras originais já
+// dividia errado). Por segurança, voltou pra um valor bem mais alto, que praticamente
+// nunca conta uma esfera sozinha como mais de uma -- então por enquanto o caso de duas
+// esferas coladas volta a contar como "1" (sem solução ainda), mas pelo menos não quebra
+// o caso normal. Só baixar de novo depois de juntar BEM mais amostras de esfera sozinha
+// (não só 2) via "DEBUG:S1_LIVROU duracaoBloqueio=...".
+const unsigned long duracaoTransitoUmaEsfera = 300;  // ms -- NÃO baixar sem calibração robusta
+
+// Limite de segurança: nunca estima mais que isso de uma vez, mesmo que o bloqueio dure
+// um tempo anormalmente longo (ex: alguém parou a mão na frente do sensor).
+const int maximoEsferasPorPassagem = 3;
 
 // Os dois parâmetros abaixo controlam a liberação de UMA esfera por vez (~15mm de
 // diâmetro), sem deixar a próxima escapar atrás dela. O código não controla a velocidade
@@ -152,7 +183,12 @@ const int anguloLiberado = 30;
 // o menor valor que ainda deixa passar uma esfera de forma confiável -- os logs
 // DEBUG:SERVO_ABRIU/FECHOU com millis() ajudam a medir o tempo real percorrido.
 const unsigned long tempoLiberado = 400;  // ms que o servo fica na posição "liberado" -- AJUSTAR (comece alto, desça com cuidado)
-const unsigned long cooldownDeteccao = 1000; // ms mínimos entre duas detecções do mesmo sensor
+// Antes disso virar uma estimativa por duração (ver duracaoTransitoUmaEsfera acima),
+// esse cooldown servia pra não contar a MESMA esfera várias vezes caso ela demorasse
+// pra atravessar -- hoje isso já é resolvido pela duração do bloqueio, então o cooldown
+// só precisa proteger contra ruído bem no instante da transição (bem mais curto que
+// antes, senão volta a descartar uma segunda esfera legítima chegando logo depois).
+const unsigned long cooldownDeteccao = 150; // ms mínimos entre duas detecções do mesmo sensor
 
 // O servo, ao se mexer, derruba brevemente a tensão de 5V (mesmo sintoma que já estava
 // anotado no guia de bring-up: "leitura do sensor pula quando o servo se move"). Isso
@@ -255,10 +291,10 @@ void loop() {
   // calibração automática do boot ficou razoável, ou ajustar margemBloqueado/
   // margemLivre). O prefixo "LEITURA:" faz o Unity mostrar isso de forma legível em vez
   // de "mensagem desconhecida" (ver SerialBallCommunication.HandleMessage).
-  // Serial.print("LEITURA:S1=");
-  // Serial.print(analogRead(sensores[0].pinoReceptor));
-  // Serial.print(",S2=");
-  // Serial.println(analogRead(sensores[1].pinoReceptor));
+  Serial.print("LEITURA:S1=");
+  Serial.print(analogRead(sensores[0].pinoReceptor));
+  Serial.print(",S2=");
+  Serial.println(analogRead(sensores[1].pinoReceptor));
 
   verificarSensor(sensores[0]);
   verificarSensor(sensores[1]);
@@ -273,13 +309,13 @@ void verificarSensor(Sensor &sensor) {
   }
 
   int leitura = analogRead(sensor.pinoReceptor);
-  bool podeDetectar = (millis() - sensor.marcaDeteccao) > cooldownDeteccao;
 
   // Histerese: só considera "ficou bloqueado" acima de limiarBloqueado, e só volta a
   // considerar "livre" abaixo de limiarLivre. Entre os dois, mantém o estado anterior,
   // então ruído da leitura perto da borda não conta como uma nova transição.
   if (!sensor.feixeBloqueado && leitura > sensor.limiarBloqueado) {
     sensor.feixeBloqueado = true;
+    sensor.marcaInicioBloqueio = millis();
 
     // Debug -- só imprime nas transições (raras), não em todo loop() como o antigo
     // "LEITURA:", então não derruba a taxa de leitura do sensor. Comentar quando não
@@ -287,25 +323,37 @@ void verificarSensor(Sensor &sensor) {
     Serial.print("DEBUG:");
     Serial.print(sensor.nome);
     Serial.print("_BLOQUEOU leitura=");
-    Serial.print(leitura);
-    Serial.print(" podeDetectar=");
-    Serial.println(podeDetectar ? "1" : "0");
-
-    // Só dispara no instante em que passou de livre -> bloqueado, pra não detectar a
-    // mesma esfera várias vezes se ela demorar pra atravessar o feixe.
-    if (podeDetectar) {
-      Serial.println(sensor.mensagemDeteccao);
-      sensor.marcaDeteccao = millis();
-    }
+    Serial.println(leitura);
 
     sensor.quaseRegistrado = false; // bloqueou de verdade, não é mais só "quase"
   } else if (sensor.feixeBloqueado && leitura < sensor.limiarLivre) {
     sensor.feixeBloqueado = false;
 
+    // A mensagem de detecção sai AQUI (quando o feixe volta a ficar livre), não no
+    // instante em que bloqueou -- precisamos saber por quanto tempo ficou bloqueado pra
+    // estimar quantas esferas passaram (ver duracaoTransitoUmaEsfera). O atraso disso é
+    // só o tempo de trânsito de uma esfera (curto), não afeta o jogo de forma perceptível.
+    unsigned long duracaoBloqueio = millis() - sensor.marcaInicioBloqueio;
+    int esferasEstimadas = duracaoBloqueio / duracaoTransitoUmaEsfera;
+    if (esferasEstimadas < 1) esferasEstimadas = 1;
+    if (esferasEstimadas > maximoEsferasPorPassagem) esferasEstimadas = maximoEsferasPorPassagem;
+
     Serial.print("DEBUG:");
     Serial.print(sensor.nome);
     Serial.print("_LIVROU leitura=");
-    Serial.println(leitura);
+    Serial.print(leitura);
+    Serial.print(" duracaoBloqueio=");
+    Serial.print(duracaoBloqueio);
+    Serial.print(" esferasEstimadas=");
+    Serial.println(esferasEstimadas);
+
+    bool podeDetectar = (millis() - sensor.marcaDeteccao) > cooldownDeteccao;
+    if (podeDetectar) {
+      for (int i = 0; i < esferasEstimadas; i++) {
+        Serial.println(sensor.mensagemDeteccao);
+      }
+      sensor.marcaDeteccao = millis();
+    }
   } else if (!sensor.feixeBloqueado && leitura > (sensor.limiarBloqueado - margemQuase)) {
     // Chegou perto do limiar sem cruzar -- não conta como detecção, só ajuda a saber se
     // uma falha foi "por pouco" (margem meio apertada) ou nem chegou perto (trajetória/
