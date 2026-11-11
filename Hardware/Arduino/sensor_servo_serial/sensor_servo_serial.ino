@@ -79,14 +79,15 @@ struct Sensor {
   bool feixeBloqueado;
   unsigned long marcaDeteccao;
   unsigned long marcaInicioBloqueio;  // millis() de quando o feixe ficou bloqueado -- usado pra estimar quantas esferas passaram, ver duracaoTransitoUmaEsfera
+  unsigned long marcaFimBloqueio;     // millis() de quando o feixe voltou a ficar livre -- usado pela proteção cruzada, ver pausaCruzadaMs
   bool avisoRuido;              // preenchido por calibrarSensor(), lido só em setup()
   bool avisoLimiarAlto;         // preenchido por calibrarSensor(), lido só em setup()
   bool quaseRegistrado;         // ver "QUASE" em verificarSensor() -- evita log repetido na mesma passagem
 };
 
 Sensor sensores[2] = {
-  { 8, A0, "S1", "BALL_DETECTED",          0, 0, false, 0, 0, false, false, false },  // chaminé normal
-  { 7, A1, "S2", "BALL_DETECTED_FIREBALL", 0, 0, false, 0, 0, false, false, false },  // chaminé da fornalha (foguinho)
+  { 8, A0, "S1", "BALL_DETECTED",          0, 0, false, 0, 0, 0, false, false, false },  // chaminé normal
+  { 7, A1, "S2", "BALL_DETECTED_FIREBALL", 0, 0, false, 0, 0, 0, false, false, false },  // chaminé da fornalha (foguinho)
 };
 
 const int pinoServo = 9;
@@ -100,6 +101,16 @@ const int pinoServo = 9;
 // forma certa de resolver isso.
 const int margemBloqueado = 150;
 const int margemLivre = 60;       // volta a considerar "livre" quando cair a esse tanto acima do "livre" medido no boot
+
+// Mitigação de interferência entre os dois sensores: já visto nos logs o S1 subir perto
+// do próprio limiar bem na hora em que o S2 detectava (e vice-versa) -- os dois pares
+// ficam próximos o suficiente pra vazar luz/ruído elétrico um no outro. O jeito
+// definitivo é isolamento físico (cada par no seu próprio cano opaco, como o modelo do
+// Printables já previa). Enquanto isso, ignora um sensor enquanto o OUTRO estiver
+// bloqueado e por mais pausaCruzadaMs depois -- reduz "uma esfera disparando as duas
+// chaminés", ao custo de não conseguir detectar as duas chaminés ao mesmo tempo, bem
+// exatamente no mesmo instante (cenário raro: alguém jogando nas duas juntas).
+const unsigned long pausaCruzadaMs = 150;
 
 // Se as duas bases calibradas ficarem mais perto que isso uma da outra, é sinal de que
 // um dos receptores pode estar com o fio solto (ver "Proteção contra fio solto" no
@@ -296,15 +307,21 @@ void loop() {
   // Serial.print(",S2=");
   // Serial.println(analogRead(sensores[1].pinoReceptor));
 
-  verificarSensor(sensores[0]);
-  verificarSensor(sensores[1]);
+  verificarSensor(sensores[0], sensores[1]);
+  verificarSensor(sensores[1], sensores[0]);
   atualizarServo();    // processa a fila de liberações pendentes, uma de cada vez
 }
 
-void verificarSensor(Sensor &sensor) {
+void verificarSensor(Sensor &sensor, Sensor &outroSensor) {
   // Ignora os sensores enquanto o servo está aberto e por pausaSensorAposServoMs depois
   // de qualquer movimento dele (abrir OU fechar) -- é quando a tensão costuma cair.
   if (estadoServo == ABERTO || (millis() - marcaUltimoMovimentoServo) < pausaSensorAposServoMs) {
+    return;
+  }
+
+  // Proteção cruzada contra interferência entre os dois sensores (ver pausaCruzadaMs).
+  // Ignora esse sensor enquanto o OUTRO estiver bloqueado, e por mais um tempinho depois.
+  if (outroSensor.feixeBloqueado || (millis() - outroSensor.marcaFimBloqueio) < pausaCruzadaMs) {
     return;
   }
 
@@ -328,6 +345,7 @@ void verificarSensor(Sensor &sensor) {
     sensor.quaseRegistrado = false; // bloqueou de verdade, não é mais só "quase"
   } else if (sensor.feixeBloqueado && leitura < sensor.limiarLivre) {
     sensor.feixeBloqueado = false;
+    sensor.marcaFimBloqueio = millis(); // usado pela proteção cruzada do OUTRO sensor
 
     // A mensagem de detecção sai AQUI (quando o feixe volta a ficar livre), não no
     // instante em que bloqueou -- precisamos saber por quanto tempo ficou bloqueado pra
