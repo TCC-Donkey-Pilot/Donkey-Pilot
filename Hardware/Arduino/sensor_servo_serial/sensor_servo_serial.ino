@@ -291,10 +291,10 @@ void loop() {
   // calibração automática do boot ficou razoável, ou ajustar margemBloqueado/
   // margemLivre). O prefixo "LEITURA:" faz o Unity mostrar isso de forma legível em vez
   // de "mensagem desconhecida" (ver SerialBallCommunication.HandleMessage).
-  Serial.print("LEITURA:S1=");
-  Serial.print(analogRead(sensores[0].pinoReceptor));
-  Serial.print(",S2=");
-  Serial.println(analogRead(sensores[1].pinoReceptor));
+  // Serial.print("LEITURA:S1=");
+  // Serial.print(analogRead(sensores[0].pinoReceptor));
+  // Serial.print(",S2=");
+  // Serial.println(analogRead(sensores[1].pinoReceptor));
 
   verificarSensor(sensores[0]);
   verificarSensor(sensores[1]);
