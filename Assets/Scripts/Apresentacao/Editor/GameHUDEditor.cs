@@ -17,7 +17,7 @@ public class GameHUDEditor : Editor
         Camera cam = Camera.main;
         Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
 
-        // Converte pixel na grade 256x192 para coordenadas de mundo no espaço da câmera
+        // Converte pixel na grade 256x320 para coordenadas de mundo no espaço da câmera
         Vector3 PixelToWorld(Vector2 pixelPos)
         {
             float worldX = camPos.x + (pixelPos.x - GameHUD.ScreenWidth / 2f) / GameHUD.PixelsPerUnit;
