@@ -275,11 +275,16 @@ public class Player : MonoBehaviour
             bool atTopSurface = feetY >= ladderTopY - 0.04f;
             bool atBottomSurface = grounded && feetY <= ladderBottomY + 0.06f;
 
-            if (vertical > 0f && !atTopSurface)
+            // Só permite iniciar a escalada quando apoiado no chão (sem impulso de pulo),
+            // impedindo que o Mario pule e engate no meio da escada para cortar caminho.
+            bool canStartClimbing = grounded && direction.y <= 0.01f;
+            bool canClimb = wasClimbing || canStartClimbing;
+
+            if (canClimb && vertical > 0f && !atTopSurface)
             {
                 climbing = true;
             }
-            else if (vertical < 0f && !atBottomSurface)
+            else if (canClimb && vertical < 0f && !atBottomSurface)
             {
                 climbing = true;
                 if (!wasClimbing && atTopSurface)
