@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Camada de Apresentação: renderiza o HUD diretamente na grade nativa Pixel Perfect (256x192,
+// Camada de Apresentação: renderiza o HUD diretamente na grade nativa Pixel Perfect (256x320,
 // 16 PPU) usando um SpriteRenderer com textura Point-filtered.
 // Fiel à imagem de referência e ao arcade clássico de 1981:
 // - Canto superior direito:
 //   1. Box do BONUS (moldura retangular com "BONUS" no topo e valor numérico embaixo)
-//   2. Pontuação (SCORE de 5 dígitos)
+//   2. Pontuação (SCORE de 4 dígitos)
 //   3. Ícones pixel-art das vidas
 // Todos os elementos possuem posições X e Y configuráveis individualmente e alças de arrastar
 // (Handles) no Scene View da Unity para você posicionar livremente pelo editor!
@@ -14,21 +14,21 @@ using UnityEngine;
 public class GameHUD : MonoBehaviour
 {
     public const int ScreenWidth = 256;
-    public const int ScreenHeight = 192;
+    public const int ScreenHeight = 320;
     public const float PixelsPerUnit = 16f;
 
     [Header("Exibição do HUD")]
     public bool showHUD = true;
 
-    [Header("Posição do Box BONUS (Pixel X: 0..256, Y: 0..192)")]
-    public Vector2Int bonusBoxPos = new Vector2Int(138, 160);
+    [Header("Posição do Box BONUS (Pixel X: 0..256, Y: 0..320)")]
+    public Vector2Int bonusBoxPos = new Vector2Int(138, 288);
     public Vector2Int bonusBoxSize = new Vector2Int(46, 20);
 
-    [Header("Posição do SCORE (Pixel X: 0..256, Y: 0..192)")]
-    public Vector2Int scorePos = new Vector2Int(192, 167);
+    [Header("Posição do SCORE (Pixel X: 0..256, Y: 0..320)")]
+    public Vector2Int scorePos = new Vector2Int(192, 295);
 
-    [Header("Posição das VIDAS (Pixel X: 0..256, Y: 0..192)")]
-    public Vector2Int livesStartPos = new Vector2Int(237, 164);
+    [Header("Posição das VIDAS (Pixel X: 0..256, Y: 0..320)")]
+    public Vector2Int livesStartPos = new Vector2Int(237, 292);
     public int livesSpacing = 13;
 
     private int displayedLives = 3;
@@ -182,7 +182,8 @@ public class GameHUD : MonoBehaviour
 
     private void EnsureCanvasSprite()
     {
-        if (hudTexture == null)
+        bool needsNewTexture = hudTexture == null || hudTexture.width != ScreenWidth || hudTexture.height != ScreenHeight;
+        if (needsNewTexture)
         {
             hudTexture = new Texture2D(ScreenWidth, ScreenHeight, TextureFormat.RGBA32, false)
             {
@@ -206,6 +207,12 @@ public class GameHUD : MonoBehaviour
             }
 
             hudRenderer.sortingOrder = 200;
+        }
+
+        if (needsNewTexture || hudRenderer.sprite == null ||
+            Mathf.RoundToInt(hudRenderer.sprite.rect.width) != ScreenWidth ||
+            Mathf.RoundToInt(hudRenderer.sprite.rect.height) != ScreenHeight)
+        {
             hudRenderer.sprite = Sprite.Create(
                 hudTexture,
                 new Rect(0, 0, ScreenWidth, ScreenHeight),
