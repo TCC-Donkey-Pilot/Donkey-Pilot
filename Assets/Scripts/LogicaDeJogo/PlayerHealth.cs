@@ -13,6 +13,7 @@ public class PlayerHealth : MonoBehaviour
     [Header("Reação ao ser atingido por um barril (ou cair fora da área jogável)")]
     public float hitStunDuration = 1f;   // tempo total congelado/piscando, estilo arcade clássico
     public float hitBlinkInterval = 0.1f; // intervalo entre cada "piscada" do sprite
+    public float deathPoseDuration = 0.4f; // tempo exibindo o sprite caído com auréola antes de renascer (estilo arcade)
     public float invulnerabilityDuration = 1.5f; // tempo após o reset em que novos barris não acertam o Mario
 
     private Player movement;
@@ -200,13 +201,18 @@ public class PlayerHealth : MonoBehaviour
             yield return new WaitForSeconds(hitBlinkInterval);
             elapsed += hitBlinkInterval;
         }
-        animator.SetVisible(true);
+        animator.ShowDeathSprite();
 
         bool canRespawn = GameManager.Instance == null || GameManager.Instance.OnPlayerDied();
         if (!canRespawn)
         {
-            // Sem vidas restantes (Game Over): mantém o Mario travado até o jogador reiniciar a partida
+            // Sem vidas restantes (Game Over): mantém o Mario caído com a auréola até reiniciar
             yield break;
+        }
+
+        if (deathPoseDuration > 0f)
+        {
+            yield return new WaitForSeconds(deathPoseDuration);
         }
 
         // Retoma a animação normal antes do reset, pra ele já reaparecer com o sprite parado/correndo

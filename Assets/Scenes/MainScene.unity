@@ -5314,6 +5314,7 @@ MonoBehaviour:
   - {fileID: 1084985317321333217, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: 8849721982083914087, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
   - {fileID: 3382969474615091903, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  deathSprite: {fileID: 3647201835004821285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
 --- !u!114 &1592294186
 MonoBehaviour:
   m_ObjectHideFlags: 0

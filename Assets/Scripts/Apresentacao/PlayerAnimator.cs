@@ -26,6 +26,8 @@ public class PlayerAnimator : MonoBehaviour
 
     [Header("Animação de choque com barril")]
     public Sprite[] hitSprites; // opcional — sem sprites atribuídos, só pisca sem trocar de sprite
+    [Tooltip("Sprite exibido quando o Mario cai derrotado com a auréola (dk_sprites_22)")]
+    public Sprite deathSprite;
     private int hitSpriteIndex;
 
     private bool climbing;
@@ -122,7 +124,8 @@ public class PlayerAnimator : MonoBehaviour
 
     public void ResumeAnimation()
     {
-        InvokeRepeating(nameof(AnimateSprite), 1f / 12f, 1f / 12f);
+        CancelInvoke(nameof(AnimateSprite));
+        InvokeRepeating(nameof(AnimateSprite), 0f, 1f / 12f);
     }
 
     // Alterna visibilidade e, se ficou visível, avança um frame da animação de choque
@@ -153,6 +156,21 @@ public class PlayerAnimator : MonoBehaviour
     public void ResetHitFrame()
     {
         hitSpriteIndex = 0;
+    }
+
+    // Exibe o sprite clássico do Mario caído no chão com a auréola (dk_sprites_22).
+    // Caso não haja deathSprite atribuído, exibe o último frame de hitSprites como fallback.
+    public void ShowDeathSprite()
+    {
+        spriteRenderer.enabled = true;
+        if (deathSprite != null)
+        {
+            spriteRenderer.sprite = deathSprite;
+        }
+        else if (hitSprites != null && hitSprites.Length > 0)
+        {
+            spriteRenderer.sprite = hitSprites[hitSprites.Length - 1];
+        }
     }
 
     private void AnimateSprite()
