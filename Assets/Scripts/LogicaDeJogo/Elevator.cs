@@ -154,6 +154,15 @@ public class Elevator : MonoBehaviour
             return;
         }
 
+        if (GameManager.Instance != null && GameManager.Instance.State == GameState.WaitingForFirstBarrel)
+        {
+            for (int i = 0; i < platformMovers.Count; i++)
+            {
+                platformMovers[i].Velocity = Vector2.zero;
+            }
+            return;
+        }
+
         RestoreIgnoredCollisions();
 
         float step = speed * Time.fixedDeltaTime;

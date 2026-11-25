@@ -35,7 +35,7 @@ public class GameHUD : MonoBehaviour
     private int displayedScore = 0;
     private int displayedBonus = 5000;
     private bool isInfiniteMode = true;
-    private GameState displayedState = GameState.Playing;
+    private GameState displayedState = GameState.WaitingForFirstBarrel;
     private bool isDirty = true;
 
     private Texture2D hudTexture;
@@ -136,6 +136,7 @@ public class GameHUD : MonoBehaviour
             GameManager.Instance.OnLivesChanged -= HandleLivesChanged;
             GameManager.Instance.OnScoreChanged -= HandleScoreChanged;
             GameManager.Instance.OnBonusChanged -= HandleBonusChanged;
+            GameManager.Instance.OnMatchStarted -= HandleMatchStarted;
             GameManager.Instance.OnGameOver -= HandleGameOver;
             GameManager.Instance.OnVictory -= HandleVictory;
             GameManager.Instance.OnGameRestarted -= HandleGameRestarted;
@@ -224,6 +225,7 @@ public class GameHUD : MonoBehaviour
         GameManager.Instance.OnLivesChanged -= HandleLivesChanged;
         GameManager.Instance.OnScoreChanged -= HandleScoreChanged;
         GameManager.Instance.OnBonusChanged -= HandleBonusChanged;
+        GameManager.Instance.OnMatchStarted -= HandleMatchStarted;
         GameManager.Instance.OnGameOver -= HandleGameOver;
         GameManager.Instance.OnVictory -= HandleVictory;
         GameManager.Instance.OnGameRestarted -= HandleGameRestarted;
@@ -231,6 +233,7 @@ public class GameHUD : MonoBehaviour
         GameManager.Instance.OnLivesChanged += HandleLivesChanged;
         GameManager.Instance.OnScoreChanged += HandleScoreChanged;
         GameManager.Instance.OnBonusChanged += HandleBonusChanged;
+        GameManager.Instance.OnMatchStarted += HandleMatchStarted;
         GameManager.Instance.OnGameOver += HandleGameOver;
         GameManager.Instance.OnVictory += HandleVictory;
         GameManager.Instance.OnGameRestarted += HandleGameRestarted;
@@ -262,6 +265,12 @@ public class GameHUD : MonoBehaviour
         isDirty = true;
     }
 
+    private void HandleMatchStarted()
+    {
+        displayedState = GameState.Playing;
+        isDirty = true;
+    }
+
     private void HandleGameOver()
     {
         displayedState = GameState.GameOver;
@@ -276,7 +285,7 @@ public class GameHUD : MonoBehaviour
 
     private void HandleGameRestarted()
     {
-        displayedState = GameState.Playing;
+        displayedState = GameManager.Instance != null ? GameManager.Instance.State : GameState.WaitingForFirstBarrel;
         isDirty = true;
     }
 
@@ -295,8 +304,11 @@ public class GameHUD : MonoBehaviour
             DrawTopHUD();
         }
 
-        // Card central estilo arcade se a partida terminou (Vitória ou Game Over)
-        if (displayedState == GameState.Victory || displayedState == GameState.GameOver)
+        if (Application.isPlaying && displayedState == GameState.WaitingForFirstBarrel)
+        {
+            DrawWaitingStartArcadeBox();
+        }
+        else if (displayedState == GameState.Victory || displayedState == GameState.GameOver)
         {
             DrawEndGameArcadeBox();
         }
@@ -338,6 +350,22 @@ public class GameHUD : MonoBehaviour
             int iconX = livesStartPos.x - (countToDraw - 1 - i) * livesSpacing;
             DrawLifeIcon(iconX, livesStartPos.y);
         }
+    }
+
+    private void DrawWaitingStartArcadeBox()
+    {
+        int boxW = 176;
+        int boxH = 36;
+        int boxX = (ScreenWidth - boxW) / 2;
+        int boxY = (ScreenHeight - boxH) / 2;
+
+        DrawRect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, Black);
+        DrawBorder(boxX, boxY, boxW, boxH, White);
+        DrawRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2, Black);
+        DrawBorder(boxX + 3, boxY + 3, boxW - 6, boxH - 6, DarkGray);
+
+        DrawCenteredTextWithShadow("AGUARDANDO INICIO", boxY + 20, White, DarkGray);
+        DrawCenteredText("LANCE O PRIMEIRO BARRIL", boxY + 7, MidGray);
     }
 
     private void DrawEndGameArcadeBox()
