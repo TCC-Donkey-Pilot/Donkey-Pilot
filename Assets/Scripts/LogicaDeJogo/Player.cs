@@ -70,6 +70,7 @@ public class Player : MonoBehaviour
         }
 
         startPosition = transform.position;
+        animator?.SetState(false, true, 0f, 0f);
     }
 
     private void CheckCollision()
@@ -252,6 +253,8 @@ public class Player : MonoBehaviour
 
         transform.position = startPosition;
         rigidbody.position = startPosition;
+        transform.eulerAngles = Vector3.zero;
+        animator?.SetState(false, true, 0f, 0f);
     }
 
     private void Update()

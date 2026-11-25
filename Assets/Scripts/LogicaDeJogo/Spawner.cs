@@ -44,9 +44,17 @@ public class Spawner : MonoBehaviour
 
     private void Spawn()
     {
-        if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing)
+        if (GameManager.Instance != null)
         {
-            return;
+            if (!GameManager.Instance.CanSpawnBarrel)
+            {
+                return;
+            }
+
+            if (GameManager.Instance.State == GameState.WaitingForFirstBarrel)
+            {
+                GameManager.Instance.StartMatch();
+            }
         }
 
         Instantiate(prefab, transform.position, Quaternion.identity);

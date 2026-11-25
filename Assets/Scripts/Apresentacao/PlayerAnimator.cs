@@ -29,7 +29,7 @@ public class PlayerAnimator : MonoBehaviour
     private int hitSpriteIndex;
 
     private bool climbing;
-    private bool grounded;
+    private bool grounded = true;
     private float horizontalSpeed;
     private float verticalSpeed;
 

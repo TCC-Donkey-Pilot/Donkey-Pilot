@@ -3,6 +3,7 @@ using UnityEngine;
 
 public enum GameState
 {
+    WaitingForFirstBarrel,
     Playing,
     GameOver,
     Victory
@@ -32,11 +33,13 @@ public class GameManager : MonoBehaviour
     public int CurrentLives { get; private set; }
     public int Score { get; private set; }
     public int BonusTimer { get; private set; }
-    public GameState State { get; private set; } = GameState.Playing;
+    public GameState State { get; private set; } = GameState.WaitingForFirstBarrel;
+    public bool CanSpawnBarrel => State == GameState.WaitingForFirstBarrel || State == GameState.Playing;
 
     public event Action<int, bool> OnLivesChanged;
     public event Action<int> OnScoreChanged;
     public event Action<int> OnBonusChanged;
+    public event Action OnMatchStarted;
     public event Action OnGameOver;
     public event Action OnVictory;
     public event Action OnGameRestarted;
@@ -80,9 +83,40 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         FindPlayerReferences();
+        EnterWaitingState();
         NotifyLivesChanged();
         NotifyScoreChanged();
         NotifyBonusChanged();
+    }
+
+    private void EnterWaitingState()
+    {
+        State = GameState.WaitingForFirstBarrel;
+        bonusTickTimer = 0f;
+        if (player != null)
+        {
+            player.ResetToStart();
+            player.Freeze();
+        }
+    }
+
+    public void StartMatch()
+    {
+        if (State != GameState.WaitingForFirstBarrel)
+        {
+            return;
+        }
+
+        State = GameState.Playing;
+        bonusTickTimer = 0f;
+        FindPlayerReferences();
+
+        if (player != null)
+        {
+            player.Unfreeze();
+        }
+
+        OnMatchStarted?.Invoke();
     }
 
     private void Update()
@@ -153,6 +187,11 @@ public class GameManager : MonoBehaviour
             if (player.GetComponent<PlayerScoreJumpDetector>() == null)
             {
                 player.gameObject.AddComponent<PlayerScoreJumpDetector>();
+            }
+
+            if (State == GameState.WaitingForFirstBarrel && !player.IsFrozen)
+            {
+                player.Freeze();
             }
         }
     }
@@ -244,7 +283,7 @@ public class GameManager : MonoBehaviour
         BonusTimer = initialBonus;
         Score = 0;
         bonusTickTimer = 0f;
-        State = GameState.Playing;
+        State = GameState.WaitingForFirstBarrel;
 
         FindPlayerReferences();
         if (playerHealth != null)
@@ -254,7 +293,11 @@ public class GameManager : MonoBehaviour
         else if (player != null)
         {
             player.ResetToStart();
-            player.Unfreeze();
+        }
+
+        if (player != null)
+        {
+            player.Freeze();
         }
 
         NotifyLivesChanged();
