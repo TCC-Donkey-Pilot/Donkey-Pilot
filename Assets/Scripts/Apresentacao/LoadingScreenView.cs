@@ -478,7 +478,7 @@ public class LoadingScreenView : MonoBehaviour
 
     private void DrawFooterHint()
     {
-        DrawCenteredText("DONKEY PILOT - UNB FCTE", ScreenWidth / 2, 22, MidGray, 1);
+        DrawCenteredText("DONKEY PILOT", ScreenWidth / 2, 22, MidGray, 1);
     }
 
     private void DrawVintageFilmOverlay()
