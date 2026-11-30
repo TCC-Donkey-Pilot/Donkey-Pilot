@@ -48,6 +48,40 @@ public class LoadingScreenView : MonoBehaviour
     private static readonly Color32 LightGray = new Color32(198, 198, 198, 255);
     private static readonly Color32 White = new Color32(245, 245, 245, 255);
 
+    // Símbolo oficial da UnB (Aloísio Magalhães, 56x28 px, proporção 2:1)
+    // 'D' = azul UnB (cinza escuro), 'M' = verde UnB (cinza médio), 'W' = eixos brancos
+    private static readonly string[] UnbLogoRows =
+    {
+        "DDDDDDDDDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+        "DDDDDDDDDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+        "WDDDDDDDDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDDDDDDDDW",
+        "WWDDDDDDDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDDDDDDDWW",
+        "MWWDDDDDDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDDDDDDWWM",
+        "MMWWWDDDDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDDDDWWWMM",
+        "MMMWWWDDDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDDDWWWMMM",
+        "MMMMMWWWDDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDDWWWMMMMM",
+        "MMMMMMWWWDDDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDDDWWWMMMMMM",
+        "MMMMMMMMWWWDDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDDWWWMMMMMMMM",
+        "MMMMMMMMMWWWDDDDDDDDDDDDDDDWWDDDDDDDDDDDDDDDWWWMMMMMMMMM",
+        "MMMMMMMMMMMWWWDDDDDDDDDDDDDWWDDDDDDDDDDDDDWWWMMMMMMMMMMM",
+        "MMMMMMMMMMMMWWWDDDDDDDDDDDDWWDDDDDDDDDDDDWWWMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMWWWDDDDDDDDDDWWDDDDDDDDDDWWWMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMWWWWDDDDDDDWWDDDDDDDWWWWMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMWWWWWWWDDWWDDWWWWWWWMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMWWWWWWWWWWWWWWMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMMMWWMMMMMMMMMMMMMMMMMMMMMMMMMMM"
+    };
+
     private static readonly Dictionary<char, string[]> Font5x7 = new Dictionary<char, string[]>
     {
         ['A'] = new[] { ".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" },
@@ -291,8 +325,8 @@ public class LoadingScreenView : MonoBehaviour
 
     private void DrawUnbHeader()
     {
-        // Símbolo geométrico da UnB (Aloísio Magalhães, 56x26 px, simetria rotacional 180°)
-        DrawUnbEmblem((ScreenWidth - 56) / 2, 268);
+        // Símbolo geométrico oficial da UnB (Aloísio Magalhães, 56x28 px, proporção 2:1)
+        DrawUnbEmblem((ScreenWidth - 56) / 2, 266);
 
         DrawCenteredText("UNIVERSIDADE DE BRASILIA", ScreenWidth / 2, 253, White, 1);
         DrawCenteredText("FCTE - TCC", ScreenWidth / 2, 242, MidGray, 1);
@@ -301,68 +335,29 @@ public class LoadingScreenView : MonoBehaviour
 
     private void DrawUnbEmblem(int originX, int originY)
     {
-        const int logoW = 56;
-        const int logoH = 26;
+        int logoH = UnbLogoRows.Length;
+        int logoW = UnbLogoRows[0].Length;
 
-        for (int ly = 0; ly < logoH; ly++)
+        for (int r = 0; r < logoH; r++)
         {
-            int uy = originY + (logoH - 1 - ly);
-            for (int lx = 0; lx < logoW; lx++)
+            string row = UnbLogoRows[r];
+            int uy = originY + (logoH - 1 - r);
+            for (int c = 0; c < logoW; c++)
             {
-                if (IsInsideUnbPrimaryRibbon(lx, ly))
+                Color32 color = row[c] switch
                 {
-                    SetPixelSafe(originX + lx, uy, White);
-                }
-                else if (IsInsideUnbPrimaryRibbon(logoW - 1 - lx, logoH - 1 - ly))
-                {
-                    SetPixelSafe(originX + lx, uy, LightGray);
-                }
+                    'W' => White,
+                    'M' => MidGray,
+                    _ => DarkGray
+                };
+                SetPixelSafe(originX + c, uy, color);
             }
         }
     }
 
-    private static bool IsInsideUnbPrimaryRibbon(int lx, int ly)
-    {
-        bool inside =
-            (lx >= 0 && lx <= 5 && ly >= 0 && ly <= 25) ||   // Haste externa esquerda (U)
-            (lx >= 0 && lx <= 15 && ly >= 20 && ly <= 25) || // Base do U
-            (lx >= 10 && lx <= 15 && ly >= 0 && ly <= 25) || // Haste interna esquerda
-            (lx >= 10 && lx <= 35 && ly >= 0 && ly <= 5) ||  // Ponte superior central
-            (lx >= 30 && lx <= 35 && ly >= 0 && ly <= 16);   // Braço central entrelaçado
-
-        if (!inside)
-        {
-            return false;
-        }
-
-        // Arredondamentos geométricos dos cantos externos da fita
-        int dx1 = 4 - lx;
-        int dy1 = ly - 21;
-        if (dx1 > 0 && dy1 > 0 && (dx1 * dx1 + dy1 * dy1) > 18)
-        {
-            return false;
-        }
-
-        int dx2 = lx - 11;
-        int dy2 = ly - 21;
-        if (dx2 > 0 && dy2 > 0 && (dx2 * dx2 + dy2 * dy2) > 18)
-        {
-            return false;
-        }
-
-        int dx3 = lx - 31;
-        int dy3 = 4 - ly;
-        if (dx3 > 0 && dy3 > 0 && (dx3 * dx3 + dy3 * dy3) > 18)
-        {
-            return false;
-        }
-
-        return true;
-    }
-
     private void DrawStudentsSection()
     {
-        DrawCenteredText("ESTUDANTES", ScreenWidth / 2, 223, LightGray, 1);
+        DrawCenteredText("DESENVOLVEDORES", ScreenWidth / 2, 223, LightGray, 1);
 
         DrawPortraitCard(74, 167, portraitPedro, cachedPedroPixels, "PEDRO LOPES");
         DrawPortraitCard(182, 167, portraitAlexandre, cachedAlexandrePixels, "ALEXANDRE JR");
