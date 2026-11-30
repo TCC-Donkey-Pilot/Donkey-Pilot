@@ -46,6 +46,8 @@ public class GameHUD : MonoBehaviour
     private int displayedLives = 3;
     private int displayedMaxLives = 3;
     private int displayedScore = 0;
+    private int displayedPlayer2Score = 0;
+    private int displayedBarrelsLaunched = 0;
     private int displayedBonus = 5000;
     private float displayedMatchSeconds = 0f;
     private bool isInfiniteMode = true;
@@ -178,6 +180,7 @@ public class GameHUD : MonoBehaviour
         {
             GameManager.Instance.OnLivesChanged -= HandleLivesChanged;
             GameManager.Instance.OnScoreChanged -= HandleScoreChanged;
+            GameManager.Instance.OnPlayer2ScoreChanged -= HandlePlayer2ScoreChanged;
             GameManager.Instance.OnBonusChanged -= HandleBonusChanged;
             GameManager.Instance.OnMatchStarted -= HandleMatchStarted;
             GameManager.Instance.OnGameOver -= HandleGameOver;
@@ -228,6 +231,8 @@ public class GameHUD : MonoBehaviour
             if (displayedLives != GameManager.Instance.CurrentLives ||
                 displayedMaxLives != GameManager.Instance.maxLives ||
                 displayedScore != GameManager.Instance.Score ||
+                displayedPlayer2Score != GameManager.Instance.Player2Score ||
+                displayedBarrelsLaunched != GameManager.Instance.BarrelsLaunched ||
                 displayedBonus != GameManager.Instance.BonusTimer ||
                 isInfiniteMode != GameManager.Instance.infiniteLives ||
                 displayedState != GameManager.Instance.State)
@@ -235,6 +240,8 @@ public class GameHUD : MonoBehaviour
                 displayedLives = GameManager.Instance.CurrentLives;
                 displayedMaxLives = GameManager.Instance.maxLives;
                 displayedScore = GameManager.Instance.Score;
+                displayedPlayer2Score = GameManager.Instance.Player2Score;
+                displayedBarrelsLaunched = GameManager.Instance.BarrelsLaunched;
                 displayedBonus = GameManager.Instance.BonusTimer;
                 isInfiniteMode = GameManager.Instance.infiniteLives;
                 displayedState = GameManager.Instance.State;
@@ -257,8 +264,19 @@ public class GameHUD : MonoBehaviour
 
     private void OnEnteredResultsScreen()
     {
-        displayedMatchSeconds = GameManager.Instance != null ? GameManager.Instance.MatchElapsedSeconds : 0f;
-        displayedMaxLives = GameManager.Instance != null ? GameManager.Instance.maxLives : 3;
+        if (GameManager.Instance != null)
+        {
+            displayedMatchSeconds = GameManager.Instance.MatchElapsedSeconds;
+            displayedMaxLives = GameManager.Instance.maxLives;
+            displayedScore = GameManager.Instance.Score;
+            displayedPlayer2Score = GameManager.Instance.Player2Score;
+            displayedBarrelsLaunched = GameManager.Instance.BarrelsLaunched;
+        }
+        else
+        {
+            displayedMatchSeconds = 0f;
+            displayedMaxLives = 3;
+        }
         selectedResultOption = ResultOptionPlayAgain;
         hoveredResultOption = -1;
         verticalAxisHeld = true;
@@ -435,6 +453,7 @@ public class GameHUD : MonoBehaviour
 
         GameManager.Instance.OnLivesChanged -= HandleLivesChanged;
         GameManager.Instance.OnScoreChanged -= HandleScoreChanged;
+        GameManager.Instance.OnPlayer2ScoreChanged -= HandlePlayer2ScoreChanged;
         GameManager.Instance.OnBonusChanged -= HandleBonusChanged;
         GameManager.Instance.OnMatchStarted -= HandleMatchStarted;
         GameManager.Instance.OnGameOver -= HandleGameOver;
@@ -443,6 +462,7 @@ public class GameHUD : MonoBehaviour
 
         GameManager.Instance.OnLivesChanged += HandleLivesChanged;
         GameManager.Instance.OnScoreChanged += HandleScoreChanged;
+        GameManager.Instance.OnPlayer2ScoreChanged += HandlePlayer2ScoreChanged;
         GameManager.Instance.OnBonusChanged += HandleBonusChanged;
         GameManager.Instance.OnMatchStarted += HandleMatchStarted;
         GameManager.Instance.OnGameOver += HandleGameOver;
@@ -452,6 +472,8 @@ public class GameHUD : MonoBehaviour
         displayedLives = GameManager.Instance.CurrentLives;
         displayedMaxLives = GameManager.Instance.maxLives;
         displayedScore = GameManager.Instance.Score;
+        displayedPlayer2Score = GameManager.Instance.Player2Score;
+        displayedBarrelsLaunched = GameManager.Instance.BarrelsLaunched;
         displayedBonus = GameManager.Instance.BonusTimer;
         displayedMatchSeconds = GameManager.Instance.MatchElapsedSeconds;
         isInfiniteMode = GameManager.Instance.infiniteLives;
@@ -469,6 +491,12 @@ public class GameHUD : MonoBehaviour
     private void HandleScoreChanged(int newScore)
     {
         displayedScore = newScore;
+        isDirty = true;
+    }
+
+    private void HandlePlayer2ScoreChanged(int newScore)
+    {
+        displayedPlayer2Score = newScore;
         isDirty = true;
     }
 
@@ -500,6 +528,8 @@ public class GameHUD : MonoBehaviour
     {
         displayedState = GameManager.Instance != null ? GameManager.Instance.State : GameState.WaitingForFirstBarrel;
         displayedMatchSeconds = 0f;
+        displayedPlayer2Score = 0;
+        displayedBarrelsLaunched = 0;
         selectedResultOption = ResultOptionPlayAgain;
         hoveredResultOption = -1;
         isDirty = true;
@@ -635,7 +665,7 @@ public class GameHUD : MonoBehaviour
         string subtitle = player1Won ? "CHEGOU AO TOPO DO BARCO!" : "JOGADOR 1 SEM VIDAS";
         DrawCenteredText(subtitle, 195, player1Won ? LightGray : MidGray);
 
-        // Cartão de estatísticas da partida (RF21)
+        // Cartão de estatísticas da partida (RF21 / RF18)
         const int statsX = 34;
         const int statsY = 128;
         const int statsW = 188;
@@ -643,15 +673,29 @@ public class GameHUD : MonoBehaviour
         DrawRect(statsX, statsY, statsW, statsH, Black);
         DrawBorder(statsX, statsY, statsW, statsH, DarkGray);
 
-        string scoreValue = displayedScore.ToString("D4");
         string timeValue = FormatElapsedTime(displayedMatchSeconds);
-        string livesValue = isInfiniteMode ? "INF." : $"{Mathf.Clamp(displayedLives, 0, displayedMaxLives)} / {displayedMaxLives}";
+        if (player1Won)
+        {
+            string scoreValue = displayedScore.ToString("D4");
+            string livesValue = isInfiniteMode ? "INF." : $"{Mathf.Clamp(displayedLives, 0, displayedMaxLives)} / {displayedMaxLives}";
 
-        DrawStatRow("SCORE FINAL", scoreValue, statsX + 10, statsX + statsW - 10, 173);
-        DrawRect(statsX + 8, 167, statsW - 16, 1, DeepGray);
-        DrawStatRow("TEMPO TOTAL", timeValue, statsX + 10, statsX + statsW - 10, 154);
-        DrawRect(statsX + 8, 148, statsW - 16, 1, DeepGray);
-        DrawStatRow("VIDAS REST.", livesValue, statsX + 10, statsX + statsW - 10, 135);
+            DrawStatRow("SCORE JOGADOR 1", scoreValue, statsX + 10, statsX + statsW - 10, 173);
+            DrawRect(statsX + 8, 167, statsW - 16, 1, DeepGray);
+            DrawStatRow("TEMPO TOTAL", timeValue, statsX + 10, statsX + statsW - 10, 154);
+            DrawRect(statsX + 8, 148, statsW - 16, 1, DeepGray);
+            DrawStatRow("VIDAS REST.", livesValue, statsX + 10, statsX + statsW - 10, 135);
+        }
+        else
+        {
+            string scoreValue = displayedPlayer2Score.ToString("D4");
+            string barrelsValue = displayedBarrelsLaunched.ToString();
+
+            DrawStatRow("SCORE JOGADOR 2", scoreValue, statsX + 10, statsX + statsW - 10, 173);
+            DrawRect(statsX + 8, 167, statsW - 16, 1, DeepGray);
+            DrawStatRow("TEMPO TOTAL", timeValue, statsX + 10, statsX + statsW - 10, 154);
+            DrawRect(statsX + 8, 148, statsW - 16, 1, DeepGray);
+            DrawStatRow("BARRIS LANCADOS", barrelsValue, statsX + 10, statsX + statsW - 10, 135);
+        }
 
         // Botões interativos (RF22)
         DrawResultButton(
