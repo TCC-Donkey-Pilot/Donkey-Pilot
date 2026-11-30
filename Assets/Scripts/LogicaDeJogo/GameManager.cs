@@ -53,6 +53,12 @@ public class GameManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstanceExists()
     {
+        // Não auto-instancia GameManager/GameHUD em cenas de menu/título (sem Player)
+        if (FindFirstObjectByType<Player>() == null)
+        {
+            return;
+        }
+
         if (Instance == null && FindFirstObjectByType<GameManager>() == null)
         {
             GameObject go = new GameObject("GameManager");
