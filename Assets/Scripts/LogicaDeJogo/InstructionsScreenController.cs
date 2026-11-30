@@ -13,7 +13,7 @@ public class InstructionsScreenController : MonoBehaviour
 
     [Header("Navegação")]
     public string titleSceneName = "TitleScene";
-    public string gameplaySceneName = "MainScene";
+    public string gameplaySceneName = "LoadingScene";
 
     private int selectedIndex = OptionPlay; // JOGAR já vem selecionado por padrão
     private bool horizontalAxisHeld;

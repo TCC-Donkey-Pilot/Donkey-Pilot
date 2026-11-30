@@ -344,7 +344,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LoadingScreenController
   view: {fileID: 3000000003}
-  nextSceneName: TitleScene
+  nextSceneName: MainScene
   loadingDuration: 4
   minSkipDelay: 0.6
 --- !u!1660057539 &9223372036854775807

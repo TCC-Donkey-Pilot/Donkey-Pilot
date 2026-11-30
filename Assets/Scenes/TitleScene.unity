@@ -352,7 +352,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleScreenController
   view: {fileID: 1000000003}
-  gameplaySceneName: MainScene
+  gameplaySceneName: LoadingScene
   tutorialSceneName: InstructionsScene
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

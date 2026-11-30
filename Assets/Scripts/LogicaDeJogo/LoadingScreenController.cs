@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Camada de Lógica de Jogo: controla a duração da tela de loading inicial (RF01),
-// atualizando o progresso visual e avançando automaticamente para a TitleScene
-// (com opção de pular via botão/teclado/mouse após um pequeno atraso de segurança).
+// Camada de Lógica de Jogo: controla a duração da tela de loading (RF01) exibida
+// após o jogador escolher JOGAR (no menu inicial ou no tutorial), atualizando o
+// progresso visual e avançando automaticamente para a MainScene (com opção de pular).
 public class LoadingScreenController : MonoBehaviour
 {
     [Header("Referências")]
@@ -11,7 +11,7 @@ public class LoadingScreenController : MonoBehaviour
 
     [Header("Navegação")]
     [Tooltip("Nome da cena carregada ao finalizar o loading")]
-    public string nextSceneName = "TitleScene";
+    public string nextSceneName = "MainScene";
 
     [Header("Temporização")]
     [Tooltip("Duração total da tela de loading em segundos")]
