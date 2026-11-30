@@ -41,16 +41,16 @@ public class TitleScreenView : MonoBehaviour
     private static readonly Color32 LightGray = new Color32(198, 198, 198, 255);
     private static readonly Color32 White = new Color32(245, 245, 245, 255);
 
-    // Silhueta pixel-art retrô de um barco a vapor (38x18 pixels, desenhada em escala 2x = 76x36)
+    // Silhueta pixel-art retrô de um barco a vapor com duas chaminés (38x18 px, escala 2x = 76x36)
     // '.' = transparente, 'B' = preto, 'D' = cinza escuro, 'M' = cinza médio, 'W' = branco
     private static readonly string[] SteamboatRows =
     {
-        "..................BBBB................",
-        "..................BWWB................",
-        "..................BBBB................",
-        "...........BBB....BMMB................",
-        "...........BWB....BMMB................",
-        "...........BBB....BMMB................",
+        "...................BBBB...............",
+        "............BBBB...BWWB...............",
+        "............BWWB...BBBB...............",
+        "............BBBB...BMMB...............",
+        "............BMMB...BMMB...............",
+        "............BMMB...BMMB...............",
         ".......BBBBBBBBBBBBBBBBBBB............",
         ".......BWWWWWWWWWWWWWWWWWB............",
         ".......BWBBWBBWBBWBBWBBWWB............",
@@ -353,14 +353,20 @@ public class TitleScreenView : MonoBehaviour
         int startX = (ScreenWidth - boatW) / 2;
         int startY = 126;
 
-        // Nuvens de fumaça saindo da chaminé com animação suave
+        // Nuvens de fumaça saindo das duas chaminés com animação suave (defasadas)
         int puffPhase = Application.isPlaying ? (animFrame / 2) % 8 : 0;
-        int chimneyX = startX + 19 * scale;
-        int chimneyTopY = startY + boatH + 2;
+        int puffPhase2 = Application.isPlaying ? ((animFrame / 2) + 4) % 8 : 2;
 
-        DrawSmokePuff(chimneyX + (puffPhase / 2), chimneyTopY + puffPhase, 3, LightGray);
-        DrawSmokePuff(chimneyX + 6 + ((puffPhase + 4) % 8) / 2, chimneyTopY + 8 + ((puffPhase + 4) % 8), 4, MidGray);
-        DrawSmokePuff(chimneyX + 13 + (puffPhase / 2), chimneyTopY + 16 + (puffPhase / 2), 3, DarkGray);
+        int mainChimneyX = startX + 20 * scale;
+        int mainChimneyTopY = startY + boatH + 2;
+        DrawSmokePuff(mainChimneyX + (puffPhase / 2), mainChimneyTopY + puffPhase, 3, LightGray);
+        DrawSmokePuff(mainChimneyX + 6 + (puffPhase2 / 2), mainChimneyTopY + 8 + puffPhase2, 4, MidGray);
+        DrawSmokePuff(mainChimneyX + 13 + (puffPhase / 2), mainChimneyTopY + 16 + (puffPhase / 2), 3, DarkGray);
+
+        int smallChimneyX = startX + 13 * scale;
+        int smallChimneyTopY = startY + boatH;
+        DrawSmokePuff(smallChimneyX + (puffPhase2 / 2), smallChimneyTopY + puffPhase2, 2, LightGray);
+        DrawSmokePuff(smallChimneyX + 4 + (puffPhase / 2), smallChimneyTopY + 7 + puffPhase, 3, MidGray);
 
         for (int r = 0; r < SteamboatRows.Length; r++)
         {
@@ -440,8 +446,7 @@ public class TitleScreenView : MonoBehaviour
     private void DrawFooterHints()
     {
         DrawCenteredText("CLIQUE OU APERTE PULO", 48, LightGray, 1);
-        DrawCenteredText("MODO 2 JOGADORES", 34, MidGray, 1);
-        DrawCenteredText("UNB FGA - TCC", 20, DarkGray, 1);
+        DrawCenteredText("UNB FCTE", 32, MidGray, 1);
     }
 
     private void DrawVintageFilmOverlay()
