@@ -13,8 +13,8 @@ public class TitleScreenController : MonoBehaviour
     public TitleScreenView view;
 
     [Header("Navegação")]
-    [Tooltip("Nome da cena de gameplay carregada ao escolher JOGAR")]
-    public string gameplaySceneName = "MainScene";
+    [Tooltip("Nome da cena carregada ao escolher JOGAR (passa pela LoadingScene antes da MainScene)")]
+    public string gameplaySceneName = "LoadingScene";
     [Tooltip("Nome da cena de instruções carregada ao escolher TUTORIAL")]
     public string tutorialSceneName = "InstructionsScene";
 
