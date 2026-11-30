@@ -8,14 +8,18 @@ using UnityEngine;
 //   1. Box do BONUS (moldura retangular com "BONUS" no topo e valor numérico embaixo)
 //   2. Pontuação (SCORE de 4 dígitos)
 //   3. Ícones pixel-art das vidas
-// Todos os elementos possuem posições X e Y configuráveis individualmente e alças de arrastar
-// (Handles) no Scene View da Unity para você posicionar livremente pelo editor!
+// - Tela de Resultados (RF21 / RF22) ao fim da partida (Vitória ou Game Over):
+//   exibe vencedor, pontuação final, tempo total, vidas restantes e botões interativos
+//   "JOGAR NOVAMENTE" e "SAIR" (controle arcade, teclado e mouse).
 [ExecuteAlways]
 public class GameHUD : MonoBehaviour
 {
     public const int ScreenWidth = 256;
     public const int ScreenHeight = 320;
     public const float PixelsPerUnit = 16f;
+
+    private const int ResultOptionPlayAgain = 0;
+    private const int ResultOptionExit = 1;
 
     [Header("Exibição do HUD")]
     public bool showHUD = true;
@@ -31,22 +35,44 @@ public class GameHUD : MonoBehaviour
     public Vector2Int livesStartPos = new Vector2Int(237, 292);
     public int livesSpacing = 13;
 
+    [Header("Tela de Resultados (RF21 / RF22)")]
+    public RectInt playAgainButtonRect = new RectInt(44, 92, 168, 24);
+    public RectInt exitButtonRect = new RectInt(44, 60, 168, 22);
+    [Tooltip("Atraso mínimo em segundos antes de aceitar confirmação na tela de resultados")]
+    public float resultsInputDelay = 0.45f;
+    [Range(4f, 24f)]
+    public float resultsAnimationFps = 12f;
+
     private int displayedLives = 3;
+    private int displayedMaxLives = 3;
     private int displayedScore = 0;
     private int displayedBonus = 5000;
+    private float displayedMatchSeconds = 0f;
     private bool isInfiniteMode = true;
     private GameState displayedState = GameState.WaitingForFirstBarrel;
     private bool isDirty = true;
+
+    private int selectedResultOption = ResultOptionPlayAgain;
+    private int hoveredResultOption = -1;
+    private bool verticalAxisHeld;
+    private float resultsOpenTimer;
+    private float resultsAnimTimer;
+    private int resultsAnimFrame;
 
     private Texture2D hudTexture;
     private Color32[] pixelBuffer;
     private SpriteRenderer hudRenderer;
 
     private static readonly Color32 Transparent = new Color32(0, 0, 0, 0);
+    private static readonly Color32 BackdropDim = new Color32(14, 14, 14, 215);
     private static readonly Color32 Black = new Color32(18, 18, 18, 255);
+    private static readonly Color32 DeepGray = new Color32(34, 34, 34, 255);
     private static readonly Color32 DarkGray = new Color32(58, 58, 58, 255);
     private static readonly Color32 MidGray = new Color32(140, 140, 140, 255);
+    private static readonly Color32 LightGray = new Color32(198, 198, 198, 255);
     private static readonly Color32 White = new Color32(245, 245, 245, 255);
+
+    private bool IsShowingResults => displayedState == GameState.Victory || displayedState == GameState.GameOver;
 
     // Ícone 11x10 das vidas no canto superior direito (estilo Steamboat / Arcade da imagem de referência:
     // "." = transparente, "B" = contorno/orelhas pretas, "W" = rosto/quepe branco, "G" = detalhe cinza)
@@ -62,6 +88,18 @@ public class GameHUD : MonoBehaviour
         "..BWWWWWB..", // bochechas brancas
         "...BWWWB...", // queixo
         "....BBB...."  // base
+    };
+
+    // Ícone 9x7 de troféu retrô para a faixa de vencedor da tela de resultados
+    private static readonly string[] TrophyIconRows =
+    {
+        ".WWWWWWW.",
+        "WWMWWWMWW",
+        "W.WWWWW.W",
+        "..WWWWW..",
+        "...WWW...",
+        "....W....",
+        "..WWWWW.."
     };
 
     // Fonte bitmap arcade 5x7 (cada caractere tem 5 colunas x 7 linhas)
@@ -106,6 +144,11 @@ public class GameHUD : MonoBehaviour
         ['!'] = new[] { "..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.." },
         [':'] = new[] { ".....", "..#..", "..#..", ".....", "..#..", "..#..", "....." },
         ['-'] = new[] { ".....", ".....", ".....", "#####", ".....", ".....", "....." },
+        ['.'] = new[] { ".....", ".....", ".....", ".....", ".....", "..#..", "..#.." },
+        ['/'] = new[] { "....#", "...#.", "...#.", "..#..", ".#...", ".#...", "#...." },
+        ['+'] = new[] { ".....", "..#..", "..#..", "#####", "..#..", "..#..", "....." },
+        ['>'] = new[] { "#....", ".#...", "..#..", "...#.", "..#..", ".#...", "#...." },
+        ['<'] = new[] { "....#", "...#.", "..#..", ".#...", "..#..", "...#.", "....#" },
         ['['] = new[] { ".###.", ".#...", ".#...", ".#...", ".#...", ".#...", ".###." },
         [']'] = new[] { ".###.", "...#.", "...#.", "...#.", "...#.", "...#.", ".###." },
         [' '] = new[] { ".....", ".....", ".....", ".....", ".....", ".....", "....." }
@@ -148,6 +191,27 @@ public class GameHUD : MonoBehaviour
         isDirty = true;
     }
 
+    private void Update()
+    {
+        if (!Application.isPlaying || !IsShowingResults)
+        {
+            return;
+        }
+
+        resultsOpenTimer += Time.deltaTime;
+
+        float step = 1f / Mathf.Max(1f, resultsAnimationFps);
+        resultsAnimTimer += Time.deltaTime;
+        if (resultsAnimTimer >= step)
+        {
+            resultsAnimTimer -= step;
+            resultsAnimFrame++;
+            isDirty = true;
+        }
+
+        HandleResultsNavigationInput();
+    }
+
     private void LateUpdate()
     {
         if (hudRenderer != null && Camera.main != null)
@@ -158,17 +222,28 @@ public class GameHUD : MonoBehaviour
 
         if (Application.isPlaying && GameManager.Instance != null)
         {
+            bool enteringResults = !IsShowingResults &&
+                (GameManager.Instance.State == GameState.Victory || GameManager.Instance.State == GameState.GameOver);
+
             if (displayedLives != GameManager.Instance.CurrentLives ||
+                displayedMaxLives != GameManager.Instance.maxLives ||
                 displayedScore != GameManager.Instance.Score ||
                 displayedBonus != GameManager.Instance.BonusTimer ||
                 isInfiniteMode != GameManager.Instance.infiniteLives ||
                 displayedState != GameManager.Instance.State)
             {
                 displayedLives = GameManager.Instance.CurrentLives;
+                displayedMaxLives = GameManager.Instance.maxLives;
                 displayedScore = GameManager.Instance.Score;
                 displayedBonus = GameManager.Instance.BonusTimer;
                 isInfiniteMode = GameManager.Instance.infiniteLives;
                 displayedState = GameManager.Instance.State;
+
+                if (enteringResults)
+                {
+                    OnEnteredResultsScreen();
+                }
+
                 isDirty = true;
             }
         }
@@ -177,6 +252,135 @@ public class GameHUD : MonoBehaviour
         {
             RedrawHUD();
             isDirty = false;
+        }
+    }
+
+    private void OnEnteredResultsScreen()
+    {
+        displayedMatchSeconds = GameManager.Instance != null ? GameManager.Instance.MatchElapsedSeconds : 0f;
+        displayedMaxLives = GameManager.Instance != null ? GameManager.Instance.maxLives : 3;
+        selectedResultOption = ResultOptionPlayAgain;
+        hoveredResultOption = -1;
+        verticalAxisHeld = true;
+        resultsOpenTimer = 0f;
+        resultsAnimTimer = 0f;
+        resultsAnimFrame = 0;
+        isDirty = true;
+    }
+
+    private void HandleResultsNavigationInput()
+    {
+        if (GameManager.Instance == null)
+        {
+            return;
+        }
+
+        if (resultsOpenTimer >= resultsInputDelay && Input.GetKeyDown(KeyCode.Escape))
+        {
+            GameManager.Instance.ReturnToTitleScene();
+            return;
+        }
+
+        int previousSelected = selectedResultOption;
+        int previousHovered = hoveredResultOption;
+
+        float vertical = Input.GetAxisRaw("Vertical");
+        bool pressedUp = Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
+        bool pressedDown = Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
+
+        if (pressedUp)
+        {
+            selectedResultOption = ResultOptionPlayAgain;
+            verticalAxisHeld = true;
+        }
+        else if (pressedDown)
+        {
+            selectedResultOption = ResultOptionExit;
+            verticalAxisHeld = true;
+        }
+        else if (Mathf.Abs(vertical) > 0.5f)
+        {
+            if (!verticalAxisHeld)
+            {
+                selectedResultOption = vertical > 0f ? ResultOptionPlayAgain : ResultOptionExit;
+                verticalAxisHeld = true;
+            }
+        }
+        else
+        {
+            verticalAxisHeld = false;
+        }
+
+        hoveredResultOption = GetResultOptionAtMouse();
+        if (hoveredResultOption >= 0)
+        {
+            selectedResultOption = hoveredResultOption;
+        }
+
+        if (selectedResultOption != previousSelected || hoveredResultOption != previousHovered)
+        {
+            isDirty = true;
+        }
+
+        if (resultsOpenTimer < resultsInputDelay)
+        {
+            return;
+        }
+
+        bool clickedOption = hoveredResultOption >= 0 && Input.GetMouseButtonDown(0);
+        bool pressedConfirm = Input.GetButtonDown("Jump") ||
+                              Input.GetKeyDown(KeyCode.Return) ||
+                              Input.GetKeyDown(KeyCode.KeypadEnter) ||
+                              Input.GetKeyDown(KeyCode.Space);
+
+        if (clickedOption)
+        {
+            ActivateResultOption(hoveredResultOption);
+        }
+        else if (pressedConfirm)
+        {
+            ActivateResultOption(selectedResultOption);
+        }
+    }
+
+    private int GetResultOptionAtMouse()
+    {
+        if (Camera.main == null)
+        {
+            return -1;
+        }
+
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector3 camPos = Camera.main.transform.position;
+        float px = (mouseWorld.x - camPos.x) * PixelsPerUnit + ScreenWidth / 2f;
+        float py = (mouseWorld.y - camPos.y) * PixelsPerUnit + ScreenHeight / 2f;
+        Vector2Int pixel = new Vector2Int(Mathf.FloorToInt(px), Mathf.FloorToInt(py));
+
+        if (playAgainButtonRect.Contains(pixel))
+        {
+            return ResultOptionPlayAgain;
+        }
+        if (exitButtonRect.Contains(pixel))
+        {
+            return ResultOptionExit;
+        }
+        return -1;
+    }
+
+    private void ActivateResultOption(int optionIndex)
+    {
+        if (GameManager.Instance == null)
+        {
+            return;
+        }
+
+        if (optionIndex == ResultOptionExit)
+        {
+            GameManager.Instance.ReturnToTitleScene();
+        }
+        else
+        {
+            GameManager.Instance.RestartGame();
         }
     }
 
@@ -246,8 +450,10 @@ public class GameHUD : MonoBehaviour
         GameManager.Instance.OnGameRestarted += HandleGameRestarted;
 
         displayedLives = GameManager.Instance.CurrentLives;
+        displayedMaxLives = GameManager.Instance.maxLives;
         displayedScore = GameManager.Instance.Score;
         displayedBonus = GameManager.Instance.BonusTimer;
+        displayedMatchSeconds = GameManager.Instance.MatchElapsedSeconds;
         isInfiniteMode = GameManager.Instance.infiniteLives;
         displayedState = GameManager.Instance.State;
         isDirty = true;
@@ -281,18 +487,21 @@ public class GameHUD : MonoBehaviour
     private void HandleGameOver()
     {
         displayedState = GameState.GameOver;
-        isDirty = true;
+        OnEnteredResultsScreen();
     }
 
     private void HandleVictory()
     {
         displayedState = GameState.Victory;
-        isDirty = true;
+        OnEnteredResultsScreen();
     }
 
     private void HandleGameRestarted()
     {
         displayedState = GameManager.Instance != null ? GameManager.Instance.State : GameState.WaitingForFirstBarrel;
+        displayedMatchSeconds = 0f;
+        selectedResultOption = ResultOptionPlayAgain;
+        hoveredResultOption = -1;
         isDirty = true;
     }
 
@@ -306,7 +515,7 @@ public class GameHUD : MonoBehaviour
             pixelBuffer[i] = Transparent;
         }
 
-        if (showHUD)
+        if (showHUD && !IsShowingResults)
         {
             DrawTopHUD();
         }
@@ -315,9 +524,9 @@ public class GameHUD : MonoBehaviour
         {
             DrawWaitingStartArcadeBox();
         }
-        else if (displayedState == GameState.Victory || displayedState == GameState.GameOver)
+        else if (IsShowingResults)
         {
-            DrawEndGameArcadeBox();
+            DrawResultsScreen();
         }
 
         hudTexture.SetPixels32(pixelBuffer);
@@ -375,31 +584,174 @@ public class GameHUD : MonoBehaviour
         DrawCenteredText("LANCE O PRIMEIRO BARRIL", boxY + 7, MidGray);
     }
 
-    private void DrawEndGameArcadeBox()
+    // Tela de Resultados completa (RF21 / RF22): vencedor, pontuação final, tempo total,
+    // vidas restantes e botões interativos "JOGAR NOVAMENTE" e "SAIR".
+    private void DrawResultsScreen()
     {
-        int boxW = 168;
-        int boxH = 58;
-        int boxX = (ScreenWidth - boxW) / 2;
-        int boxY = (ScreenHeight - boxH) / 2;
+        // Escurece suavemente o cenário congelado ao fundo
+        for (int i = 0; i < pixelBuffer.Length; i++)
+        {
+            pixelBuffer[i] = BackdropDim;
+        }
 
-        DrawRect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, Black);
-        DrawBorder(boxX, boxY, boxW, boxH, White);
-        DrawRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2, Black);
-        DrawBorder(boxX + 3, boxY + 3, boxW - 6, boxH - 6, DarkGray);
+        const int panelX = 20;
+        const int panelY = 34;
+        const int panelW = 216;
+        const int panelH = 252;
 
-        string line1 = displayedState == GameState.Victory
-            ? "VITORIA JOGADOR 1!"
-            : "FIM DE JOGO";
+        // Sombra e moldura dupla estilo cinema mudo (Steamboat Willie)
+        DrawRect(panelX + 3, panelY - 3, panelW, panelH, Black);
+        DrawRect(panelX, panelY, panelW, panelH, Black);
+        DrawBorder(panelX, panelY, panelW, panelH, White);
+        DrawBorder(panelX + 2, panelY + 2, panelW - 4, panelH - 4, DarkGray);
+        DrawBorder(panelX + 4, panelY + 4, panelW - 8, panelH - 8, MidGray);
 
-        string line2 = displayedState == GameState.Victory
-            ? $"SCORE FINAL: {displayedScore:D4}"
-            : "VITORIA DO PETE!";
+        DrawCornerOrnament(panelX + 4, panelY + 4, 1, 1);
+        DrawCornerOrnament(panelX + panelW - 5, panelY + 4, -1, 1);
+        DrawCornerOrnament(panelX + 4, panelY + panelH - 5, 1, -1);
+        DrawCornerOrnament(panelX + panelW - 5, panelY + panelH - 5, -1, -1);
 
-        string line3 = "[R] REINICIAR";
+        // Cabeçalho
+        DrawCenteredText("FIM DE PARTIDA", 267, MidGray);
+        DrawRect(42, 261, ScreenWidth - 84, 1, DarkGray);
 
-        DrawCenteredTextWithShadow(line1, boxY + 41, White, DarkGray);
-        DrawCenteredText(line2, boxY + 25, displayedState == GameState.Victory ? White : MidGray);
-        DrawCenteredText(line3, boxY + 9, White);
+        bool player1Won = displayedState == GameState.Victory;
+        string headline = player1Won ? "VITORIA!" : "GAME OVER";
+        DrawCenteredTextWithShadow(headline, 240, White, DarkGray, scale: 2, shadowOffset: 2);
+
+        // Faixa do vencedor com ícones de troféu
+        const int bannerX = 34;
+        const int bannerY = 208;
+        const int bannerW = 188;
+        const int bannerH = 24;
+        DrawRect(bannerX, bannerY, bannerW, bannerH, DeepGray);
+        DrawBorder(bannerX, bannerY, bannerW, bannerH, LightGray);
+
+        string winnerLabel = player1Won ? "VENCEDOR: JOGADOR 1" : "VENCEDOR: JOGADOR 2";
+        DrawCenteredText(winnerLabel, bannerY + 9, White);
+        DrawTrophyIcon(bannerX + 10, bannerY + 9);
+        DrawTrophyIcon(bannerX + bannerW - 19, bannerY + 9);
+
+        string subtitle = player1Won ? "CHEGOU AO TOPO DO BARCO!" : "JOGADOR 1 SEM VIDAS";
+        DrawCenteredText(subtitle, 195, player1Won ? LightGray : MidGray);
+
+        // Cartão de estatísticas da partida (RF21)
+        const int statsX = 34;
+        const int statsY = 128;
+        const int statsW = 188;
+        const int statsH = 60;
+        DrawRect(statsX, statsY, statsW, statsH, Black);
+        DrawBorder(statsX, statsY, statsW, statsH, DarkGray);
+
+        string scoreValue = displayedScore.ToString("D4");
+        string timeValue = FormatElapsedTime(displayedMatchSeconds);
+        string livesValue = isInfiniteMode ? "INF." : $"{Mathf.Clamp(displayedLives, 0, displayedMaxLives)} / {displayedMaxLives}";
+
+        DrawStatRow("SCORE FINAL", scoreValue, statsX + 10, statsX + statsW - 10, 173);
+        DrawRect(statsX + 8, 167, statsW - 16, 1, DeepGray);
+        DrawStatRow("TEMPO TOTAL", timeValue, statsX + 10, statsX + statsW - 10, 154);
+        DrawRect(statsX + 8, 148, statsW - 16, 1, DeepGray);
+        DrawStatRow("VIDAS REST.", livesValue, statsX + 10, statsX + statsW - 10, 135);
+
+        // Botões interativos (RF22)
+        DrawResultButton(
+            playAgainButtonRect,
+            "JOGAR NOVAMENTE",
+            isSelected: selectedResultOption == ResultOptionPlayAgain,
+            isHovered: hoveredResultOption == ResultOptionPlayAgain
+        );
+
+        DrawResultButton(
+            exitButtonRect,
+            "SAIR",
+            isSelected: selectedResultOption == ResultOptionExit,
+            isHovered: hoveredResultOption == ResultOptionExit
+        );
+
+        // Dica de controle no rodapé do painel
+        DrawCenteredText("STICK + PULO OU CLIQUE", 44, MidGray);
+    }
+
+    private void DrawStatRow(string label, string value, int leftX, int rightX, int y)
+    {
+        DrawText(label, leftX, y, LightGray);
+        int valueW = MeasureTextWidth(value);
+        DrawText(value, rightX - valueW, y, White);
+    }
+
+    private void DrawResultButton(RectInt rect, string text, bool isSelected, bool isHovered)
+    {
+        int x = rect.x;
+        int y = rect.y;
+        int w = rect.width;
+        int h = rect.height;
+
+        bool highlighted = isHovered || isSelected;
+        Color32 fillColor = isHovered ? White : (isSelected ? DeepGray : Black);
+        Color32 borderColor = highlighted ? White : DarkGray;
+        Color32 innerBorder = isHovered ? DarkGray : (isSelected ? MidGray : DeepGray);
+        Color32 textColor = isHovered ? Black : (isSelected ? White : LightGray);
+
+        // Sombra do botão
+        DrawRect(x + 2, y - 2, w, h, DarkGray);
+
+        // Corpo e borda dupla
+        DrawRect(x, y, w, h, fillColor);
+        DrawBorder(x, y, w, h, borderColor);
+        DrawBorder(x + 2, y + 2, w - 4, h - 4, innerBorder);
+
+        bool showArrows = isSelected && (!Application.isPlaying || (resultsAnimFrame / 5) % 2 == 0 || isHovered);
+        string label = showArrows ? $"> {text} <" : $"  {text}  ";
+        int textW = MeasureTextWidth(label);
+        int tx = x + (w - textW) / 2;
+        int ty = y + (h - 7) / 2;
+
+        if (!isHovered)
+        {
+            DrawText(label, tx + 1, ty - 1, Black);
+        }
+        DrawText(label, tx, ty, textColor);
+    }
+
+    private void DrawCornerOrnament(int cx, int cy, int dx, int dy)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            SetPixelSafe(cx + dx * i, cy + dy * 4, White);
+            SetPixelSafe(cx + dx * 4, cy + dy * i, White);
+        }
+        DrawRect(
+            dx > 0 ? cx + 1 : cx - 3,
+            dy > 0 ? cy + 1 : cy - 3,
+            3, 3, LightGray
+        );
+    }
+
+    private void DrawTrophyIcon(int startX, int startY)
+    {
+        int rows = TrophyIconRows.Length;
+        for (int r = 0; r < rows; r++)
+        {
+            string row = TrophyIconRows[r];
+            int py = startY + (rows - 1 - r);
+            for (int c = 0; c < row.Length; c++)
+            {
+                char ch = row[c];
+                if (ch == '.')
+                {
+                    continue;
+                }
+                SetPixelSafe(startX + c, py, ch == 'W' ? White : MidGray);
+            }
+        }
+    }
+
+    private static string FormatElapsedTime(float totalSeconds)
+    {
+        int clamped = Mathf.Max(0, Mathf.FloorToInt(totalSeconds));
+        int minutes = clamped / 60;
+        int seconds = clamped % 60;
+        return $"{minutes:D2}:{seconds:D2}";
     }
 
     private void DrawLifeIcon(int startX, int startY)
@@ -423,31 +775,31 @@ public class GameHUD : MonoBehaviour
         }
     }
 
-    private void DrawCenteredTextWithShadow(string text, int y, Color32 mainColor, Color32 shadowColor)
+    private void DrawCenteredTextWithShadow(string text, int y, Color32 mainColor, Color32 shadowColor, int scale = 1, int shadowOffset = 1)
     {
-        int width = MeasureTextWidth(text);
+        int width = MeasureTextWidth(text, scale);
         int x = (ScreenWidth - width) / 2;
-        DrawText(text, x + 1, y - 1, shadowColor);
-        DrawText(text, x, y, mainColor);
+        DrawText(text, x + shadowOffset, y - shadowOffset, shadowColor, scale);
+        DrawText(text, x, y, mainColor, scale);
     }
 
-    private void DrawCenteredText(string text, int y, Color32 color)
+    private void DrawCenteredText(string text, int y, Color32 color, int scale = 1)
     {
-        int width = MeasureTextWidth(text);
+        int width = MeasureTextWidth(text, scale);
         int x = (ScreenWidth - width) / 2;
-        DrawText(text, x, y, color);
+        DrawText(text, x, y, color, scale);
     }
 
-    private int MeasureTextWidth(string text)
+    private int MeasureTextWidth(string text, int scale = 1)
     {
         if (string.IsNullOrEmpty(text))
         {
             return 0;
         }
-        return text.Length * 6 - 1;
+        return (text.Length * 6 - 1) * scale;
     }
 
-    private void DrawText(string text, int startX, int startY, Color32 color)
+    private void DrawText(string text, int startX, int startY, Color32 color, int scale = 1)
     {
         if (string.IsNullOrEmpty(text))
         {
@@ -465,17 +817,17 @@ public class GameHUD : MonoBehaviour
                 for (int r = 0; r < 7; r++)
                 {
                     string row = glyph[r];
-                    int py = startY + (6 - r);
+                    int py = startY + (6 - r) * scale;
                     for (int c = 0; c < 5; c++)
                     {
                         if (row[c] == '#')
                         {
-                            SetPixelSafe(cursorX + c, py, color);
+                            DrawRect(cursorX + c * scale, py, scale, scale, color);
                         }
                     }
                 }
             }
-            cursorX += 6;
+            cursorX += 6 * scale;
         }
     }
 
