@@ -476,8 +476,8 @@ public class TitleScreenView : MonoBehaviour
 
     private void DrawFooterHints()
     {
-        DrawCenteredText("CLIQUE OU APERTE PULO", 34, LightGray, 1);
-        DrawCenteredText("UNB FCTE", 20, MidGray, 1);
+        DrawCenteredText("CLIQUE OU APERTE PULO", 38, LightGray, 1);
+        DrawCenteredText("UNB FCTE", 26, MidGray, 1);
     }
 
     private void DrawVintageFilmOverlay()
