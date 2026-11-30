@@ -25,11 +25,13 @@ public class GameManager : MonoBehaviour
     [Tooltip("Se ativado, o Mario não perde vidas e nunca dá Game Over (ideal para testar a fase livremente). Desmarque para testar o jogo valendo as 3 vidas.")]
     public bool infiniteLives = true;
 
-    [Header("Temporizador Bônus e Pontuação (RF17, RF19)")]
+    [Header("Temporizador Bônus e Pontuação (RF17, RF18, RF19)")]
     [Tooltip("Valor inicial do bônus no início de cada partida (geralmente 5000 no arcade original)")]
     public int initialBonus = 5000;
     [Tooltip("Intervalo em segundos para decrementar 100 pontos do bônus")]
     public float bonusTickInterval = 2.5f;
+    [Tooltip("Pontos concedidos ao Jogador 2 cada vez que o Jogador 1 perde uma vida (barris lançados não somam pontos)")]
+    public int player2HitScore = 500;
 
     [Header("Navegação (RF22)")]
     [Tooltip("Cena carregada ao selecionar SAIR na tela de resultados")]
@@ -37,6 +39,8 @@ public class GameManager : MonoBehaviour
 
     public int CurrentLives { get; private set; }
     public int Score { get; private set; }
+    public int Player2Score { get; private set; }
+    public int BarrelsLaunched { get; private set; }
     public int BonusTimer { get; private set; }
     public float MatchElapsedSeconds { get; private set; }
     public GameState State { get; private set; } = GameState.WaitingForFirstBarrel;
@@ -44,6 +48,7 @@ public class GameManager : MonoBehaviour
 
     public event Action<int, bool> OnLivesChanged;
     public event Action<int> OnScoreChanged;
+    public event Action<int> OnPlayer2ScoreChanged;
     public event Action<int> OnBonusChanged;
     public event Action OnMatchStarted;
     public event Action OnGameOver;
@@ -86,6 +91,8 @@ public class GameManager : MonoBehaviour
         CurrentLives = maxLives;
         BonusTimer = initialBonus;
         Score = 0;
+        Player2Score = 0;
+        BarrelsLaunched = 0;
         MatchElapsedSeconds = 0f;
 
         if (GetComponent<GameHUD>() == null && FindFirstObjectByType<GameHUD>() == null)
@@ -108,6 +115,7 @@ public class GameManager : MonoBehaviour
         EnterWaitingState();
         NotifyLivesChanged();
         NotifyScoreChanged();
+        NotifyPlayer2ScoreChanged();
         NotifyBonusChanged();
     }
 
@@ -116,6 +124,7 @@ public class GameManager : MonoBehaviour
         State = GameState.WaitingForFirstBarrel;
         bonusTickTimer = 0f;
         MatchElapsedSeconds = 0f;
+        BarrelsLaunched = 0;
         if (player != null)
         {
             player.ResetToStart();
@@ -133,6 +142,7 @@ public class GameManager : MonoBehaviour
         State = GameState.Playing;
         bonusTickTimer = 0f;
         MatchElapsedSeconds = 0f;
+        BarrelsLaunched = 0;
         FindPlayerReferences();
 
         if (player != null)
@@ -232,6 +242,23 @@ public class GameManager : MonoBehaviour
         NotifyScoreChanged();
     }
 
+    public void AddPlayer2Score(int points)
+    {
+        if (points <= 0)
+        {
+            return;
+        }
+
+        Player2Score += points;
+        NotifyPlayer2ScoreChanged();
+    }
+
+    // Contabiliza barris lançados pelo Jogador 2 apenas como estatística da partida (não soma pontuação).
+    public void RegisterBarrelLaunched()
+    {
+        BarrelsLaunched++;
+    }
+
     // Chamado pelo PlayerHealth quando o Mario sofre dano ou cai fora da área jogável.
     // Retorna true se o Mario ainda pode renascer no início, ou false se deu Game Over (0 vidas).
     public bool OnPlayerDied()
@@ -251,12 +278,23 @@ public class GameManager : MonoBehaviour
         CurrentLives = Mathf.Max(0, CurrentLives - 1);
         NotifyLivesChanged();
 
+        // Jogador 2 pontua por cada vida tirada do Jogador 1 (RF18)
+        AddPlayer2Score(player2HitScore);
+
         if (CurrentLives > 0)
         {
             return true;
         }
 
-        // Vidas chegaram a 0 -> Condição de derrota do J1 / Vitória do Pete (RF15)
+        // Vidas chegaram a 0 -> Condição de derrota do J1 / Vitória do J2 (RF15)
+        // Conversão 1:1 do Bônus restante em Score do Jogador 2 (premia velocidade)
+        if (BonusTimer > 0)
+        {
+            AddPlayer2Score(BonusTimer);
+            BonusTimer = 0;
+            NotifyBonusChanged();
+        }
+
         State = GameState.GameOver;
         ClearAllHazards();
         OnGameOver?.Invoke();
@@ -307,6 +345,8 @@ public class GameManager : MonoBehaviour
         CurrentLives = maxLives;
         BonusTimer = initialBonus;
         Score = 0;
+        Player2Score = 0;
+        BarrelsLaunched = 0;
         MatchElapsedSeconds = 0f;
         bonusTickTimer = 0f;
         isReturningToTitle = false;
@@ -329,6 +369,7 @@ public class GameManager : MonoBehaviour
 
         NotifyLivesChanged();
         NotifyScoreChanged();
+        NotifyPlayer2ScoreChanged();
         NotifyBonusChanged();
         OnGameRestarted?.Invoke();
     }
@@ -375,6 +416,11 @@ public class GameManager : MonoBehaviour
     private void NotifyScoreChanged()
     {
         OnScoreChanged?.Invoke(Score);
+    }
+
+    private void NotifyPlayer2ScoreChanged()
+    {
+        OnPlayer2ScoreChanged?.Invoke(Player2Score);
     }
 
     private void NotifyBonusChanged()

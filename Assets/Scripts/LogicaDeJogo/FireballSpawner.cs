@@ -88,6 +88,7 @@ public class FireballSpawner : MonoBehaviour
         if (barrelPrefab != null)
         {
             Instantiate(barrelPrefab, transform.position, Quaternion.identity);
+            GameManager.Instance?.RegisterBarrelLaunched();
             Debug.Log("[FireballSpawner] Barril lançado pela fogueira!");
         }
         else
