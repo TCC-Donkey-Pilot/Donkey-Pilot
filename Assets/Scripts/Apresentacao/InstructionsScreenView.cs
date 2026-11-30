@@ -305,7 +305,7 @@ public class InstructionsScreenView : MonoBehaviour
 
         // Instruções diretas (leitura única - RNF09)
         int textX = x + 48;
-        DrawText("STICK: MOVER E ESCADAS", textX, y + 58, White, 1);
+        DrawText("STICK: ANDAR E SUBIR", textX, y + 58, White, 1);
         DrawText("BOTAO: PULAR OBSTACULOS", textX, y + 44, White, 1);
         DrawText("3 VIDAS POR PARTIDA", textX, y + 28, MidGray, 1);
 
