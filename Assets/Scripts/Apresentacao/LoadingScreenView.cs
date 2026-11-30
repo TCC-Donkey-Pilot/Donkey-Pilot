@@ -36,7 +36,6 @@ public class LoadingScreenView : MonoBehaviour
     private Color32[] cachedEduardoPixels;
 
     private float loadingProgress = 0.65f;
-    private bool skipAvailable;
     private bool isDirty = true;
     private float animTimer;
     private int animFrame;
@@ -176,13 +175,12 @@ public class LoadingScreenView : MonoBehaviour
         }
     }
 
-    public void SetLoadingState(float progress01, bool canSkip)
+    public void SetLoadingState(float progress01)
     {
         float clamped = Mathf.Clamp01(progress01);
-        if (Mathf.Abs(loadingProgress - clamped) > 0.005f || skipAvailable != canSkip)
+        if (Mathf.Abs(loadingProgress - clamped) > 0.005f)
         {
             loadingProgress = clamped;
-            skipAvailable = canSkip;
             isDirty = true;
         }
     }
@@ -480,9 +478,7 @@ public class LoadingScreenView : MonoBehaviour
 
     private void DrawFooterHint()
     {
-        bool blink = !Application.isPlaying || (skipAvailable && (animFrame / 6) % 2 == 0);
-        Color32 hintColor = blink ? MidGray : DarkGray;
-        DrawCenteredText("CLIQUE OU APERTE PULO", ScreenWidth / 2, 22, hintColor, 1);
+        DrawCenteredText("DONKEY PILOT - UNB FCTE", ScreenWidth / 2, 22, MidGray, 1);
     }
 
     private void DrawVintageFilmOverlay()
