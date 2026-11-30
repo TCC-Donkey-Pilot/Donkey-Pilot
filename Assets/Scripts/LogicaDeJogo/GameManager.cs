@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public enum GameState
 {
@@ -30,9 +31,14 @@ public class GameManager : MonoBehaviour
     [Tooltip("Intervalo em segundos para decrementar 100 pontos do bônus")]
     public float bonusTickInterval = 2.5f;
 
+    [Header("Navegação (RF22)")]
+    [Tooltip("Cena carregada ao selecionar SAIR na tela de resultados")]
+    public string titleSceneName = "TitleScene";
+
     public int CurrentLives { get; private set; }
     public int Score { get; private set; }
     public int BonusTimer { get; private set; }
+    public float MatchElapsedSeconds { get; private set; }
     public GameState State { get; private set; } = GameState.WaitingForFirstBarrel;
     public bool CanSpawnBarrel => State == GameState.WaitingForFirstBarrel || State == GameState.Playing;
 
@@ -49,6 +55,7 @@ public class GameManager : MonoBehaviour
     private PlayerInput playerInput;
 
     private float bonusTickTimer;
+    private bool isReturningToTitle;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstanceExists()
@@ -79,10 +86,19 @@ public class GameManager : MonoBehaviour
         CurrentLives = maxLives;
         BonusTimer = initialBonus;
         Score = 0;
+        MatchElapsedSeconds = 0f;
 
         if (GetComponent<GameHUD>() == null && FindFirstObjectByType<GameHUD>() == null)
         {
             gameObject.AddComponent<GameHUD>();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
         }
     }
 
@@ -99,6 +115,7 @@ public class GameManager : MonoBehaviour
     {
         State = GameState.WaitingForFirstBarrel;
         bonusTickTimer = 0f;
+        MatchElapsedSeconds = 0f;
         if (player != null)
         {
             player.ResetToStart();
@@ -115,6 +132,7 @@ public class GameManager : MonoBehaviour
 
         State = GameState.Playing;
         bonusTickTimer = 0f;
+        MatchElapsedSeconds = 0f;
         FindPlayerReferences();
 
         if (player != null)
@@ -147,6 +165,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        MatchElapsedSeconds += Time.deltaTime;
         bonusTickTimer += Time.deltaTime;
         if (bonusTickTimer >= bonusTickInterval)
         {
@@ -288,7 +307,9 @@ public class GameManager : MonoBehaviour
         CurrentLives = maxLives;
         BonusTimer = initialBonus;
         Score = 0;
+        MatchElapsedSeconds = 0f;
         bonusTickTimer = 0f;
+        isReturningToTitle = false;
         State = GameState.WaitingForFirstBarrel;
 
         FindPlayerReferences();
@@ -310,6 +331,19 @@ public class GameManager : MonoBehaviour
         NotifyScoreChanged();
         NotifyBonusChanged();
         OnGameRestarted?.Invoke();
+    }
+
+    // Chamado pela Tela de Resultados (RF22) ao escolher "SAIR" para voltar ao menu inicial.
+    public void ReturnToTitleScene()
+    {
+        if (isReturningToTitle || string.IsNullOrEmpty(titleSceneName))
+        {
+            return;
+        }
+
+        isReturningToTitle = true;
+        ClearAllHazards();
+        SceneManager.LoadScene(titleSceneName);
     }
 
     private void ClearAllHazards()
