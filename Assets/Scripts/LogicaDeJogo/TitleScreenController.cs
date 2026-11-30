@@ -1,17 +1,25 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Camada de Lógica de Jogo: controla o fluxo da tela de título (RF03),
-// iniciando a cena principal quando o jogador clica em "JOGAR" ou aciona Pulo/Enter.
+// Camada de Lógica de Jogo: controla a navegação da tela de título (RF03),
+// permitindo ir direto para a partida (JOGAR) ou abrir a tela de instruções (TUTORIAL)
+// via arcade stick/teclado (Cima/Baixo + Pulo/Enter) ou clique do mouse.
 public class TitleScreenController : MonoBehaviour
 {
+    public const int OptionPlay = 0;
+    public const int OptionTutorial = 1;
+
     [Header("Referências")]
     public TitleScreenView view;
 
     [Header("Navegação")]
-    [Tooltip("Nome da cena de gameplay carregada ao clicar em JOGAR")]
+    [Tooltip("Nome da cena de gameplay carregada ao escolher JOGAR")]
     public string gameplaySceneName = "MainScene";
+    [Tooltip("Nome da cena de instruções carregada ao escolher TUTORIAL")]
+    public string tutorialSceneName = "InstructionsScene";
 
+    private int selectedIndex = OptionPlay;
+    private bool verticalAxisHeld;
     private bool isLoadingScene;
 
     private void Awake()
@@ -22,6 +30,11 @@ public class TitleScreenController : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        view?.SetSelectionState(selectedIndex, -1);
+    }
+
     private void Update()
     {
         if (isLoadingScene)
@@ -29,20 +42,76 @@ public class TitleScreenController : MonoBehaviour
             return;
         }
 
-        bool hovered = false;
+        HandleKeyboardAndStickNavigation();
+
+        int hovered = -1;
         if (view != null && Camera.main != null)
         {
             Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            hovered = view.ContainsPlayButtonWorldPoint(mouseWorld);
-            view.SetPlayButtonHovered(hovered);
+            hovered = view.GetOptionAtWorldPoint(mouseWorld);
+            if (hovered >= 0)
+            {
+                selectedIndex = hovered;
+            }
+            view.SetSelectionState(selectedIndex, hovered);
         }
 
-        bool clickedPlayButton = hovered && Input.GetMouseButtonDown(0);
-        bool pressedStartKey = Input.GetButtonDown("Jump") ||
-                               Input.GetKeyDown(KeyCode.Return) ||
-                               Input.GetKeyDown(KeyCode.KeypadEnter);
+        bool clickedOption = hovered >= 0 && Input.GetMouseButtonDown(0);
+        bool pressedConfirm = Input.GetButtonDown("Jump") ||
+                              Input.GetKeyDown(KeyCode.Return) ||
+                              Input.GetKeyDown(KeyCode.KeypadEnter);
 
-        if (clickedPlayButton || pressedStartKey)
+        if (clickedOption)
+        {
+            ActivateOption(hovered);
+        }
+        else if (pressedConfirm)
+        {
+            ActivateOption(selectedIndex);
+        }
+    }
+
+    private void HandleKeyboardAndStickNavigation()
+    {
+        float vertical = Input.GetAxisRaw("Vertical");
+        bool pressedUp = Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
+        bool pressedDown = Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
+
+        if (pressedUp)
+        {
+            selectedIndex = OptionPlay;
+            verticalAxisHeld = true;
+            return;
+        }
+
+        if (pressedDown)
+        {
+            selectedIndex = OptionTutorial;
+            verticalAxisHeld = true;
+            return;
+        }
+
+        if (Mathf.Abs(vertical) > 0.5f)
+        {
+            if (!verticalAxisHeld)
+            {
+                selectedIndex = vertical > 0f ? OptionPlay : OptionTutorial;
+                verticalAxisHeld = true;
+            }
+        }
+        else
+        {
+            verticalAxisHeld = false;
+        }
+    }
+
+    private void ActivateOption(int optionIndex)
+    {
+        if (optionIndex == OptionTutorial)
+        {
+            OpenTutorial();
+        }
+        else
         {
             StartGame();
         }
@@ -50,12 +119,22 @@ public class TitleScreenController : MonoBehaviour
 
     public void StartGame()
     {
-        if (isLoadingScene)
+        LoadTargetScene(gameplaySceneName);
+    }
+
+    public void OpenTutorial()
+    {
+        LoadTargetScene(tutorialSceneName);
+    }
+
+    private void LoadTargetScene(string sceneName)
+    {
+        if (isLoadingScene || string.IsNullOrEmpty(sceneName))
         {
             return;
         }
 
         isLoadingScene = true;
-        SceneManager.LoadScene(gameplaySceneName);
+        SceneManager.LoadScene(sceneName);
     }
 }

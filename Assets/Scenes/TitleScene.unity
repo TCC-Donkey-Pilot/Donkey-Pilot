@@ -328,10 +328,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TitleScreenView
   customBackgroundSprite: {fileID: 0}
   playButtonRect:
-    x: 76
-    y: 72
-    width: 104
-    height: 28
+    x: 66
+    y: 84
+    width: 124
+    height: 24
+  tutorialButtonRect:
+    x: 66
+    y: 54
+    width: 124
+    height: 20
   enableVintageFilmEffect: 1
   filmAnimationFps: 12
 --- !u!114 &1000000004
@@ -348,6 +353,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TitleScreenController
   view: {fileID: 1000000003}
   gameplaySceneName: MainScene
+  tutorialSceneName: InstructionsScene
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

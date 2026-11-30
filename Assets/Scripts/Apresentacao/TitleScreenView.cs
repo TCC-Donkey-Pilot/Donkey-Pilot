@@ -15,8 +15,9 @@ public class TitleScreenView : MonoBehaviour
     [Tooltip("Se preenchido, exibe este sprite por baixo da interface da tela de título")]
     public Sprite customBackgroundSprite;
 
-    [Header("Botão JOGAR (Pixel X: 0..256, Y: 0..320)")]
-    public RectInt playButtonRect = new RectInt(76, 72, 104, 28);
+    [Header("Botões do Menu (Pixel X: 0..256, Y: 0..320)")]
+    public RectInt playButtonRect = new RectInt(66, 84, 124, 24);
+    public RectInt tutorialButtonRect = new RectInt(66, 54, 124, 20);
 
     [Header("Estética de Filme Antigo (Steamboat Willie)")]
     public bool enableVintageFilmEffect = true;
@@ -28,7 +29,8 @@ public class TitleScreenView : MonoBehaviour
     private SpriteRenderer titleRenderer;
     private SpriteRenderer customBgRenderer;
 
-    private bool isPlayButtonHovered;
+    private int selectedOptionIndex = 0; // 0 = JOGAR, 1 = TUTORIAL
+    private int hoveredOptionIndex = -1;
     private bool isDirty = true;
     private float animTimer;
     private int animFrame;
@@ -167,21 +169,32 @@ public class TitleScreenView : MonoBehaviour
         }
     }
 
-    public void SetPlayButtonHovered(bool hovered)
+    public void SetSelectionState(int selectedIndex, int hoveredIndex)
     {
-        if (isPlayButtonHovered != hovered)
+        if (selectedOptionIndex != selectedIndex || hoveredOptionIndex != hoveredIndex)
         {
-            isPlayButtonHovered = hovered;
+            selectedOptionIndex = selectedIndex;
+            hoveredOptionIndex = hoveredIndex;
             isDirty = true;
         }
     }
 
-    public bool ContainsPlayButtonWorldPoint(Vector3 worldPoint)
+    public int GetOptionAtWorldPoint(Vector3 worldPoint)
     {
         Vector3 camPos = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
         float px = (worldPoint.x - camPos.x) * PixelsPerUnit + ScreenWidth / 2f;
         float py = (worldPoint.y - camPos.y) * PixelsPerUnit + ScreenHeight / 2f;
-        return playButtonRect.Contains(new Vector2Int(Mathf.FloorToInt(px), Mathf.FloorToInt(py)));
+        Vector2Int pixel = new Vector2Int(Mathf.FloorToInt(px), Mathf.FloorToInt(py));
+
+        if (playButtonRect.Contains(pixel))
+        {
+            return TitleScreenController.OptionPlay;
+        }
+        if (tutorialButtonRect.Contains(pixel))
+        {
+            return TitleScreenController.OptionTutorial;
+        }
+        return -1;
     }
 
     public void Redraw()
@@ -210,7 +223,7 @@ public class TitleScreenView : MonoBehaviour
             DrawSteamboatIllustration();
         }
 
-        DrawPlayButton();
+        DrawMenuButtons();
         DrawFooterHints();
 
         if (enableVintageFilmEffect && Application.isPlaying)
@@ -407,17 +420,37 @@ public class TitleScreenView : MonoBehaviour
         }
     }
 
-    private void DrawPlayButton()
+    private void DrawMenuButtons()
     {
-        int x = playButtonRect.x;
-        int y = playButtonRect.y;
-        int w = playButtonRect.width;
-        int h = playButtonRect.height;
+        DrawMenuButton(
+            playButtonRect,
+            "JOGAR",
+            scale: 2,
+            isSelected: selectedOptionIndex == TitleScreenController.OptionPlay,
+            isHovered: hoveredOptionIndex == TitleScreenController.OptionPlay
+        );
 
-        Color32 fillColor = isPlayButtonHovered ? White : Black;
-        Color32 borderColor = isPlayButtonHovered ? White : LightGray;
-        Color32 innerBorder = isPlayButtonHovered ? DarkGray : DarkGray;
-        Color32 textColor = isPlayButtonHovered ? Black : White;
+        DrawMenuButton(
+            tutorialButtonRect,
+            "TUTORIAL",
+            scale: 1,
+            isSelected: selectedOptionIndex == TitleScreenController.OptionTutorial,
+            isHovered: hoveredOptionIndex == TitleScreenController.OptionTutorial
+        );
+    }
+
+    private void DrawMenuButton(RectInt rect, string text, int scale, bool isSelected, bool isHovered)
+    {
+        int x = rect.x;
+        int y = rect.y;
+        int w = rect.width;
+        int h = rect.height;
+
+        bool highlighted = isHovered || isSelected;
+        Color32 fillColor = isHovered ? White : (isSelected ? DeepGray : Black);
+        Color32 borderColor = highlighted ? White : DarkGray;
+        Color32 innerBorder = isHovered ? DarkGray : (isSelected ? MidGray : DeepGray);
+        Color32 textColor = isHovered ? Black : (isSelected ? White : LightGray);
 
         // Sombra do botão
         DrawRect(x + 2, y - 2, w, h, DarkGray);
@@ -427,26 +460,24 @@ public class TitleScreenView : MonoBehaviour
         DrawBorder(x, y, w, h, borderColor);
         DrawBorder(x + 2, y + 2, w - 4, h - 4, innerBorder);
 
-        // Texto "JOGAR" em escala 2x com setas piscantes estilo fliperama
-        bool showArrows = !Application.isPlaying || (animFrame / 5) % 2 == 0 || isPlayButtonHovered;
-        string label = showArrows ? "> JOGAR <" : "  JOGAR  ";
-        int scale = 2;
+        bool showArrows = isSelected && (!Application.isPlaying || (animFrame / 5) % 2 == 0 || isHovered);
+        string label = showArrows ? $"> {text} <" : $"  {text}  ";
         int textW = MeasureTextWidth(label, scale);
         int textH = 7 * scale;
         int tx = x + (w - textW) / 2;
         int ty = y + (h - textH) / 2;
 
-        if (!isPlayButtonHovered)
+        if (!isHovered)
         {
-            DrawText(label, tx + 1, ty - 1, DarkGray, scale);
+            DrawText(label, tx + 1, ty - 1, Black, scale);
         }
         DrawText(label, tx, ty, textColor, scale);
     }
 
     private void DrawFooterHints()
     {
-        DrawCenteredText("CLIQUE OU APERTE PULO", 48, LightGray, 1);
-        DrawCenteredText("UNB FCTE", 32, MidGray, 1);
+        DrawCenteredText("CLIQUE OU APERTE PULO", 34, LightGray, 1);
+        DrawCenteredText("UNB FCTE", 20, MidGray, 1);
     }
 
     private void DrawVintageFilmOverlay()
