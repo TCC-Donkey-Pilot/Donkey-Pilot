@@ -49,6 +49,7 @@ public class Player : MonoBehaviour
     }
 
     private Vector3 startPosition; // posição inicial do Mario, usada para resetar ao colidir com um barril
+    private Vector3 startRotation; // rotação inicial (lado pra onde o Mario está virado), idem
 
     private Collider2D currentPlatformCollider; // plataforma em que o Mario está apoiado no momento (detectada pelo raycast de chão)
     private MovingPlatform currentMovingPlatform; // preenchido quando a plataforma em que ele está apoiado se move (ex: elevador)
@@ -74,6 +75,7 @@ public class Player : MonoBehaviour
         }
 
         startPosition = transform.position;
+        startRotation = transform.eulerAngles; // respeita o lado pra onde o Mario foi virado na cena
         animator?.SetState(false, true, 0f, 0f);
     }
 
@@ -297,7 +299,7 @@ public class Player : MonoBehaviour
 
         transform.position = startPosition;
         rigidbody.position = startPosition;
-        transform.eulerAngles = Vector3.zero;
+        transform.eulerAngles = startRotation;
         animator?.SetState(false, true, 0f, 0f);
     }
 
