@@ -31,7 +31,7 @@ public class GameManager : MonoBehaviour
     [Tooltip("Intervalo em segundos para decrementar 100 pontos do bônus")]
     public float bonusTickInterval = 2.5f;
     [Tooltip("Pontos concedidos ao Jogador 2 cada vez que o Jogador 1 perde uma vida (barris lançados não somam pontos)")]
-    public int player2HitScore = 500;
+    public int player2HitScore = 250;
 
     [Header("Navegação (RF22)")]
     [Tooltip("Cena carregada ao selecionar SAIR na tela de resultados")]
