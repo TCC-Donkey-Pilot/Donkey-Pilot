@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Donkey-Pilot.slnx"
+    "dotnet.defaultSolution": "Donkey Kong - Pixel Perfect.slnx"
 }
