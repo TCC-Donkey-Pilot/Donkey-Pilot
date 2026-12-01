@@ -23,6 +23,10 @@ public class Player : MonoBehaviour
     private readonly Collider2D[] oneWayResults = new Collider2D[16];
     private readonly HashSet<Collider2D> ignoredPlatforms = new HashSet<Collider2D>();
 
+    [Header("Degraus pequenos (plataformas em 'escada' formadas por vários prefabs)")]
+    public float maxStepHeight = 0.1875f; // ~3px: degrau subido suavemente em vez de travar o avanço
+    public float stepProbeDistance = 0.08f; // o quanto à frente do pé o degrau é detectado
+
     private bool grounded;
     private bool nearLadder;
     private bool climbing;
@@ -134,6 +138,42 @@ public class Player : MonoBehaviour
                     currentLadderCollider = hitCollider;
                 }
             }
+        }
+    }
+
+    // Sobe suavemente um degrau baixo (ex: a junção entre duas peças de Platform.prefab que
+    // formam uma "escada" com 1px de diferença entre si) em vez de deixar o Mario travar nele.
+    // Só dispara quando há um degrau bem pequeno rente ao tornozelo, na direção do movimento —
+    // chão plano, degraus descendo ou obstáculos mais altos não acionam nada aqui.
+    private void TryStepUpSmallLedge()
+    {
+        if (!grounded || climbing)
+        {
+            return;
+        }
+
+        float moveX = input.Horizontal;
+        if (Mathf.Abs(moveX) < 0.01f)
+        {
+            return;
+        }
+
+        float dirSign = Mathf.Sign(moveX);
+        float halfWidth = collider.bounds.extents.x * 0.8f;
+        float feetY = collider.bounds.min.y;
+
+        Vector2 origin = new Vector2(transform.position.x + dirSign * halfWidth, feetY + 0.02f);
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.right * dirSign, stepProbeDistance, LayerMask.GetMask("Ground"));
+
+        if (hit.collider == null)
+        {
+            return;
+        }
+
+        float stepHeight = hit.collider.bounds.max.y - feetY;
+        if (stepHeight > 0.001f && stepHeight <= maxStepHeight)
+        {
+            PlaceFeetAt(hit.collider.bounds.max.y);
         }
     }
 
@@ -265,6 +305,7 @@ public class Player : MonoBehaviour
         }
 
         CheckCollision();
+        TryStepUpSmallLedge();
 
         float vertical = input.Vertical;
         bool wasClimbing = climbing;
