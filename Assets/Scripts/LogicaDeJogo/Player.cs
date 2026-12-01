@@ -264,6 +264,15 @@ public class Player : MonoBehaviour
         IsFrozen = false;
     }
 
+    // Usado pelo GameManager na vitória (RF16): além de travar a física como o Freeze()
+    // normal, para o ciclo de animação e fixa o Mario parado, em vez de deixá-lo "correndo"
+    // no lugar pra sempre (o Update() já não roda mais pra atualizar o estado do animator).
+    public void FreezeForVictory()
+    {
+        Freeze();
+        animator?.StopAndShowIdle();
+    }
+
     // Coloca o Mario com os pés exatamente na altura "feetY", sem mexer no X. Usado pelo
     // Elevator.cs quando uma plataforma surge embaixo dele e ao concluir a subida de uma escada.
     public void PlaceFeetAt(float feetY)
