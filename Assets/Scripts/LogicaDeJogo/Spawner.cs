@@ -58,6 +58,7 @@ public class Spawner : MonoBehaviour
         }
 
         Instantiate(prefab, transform.position, Quaternion.identity);
+        GameManager.Instance?.RegisterBarrelLaunched();
         OnBarrelSpawned?.Invoke();
     }
 }
