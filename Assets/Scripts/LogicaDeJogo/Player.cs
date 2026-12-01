@@ -25,7 +25,7 @@ public class Player : MonoBehaviour
 
     [Header("Degraus pequenos (plataformas em 'escada' formadas por vários prefabs)")]
     public float maxStepHeight = 0.1875f; // ~3px: degrau subido suavemente em vez de travar o avanço
-    public float stepProbeDistance = 0.08f; // o quanto à frente do pé o degrau é detectado
+    public float stepProbeMargin = 0.015f; // pequena margem extra alem do quanto o Mario vai andar nesse passo de física
 
     private bool grounded;
     private bool nearLadder;
@@ -147,13 +147,13 @@ public class Player : MonoBehaviour
     // chão plano, degraus descendo ou obstáculos mais altos não acionam nada aqui.
     private void TryStepUpSmallLedge()
     {
-        if (!grounded || climbing)
+        if (IsFrozen || !grounded || climbing)
         {
             return;
         }
 
-        float moveX = input.Horizontal;
-        if (Mathf.Abs(moveX) < 0.01f)
+        float moveX = direction.x;
+        if (Mathf.Abs(moveX) < 0.001f)
         {
             return;
         }
@@ -162,8 +162,12 @@ public class Player : MonoBehaviour
         float halfWidth = collider.bounds.extents.x * 0.8f;
         float feetY = collider.bounds.min.y;
 
+        // Só olha exatamente até onde o Mario vai andar neste passo de física — assim ele só
+        // "sobe" o degrau no instante em que de fato chegaria nele, nunca antes (o que antes
+        // dava a impressão de levitar sobre a peça anterior).
+        float lookahead = Mathf.Abs(moveX) * Time.fixedDeltaTime + stepProbeMargin;
         Vector2 origin = new Vector2(transform.position.x + dirSign * halfWidth, feetY + 0.02f);
-        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.right * dirSign, stepProbeDistance, LayerMask.GetMask("Ground"));
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.right * dirSign, lookahead, LayerMask.GetMask("Ground"));
 
         if (hit.collider == null)
         {
@@ -305,7 +309,6 @@ public class Player : MonoBehaviour
         }
 
         CheckCollision();
-        TryStepUpSmallLedge();
 
         float vertical = input.Vertical;
         bool wasClimbing = climbing;
@@ -440,6 +443,11 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // Corrige a posição ANTES do MovePosition deste mesmo passo de física — se isso
+        // rodasse só no Update, a física já teria empurrado o Mario contra o degrau um passo
+        // antes da correção, o que ainda deixava um travamento residual perceptível.
+        TryStepUpSmallLedge();
+
         // Em pé numa plataforma que se move (elevador), soma a velocidade dela à do Mario pra
         // ele acompanhar a plataforma em vez de descolar dela a cada passo de física.
         Vector2 platformVelocity = Vector2.zero;
