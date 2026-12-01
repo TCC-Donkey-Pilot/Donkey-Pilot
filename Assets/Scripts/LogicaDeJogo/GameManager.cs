@@ -314,7 +314,7 @@ public class GameManager : MonoBehaviour
 
         if (player != null)
         {
-            player.Freeze();
+            player.FreezeForVictory();
         }
 
         // Conversão 1:1 do Bônus restante em Score

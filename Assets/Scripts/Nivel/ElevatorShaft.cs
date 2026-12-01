@@ -95,15 +95,17 @@ public class ElevatorShaft : MonoBehaviour
 
             TopMotorCollider = AddMotorCollider(
                 CreatePiece("Motor Topo", motorSprite, halfHeight - motorHeight / 2f, false, sortingOrder, Color.white),
-                isSolid: isTopSolid
+                isTopSolid ? MotorColliderMode.Solid : MotorColliderMode.Trigger
             );
 
-            // O Motor Base fica na plataforma inferior: usamos Trigger para que o Mario possa
-            // atravessar/andar livremente na frente dele pela plataforma de baixo sem bater numa
-            // parede invisível, mantendo a detecção de prensagem quando uma plataforma desce nele.
+            // O Motor Base fica na plataforma inferior: usamos o mesmo esquema "só por cima" das
+            // plataformas comuns (layer Ground, sem SolidGround) — o Mario pode ficar em pé nele
+            // (em vez de cair direto quando não há nenhuma plataforma do elevador passando por lá
+            // naquele instante), mas continua passando livremente por baixo/pelo lado sem bater
+            // numa parede invisível, igual qualquer outra plataforma comum da fase.
             BottomMotorCollider = AddMotorCollider(
                 CreatePiece("Motor Base", motorSprite, -halfHeight + motorHeight / 2f, true, sortingOrder, Color.white),
-                isSolid: false
+                MotorColliderMode.OneWayPlatform
             );
         }
 
@@ -131,7 +133,13 @@ public class ElevatorShaft : MonoBehaviour
         mask.sprite = GetRopeSprite();
     }
 
-    private Collider2D AddMotorCollider(SpriteRenderer motor, bool isSolid)
+    // Solid: bloqueia por todos os lados (ex: Motor Topo do elevador que sobe, usado pra prensar).
+    // OneWayPlatform: mesmo esquema das plataformas comuns — sólido só por cima quando o Mario
+    // está em pé, ignorado de qualquer outro ângulo (Motor Base, pra ele poder ficar em pé nela).
+    // Trigger: nunca bloqueia, só serve de referência de zona (ex: Motor Topo do elevador que desce).
+    private enum MotorColliderMode { Solid, OneWayPlatform, Trigger }
+
+    private Collider2D AddMotorCollider(SpriteRenderer motor, MotorColliderMode mode)
     {
         GameObject piece = motor.gameObject;
 
@@ -140,16 +148,21 @@ public class ElevatorShaft : MonoBehaviour
         box.size = spriteBounds.size;
         box.offset = new Vector2(spriteBounds.center.x, spriteBounds.center.y * (motor.flipY ? -1f : 1f));
 
-        if (isSolid)
+        switch (mode)
         {
-            piece.layer = LayerMask.NameToLayer("Ground");
-            box.isTrigger = false;
-            piece.AddComponent<SolidGround>();
-        }
-        else
-        {
-            piece.layer = LayerMask.NameToLayer("Ignore Raycast");
-            box.isTrigger = true;
+            case MotorColliderMode.Solid:
+                piece.layer = LayerMask.NameToLayer("Ground");
+                box.isTrigger = false;
+                piece.AddComponent<SolidGround>();
+                break;
+            case MotorColliderMode.OneWayPlatform:
+                piece.layer = LayerMask.NameToLayer("Ground");
+                box.isTrigger = false;
+                break;
+            case MotorColliderMode.Trigger:
+                piece.layer = LayerMask.NameToLayer("Ignore Raycast");
+                box.isTrigger = true;
+                break;
         }
 
         motorColliders.Add(box);

@@ -23,6 +23,10 @@ public class Player : MonoBehaviour
     private readonly Collider2D[] oneWayResults = new Collider2D[16];
     private readonly HashSet<Collider2D> ignoredPlatforms = new HashSet<Collider2D>();
 
+    [Header("Degraus pequenos (plataformas em 'escada' formadas por vários prefabs)")]
+    public float maxStepHeight = 0.1875f; // ~3px: degrau subido suavemente em vez de travar o avanço
+    public float stepProbeMargin = 0.015f; // pequena margem extra alem do quanto o Mario vai andar nesse passo de física
+
     private bool grounded;
     private bool nearLadder;
     private bool climbing;
@@ -45,6 +49,7 @@ public class Player : MonoBehaviour
     }
 
     private Vector3 startPosition; // posição inicial do Mario, usada para resetar ao colidir com um barril
+    private Vector3 startRotation; // rotação inicial (lado pra onde o Mario está virado), idem
 
     private Collider2D currentPlatformCollider; // plataforma em que o Mario está apoiado no momento (detectada pelo raycast de chão)
     private MovingPlatform currentMovingPlatform; // preenchido quando a plataforma em que ele está apoiado se move (ex: elevador)
@@ -70,6 +75,7 @@ public class Player : MonoBehaviour
         }
 
         startPosition = transform.position;
+        startRotation = transform.eulerAngles; // respeita o lado pra onde o Mario foi virado na cena
         animator?.SetState(false, true, 0f, 0f);
     }
 
@@ -134,6 +140,46 @@ public class Player : MonoBehaviour
                     currentLadderCollider = hitCollider;
                 }
             }
+        }
+    }
+
+    // Sobe suavemente um degrau baixo (ex: a junção entre duas peças de Platform.prefab que
+    // formam uma "escada" com 1px de diferença entre si) em vez de deixar o Mario travar nele.
+    // Só dispara quando há um degrau bem pequeno rente ao tornozelo, na direção do movimento —
+    // chão plano, degraus descendo ou obstáculos mais altos não acionam nada aqui.
+    private void TryStepUpSmallLedge()
+    {
+        if (IsFrozen || !grounded || climbing)
+        {
+            return;
+        }
+
+        float moveX = direction.x;
+        if (Mathf.Abs(moveX) < 0.001f)
+        {
+            return;
+        }
+
+        float dirSign = Mathf.Sign(moveX);
+        float halfWidth = collider.bounds.extents.x * 0.8f;
+        float feetY = collider.bounds.min.y;
+
+        // Só olha exatamente até onde o Mario vai andar neste passo de física — assim ele só
+        // "sobe" o degrau no instante em que de fato chegaria nele, nunca antes (o que antes
+        // dava a impressão de levitar sobre a peça anterior).
+        float lookahead = Mathf.Abs(moveX) * Time.fixedDeltaTime + stepProbeMargin;
+        Vector2 origin = new Vector2(transform.position.x + dirSign * halfWidth, feetY + 0.02f);
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.right * dirSign, lookahead, LayerMask.GetMask("Ground"));
+
+        if (hit.collider == null)
+        {
+            return;
+        }
+
+        float stepHeight = hit.collider.bounds.max.y - feetY;
+        if (stepHeight > 0.001f && stepHeight <= maxStepHeight)
+        {
+            PlaceFeetAt(hit.collider.bounds.max.y);
         }
     }
 
@@ -218,6 +264,15 @@ public class Player : MonoBehaviour
         IsFrozen = false;
     }
 
+    // Usado pelo GameManager na vitória (RF16): além de travar a física como o Freeze()
+    // normal, para o ciclo de animação e fixa o Mario parado, em vez de deixá-lo "correndo"
+    // no lugar pra sempre (o Update() já não roda mais pra atualizar o estado do animator).
+    public void FreezeForVictory()
+    {
+        Freeze();
+        animator?.StopAndShowIdle();
+    }
+
     // Coloca o Mario com os pés exatamente na altura "feetY", sem mexer no X. Usado pelo
     // Elevator.cs quando uma plataforma surge embaixo dele e ao concluir a subida de uma escada.
     public void PlaceFeetAt(float feetY)
@@ -253,7 +308,7 @@ public class Player : MonoBehaviour
 
         transform.position = startPosition;
         rigidbody.position = startPosition;
-        transform.eulerAngles = Vector3.zero;
+        transform.eulerAngles = startRotation;
         animator?.SetState(false, true, 0f, 0f);
     }
 
@@ -399,6 +454,11 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // Corrige a posição ANTES do MovePosition deste mesmo passo de física — se isso
+        // rodasse só no Update, a física já teria empurrado o Mario contra o degrau um passo
+        // antes da correção, o que ainda deixava um travamento residual perceptível.
+        TryStepUpSmallLedge();
+
         // Em pé numa plataforma que se move (elevador), soma a velocidade dela à do Mario pra
         // ele acompanhar a plataforma em vez de descolar dela a cada passo de física.
         Vector2 platformVelocity = Vector2.zero;

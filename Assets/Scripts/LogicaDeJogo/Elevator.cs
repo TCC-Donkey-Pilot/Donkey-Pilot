@@ -117,6 +117,13 @@ public class Elevator : MonoBehaviour
             IgnoreCollisionsWithBarrels(platformCollider);
         }
 
+        // O Motor Base agora é uma plataforma "só por cima" de verdade (ver ElevatorShaft.cs),
+        // então barris também precisam ignorá-lo, igual já ignoram as plataformas do elevador.
+        if (shaft.BottomMotorCollider != null)
+        {
+            IgnoreCollisionsWithBarrels(shaft.BottomMotorCollider);
+        }
+
         BoxCollider2D reference = platformColliders[0];
         float halfHeight = reference.size.y / 2f;
 

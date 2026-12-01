@@ -158,6 +158,19 @@ public class PlayerAnimator : MonoBehaviour
         hitSpriteIndex = 0;
     }
 
+    // Usado na vitória (RF16): para o ciclo de animação (senão ele continua folheando os
+    // sprites de corrida pra sempre, já que a física congelou mas a animação roda sozinha)
+    // e fixa o Mario no sprite parado.
+    public void StopAndShowIdle()
+    {
+        climbTopTimer = 0f;
+        CancelInvoke(nameof(AnimateSprite));
+        if (idleSprite != null)
+        {
+            spriteRenderer.sprite = idleSprite;
+        }
+    }
+
     // Exibe o sprite clássico do Mario caído no chão com a auréola (dk_sprites_22).
     // Caso não haja deathSprite atribuído, exibe o último frame de hitSprites como fallback.
     public void ShowDeathSprite()
