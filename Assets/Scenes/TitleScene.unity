@@ -329,14 +329,29 @@ MonoBehaviour:
   customBackgroundSprite: {fileID: 0}
   playButtonRect:
     x: 66
-    y: 84
+    y: 98
     width: 124
-    height: 24
+    height: 22
   tutorialButtonRect:
     x: 66
-    y: 54
+    y: 72
     width: 124
-    height: 20
+    height: 18
+  exitButtonRect:
+    x: 66
+    y: 48
+    width: 124
+    height: 18
+  confirmNoButtonRect:
+    x: 44
+    y: 122
+    width: 78
+    height: 22
+  confirmYesButtonRect:
+    x: 134
+    y: 122
+    width: 78
+    height: 22
   enableVintageFilmEffect: 1
   filmAnimationFps: 12
 --- !u!114 &1000000004
@@ -354,6 +369,7 @@ MonoBehaviour:
   view: {fileID: 1000000003}
   gameplaySceneName: LoadingScene
   tutorialSceneName: InstructionsScene
+  requireExitConfirmation: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
