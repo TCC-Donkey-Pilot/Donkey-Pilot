@@ -16,8 +16,13 @@ public class TitleScreenView : MonoBehaviour
     public Sprite customBackgroundSprite;
 
     [Header("Botões do Menu (Pixel X: 0..256, Y: 0..320)")]
-    public RectInt playButtonRect = new RectInt(66, 84, 124, 24);
-    public RectInt tutorialButtonRect = new RectInt(66, 54, 124, 20);
+    public RectInt playButtonRect = new RectInt(66, 98, 124, 22);
+    public RectInt tutorialButtonRect = new RectInt(66, 72, 124, 18);
+    public RectInt exitButtonRect = new RectInt(66, 48, 124, 18);
+
+    [Header("Modal de Confirmação de Saída")]
+    public RectInt confirmNoButtonRect = new RectInt(44, 122, 78, 22);
+    public RectInt confirmYesButtonRect = new RectInt(134, 122, 78, 22);
 
     [Header("Estética de Filme Antigo (Steamboat Willie)")]
     public bool enableVintageFilmEffect = true;
@@ -29,8 +34,11 @@ public class TitleScreenView : MonoBehaviour
     private SpriteRenderer titleRenderer;
     private SpriteRenderer customBgRenderer;
 
-    private int selectedOptionIndex = 0; // 0 = JOGAR, 1 = TUTORIAL
+    private int selectedOptionIndex = 0; // 0 = JOGAR, 1 = TUTORIAL, 2 = SAIR
     private int hoveredOptionIndex = -1;
+    private bool showingExitConfirmation;
+    private int confirmSelectedIndex = 0; // 0 = NAO, 1 = SIM
+    private int confirmHoveredIndex = -1;
     private bool isDirty = true;
     private float animTimer;
     private int animFrame;
@@ -110,6 +118,7 @@ public class TitleScreenView : MonoBehaviour
         ['-'] = new[] { ".....", ".....", ".....", "#####", ".....", ".....", "....." },
         ['.'] = new[] { ".....", ".....", ".....", ".....", ".....", "..#..", "..#.." },
         ['!'] = new[] { "..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.." },
+        ['?'] = new[] { ".###.", "#...#", "...#.", "..#..", "..#..", ".....", "..#.." },
         [':'] = new[] { ".....", "..#..", "..#..", ".....", "..#..", "..#..", "....." },
         ['/'] = new[] { "....#", "...#.", "...#.", "..#..", ".#...", ".#...", "#...." },
         [' '] = new[] { ".....", ".....", ".....", ".....", ".....", ".....", "....." }
@@ -179,12 +188,22 @@ public class TitleScreenView : MonoBehaviour
         }
     }
 
+    public void SetExitConfirmationState(bool isOpen, int selectedIndex, int hoveredIndex)
+    {
+        if (showingExitConfirmation != isOpen ||
+            confirmSelectedIndex != selectedIndex ||
+            confirmHoveredIndex != hoveredIndex)
+        {
+            showingExitConfirmation = isOpen;
+            confirmSelectedIndex = selectedIndex;
+            confirmHoveredIndex = hoveredIndex;
+            isDirty = true;
+        }
+    }
+
     public int GetOptionAtWorldPoint(Vector3 worldPoint)
     {
-        Vector3 camPos = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-        float px = (worldPoint.x - camPos.x) * PixelsPerUnit + ScreenWidth / 2f;
-        float py = (worldPoint.y - camPos.y) * PixelsPerUnit + ScreenHeight / 2f;
-        Vector2Int pixel = new Vector2Int(Mathf.FloorToInt(px), Mathf.FloorToInt(py));
+        Vector2Int pixel = WorldToScreenPixel(worldPoint);
 
         if (playButtonRect.Contains(pixel))
         {
@@ -194,7 +213,34 @@ public class TitleScreenView : MonoBehaviour
         {
             return TitleScreenController.OptionTutorial;
         }
+        if (exitButtonRect.Contains(pixel))
+        {
+            return TitleScreenController.OptionExit;
+        }
         return -1;
+    }
+
+    public int GetConfirmOptionAtWorldPoint(Vector3 worldPoint)
+    {
+        Vector2Int pixel = WorldToScreenPixel(worldPoint);
+
+        if (confirmNoButtonRect.Contains(pixel))
+        {
+            return TitleScreenController.ConfirmNo;
+        }
+        if (confirmYesButtonRect.Contains(pixel))
+        {
+            return TitleScreenController.ConfirmYes;
+        }
+        return -1;
+    }
+
+    private Vector2Int WorldToScreenPixel(Vector3 worldPoint)
+    {
+        Vector3 camPos = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+        float px = (worldPoint.x - camPos.x) * PixelsPerUnit + ScreenWidth / 2f;
+        float py = (worldPoint.y - camPos.y) * PixelsPerUnit + ScreenHeight / 2f;
+        return new Vector2Int(Mathf.FloorToInt(px), Mathf.FloorToInt(py));
     }
 
     public void Redraw()
@@ -225,6 +271,11 @@ public class TitleScreenView : MonoBehaviour
 
         DrawMenuButtons();
         DrawFooterHints();
+
+        if (showingExitConfirmation)
+        {
+            DrawExitConfirmationModal();
+        }
 
         if (enableVintageFilmEffect && Application.isPlaying)
         {
@@ -364,7 +415,7 @@ public class TitleScreenView : MonoBehaviour
         int boatW = SteamboatRows[0].Length * scale;
         int boatH = SteamboatRows.Length * scale;
         int startX = (ScreenWidth - boatW) / 2;
-        int startY = 126;
+        int startY = 130;
 
         // Nuvens de fumaça saindo das duas chaminés com animação suave (defasadas)
         int puffPhase = Application.isPlaying ? (animFrame / 2) % 8 : 0;
@@ -422,20 +473,30 @@ public class TitleScreenView : MonoBehaviour
 
     private void DrawMenuButtons()
     {
+        bool menuInteractive = !showingExitConfirmation;
+
         DrawMenuButton(
             playButtonRect,
             "JOGAR",
             scale: 2,
-            isSelected: selectedOptionIndex == TitleScreenController.OptionPlay,
-            isHovered: hoveredOptionIndex == TitleScreenController.OptionPlay
+            isSelected: menuInteractive && selectedOptionIndex == TitleScreenController.OptionPlay,
+            isHovered: menuInteractive && hoveredOptionIndex == TitleScreenController.OptionPlay
         );
 
         DrawMenuButton(
             tutorialButtonRect,
             "TUTORIAL",
             scale: 1,
-            isSelected: selectedOptionIndex == TitleScreenController.OptionTutorial,
-            isHovered: hoveredOptionIndex == TitleScreenController.OptionTutorial
+            isSelected: menuInteractive && selectedOptionIndex == TitleScreenController.OptionTutorial,
+            isHovered: menuInteractive && hoveredOptionIndex == TitleScreenController.OptionTutorial
+        );
+
+        DrawMenuButton(
+            exitButtonRect,
+            "SAIR",
+            scale: 1,
+            isSelected: menuInteractive && selectedOptionIndex == TitleScreenController.OptionExit,
+            isHovered: menuInteractive && hoveredOptionIndex == TitleScreenController.OptionExit
         );
     }
 
@@ -476,8 +537,49 @@ public class TitleScreenView : MonoBehaviour
 
     private void DrawFooterHints()
     {
-        DrawCenteredText("CLIQUE OU APERTE PULO", 38, LightGray, 1);
-        DrawCenteredText("UNB FCTE", 26, MidGray, 1);
+        DrawCenteredText("CLIQUE OU APERTE PULO", 33, LightGray, 1);
+        DrawCenteredText("UNB FCTE", 22, MidGray, 1);
+    }
+
+    private void DrawExitConfirmationModal()
+    {
+        // Escurece o fundo da tela de título para destacar a confirmação
+        for (int i = 0; i < pixelBuffer.Length; i++)
+        {
+            Color32 c = pixelBuffer[i];
+            pixelBuffer[i] = new Color32((byte)(c.r / 4), (byte)(c.g / 4), (byte)(c.b / 4), 255);
+        }
+
+        const int boxX = 30;
+        const int boxY = 108;
+        const int boxW = 196;
+        const int boxH = 104;
+
+        DrawRect(boxX + 3, boxY - 3, boxW, boxH, Black);
+        DrawRect(boxX, boxY, boxW, boxH, Black);
+        DrawBorder(boxX, boxY, boxW, boxH, White);
+        DrawBorder(boxX + 2, boxY + 2, boxW - 4, boxH - 4, DarkGray);
+        DrawBorder(boxX + 4, boxY + 4, boxW - 8, boxH - 8, MidGray);
+
+        DrawCenteredTextWithShadow("SAIR DO JOGO?", 188, White, DarkGray, 1, 1);
+        DrawRect(54, 180, ScreenWidth - 108, 1, DarkGray);
+        DrawCenteredText("DESEJA REALMENTE FECHAR?", 160, LightGray, 1);
+
+        DrawMenuButton(
+            confirmNoButtonRect,
+            "NAO",
+            scale: 1,
+            isSelected: confirmSelectedIndex == TitleScreenController.ConfirmNo,
+            isHovered: confirmHoveredIndex == TitleScreenController.ConfirmNo
+        );
+
+        DrawMenuButton(
+            confirmYesButtonRect,
+            "SIM",
+            scale: 1,
+            isSelected: confirmSelectedIndex == TitleScreenController.ConfirmYes,
+            isHovered: confirmHoveredIndex == TitleScreenController.ConfirmYes
+        );
     }
 
     private void DrawVintageFilmOverlay()
