@@ -126,6 +126,8 @@ public class InstructionsScreenView : MonoBehaviour
         ['!'] = new[] { "..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.." },
         [':'] = new[] { ".....", "..#..", "..#..", ".....", "..#..", "..#..", "....." },
         ['/'] = new[] { "....#", "...#.", "...#.", "..#..", ".#...", ".#...", "#...." },
+        ['('] = new[] { "...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#." },
+        [')'] = new[] { ".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#..." },
         [' '] = new[] { ".....", ".....", ".....", ".....", ".....", ".....", "....." }
     };
 
@@ -298,7 +300,7 @@ public class InstructionsScreenView : MonoBehaviour
 
         // Faixa de título
         DrawRect(x + 1, y + h - 15, w - 2, 14, DarkGray);
-        DrawCenteredText("JOGADOR 1 - DIGITAL", y + h - 11, White, 1);
+        DrawCenteredText("J1: TICO (DIGITAL)", y + h - 11, White, 1);
 
         // Ícone do arcade stick
         DrawPixelIcon(ArcadeStickIcon, x + 8, y + 26, 2);
@@ -325,7 +327,7 @@ public class InstructionsScreenView : MonoBehaviour
 
         // Faixa de título
         DrawRect(x + 1, y + h - 15, w - 2, 14, DarkGray);
-        DrawCenteredText("JOGADOR 2 - TANGIVEL", y + h - 11, White, 1);
+        DrawCenteredText("J2: CANO (TANGIVEL)", y + h - 11, White, 1);
 
         // Ícone da chaminé + esfera física caindo
         int iconX = x + 8;
