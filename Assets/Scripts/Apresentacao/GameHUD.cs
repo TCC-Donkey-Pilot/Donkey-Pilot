@@ -153,6 +153,8 @@ public class GameHUD : MonoBehaviour
         ['<'] = new[] { "....#", "...#.", "..#..", ".#...", "..#..", "...#.", "....#" },
         ['['] = new[] { ".###.", ".#...", ".#...", ".#...", ".#...", ".#...", ".###." },
         [']'] = new[] { ".###.", "...#.", "...#.", "...#.", "...#.", "...#.", ".###." },
+        ['('] = new[] { "...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#." },
+        [')'] = new[] { ".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#..." },
         [' '] = new[] { ".....", ".....", ".....", ".....", ".....", ".....", "....." }
     };
 
@@ -657,12 +659,12 @@ public class GameHUD : MonoBehaviour
         DrawRect(bannerX, bannerY, bannerW, bannerH, DeepGray);
         DrawBorder(bannerX, bannerY, bannerW, bannerH, LightGray);
 
-        string winnerLabel = player1Won ? "VENCEDOR: JOGADOR 1" : "VENCEDOR: JOGADOR 2";
+        string winnerLabel = player1Won ? "VENCEDOR: TICO (J1)" : "VENCEDOR: CANO (J2)";
         DrawCenteredText(winnerLabel, bannerY + 9, White);
         DrawTrophyIcon(bannerX + 10, bannerY + 9);
         DrawTrophyIcon(bannerX + bannerW - 19, bannerY + 9);
 
-        string subtitle = player1Won ? "CHEGOU AO TOPO DO BARCO!" : "JOGADOR 1 SEM VIDAS";
+        string subtitle = player1Won ? "CHEGOU AO TOPO DO BARCO!" : "TICO SEM VIDAS";
         DrawCenteredText(subtitle, 195, player1Won ? LightGray : MidGray);
 
         // Cartão de estatísticas da partida (RF21 / RF18)
@@ -679,7 +681,7 @@ public class GameHUD : MonoBehaviour
             string scoreValue = displayedScore.ToString("D4");
             string livesValue = isInfiniteMode ? "INF." : $"{Mathf.Clamp(displayedLives, 0, displayedMaxLives)} / {displayedMaxLives}";
 
-            DrawStatRow("SCORE JOGADOR 1", scoreValue, statsX + 10, statsX + statsW - 10, 173);
+            DrawStatRow("SCORE DO TICO", scoreValue, statsX + 10, statsX + statsW - 10, 173);
             DrawRect(statsX + 8, 167, statsW - 16, 1, DeepGray);
             DrawStatRow("TEMPO TOTAL", timeValue, statsX + 10, statsX + statsW - 10, 154);
             DrawRect(statsX + 8, 148, statsW - 16, 1, DeepGray);
@@ -690,7 +692,7 @@ public class GameHUD : MonoBehaviour
             string scoreValue = displayedPlayer2Score.ToString("D4");
             string barrelsValue = displayedBarrelsLaunched.ToString();
 
-            DrawStatRow("SCORE JOGADOR 2", scoreValue, statsX + 10, statsX + statsW - 10, 173);
+            DrawStatRow("SCORE DO CANO", scoreValue, statsX + 10, statsX + statsW - 10, 173);
             DrawRect(statsX + 8, 167, statsW - 16, 1, DeepGray);
             DrawStatRow("TEMPO TOTAL", timeValue, statsX + 10, statsX + statsW - 10, 154);
             DrawRect(statsX + 8, 148, statsW - 16, 1, DeepGray);
