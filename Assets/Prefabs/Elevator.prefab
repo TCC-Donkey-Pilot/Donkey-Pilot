@@ -47,7 +47,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorShaft
   height: 6
   pixelsPerUnit: 16
-  motorSprite: {fileID: -5910473751191533211, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  motorSprite: {fileID: 501981139, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  ropeTileSprite: {fileID: 979816369, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
   ropeWidthPixels: 2
   ropeColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
   sortingOrder: -1

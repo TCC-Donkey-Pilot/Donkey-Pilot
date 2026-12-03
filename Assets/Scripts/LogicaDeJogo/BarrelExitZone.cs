@@ -40,13 +40,29 @@ public class BarrelExitZone : MonoBehaviour
         OnBarrelExited = null;
     }
 
-    [Header("Posicionamento (calculado a partir da câmera)")]
+    // Onde o barril sai da área jogável. "Bottom" é o modelo clássico (cai por baixo da
+    // última plataforma); "Left"/"Right" é pra layouts onde o barril sai pela lateral da
+    // tela em vez de cair — a zona vira uma faixa vertical na borda em questão.
+    public enum ExitOrientation { Bottom, Left, Right }
+
+    [Header("Orientação")]
+    public ExitOrientation orientation = ExitOrientation.Bottom;
+
+    [Header("Posicionamento (calculado a partir da câmera) — usado quando orientation = Bottom")]
     [Tooltip("Distância abaixo da borda inferior da câmera onde a zona é posicionada")]
     public float marginBelowCamera = 1f;
     [Tooltip("Espessura vertical da zona de detecção")]
     public float zoneHeight = 1f;
     [Tooltip("Margem extra na largura, pra garantir cobertura total mesmo em proporções de tela diferentes")]
     public float widthPadding = 2f;
+
+    [Header("Posicionamento lateral — usado quando orientation = Left ou Right")]
+    [Tooltip("Distância pra fora da borda lateral da câmera onde a zona é posicionada")]
+    public float marginFromSide = 1f;
+    [Tooltip("Espessura horizontal da zona de detecção (faixa vertical)")]
+    public float zoneWidth = 1f;
+    [Tooltip("Margem extra na altura, pra garantir cobertura total mesmo em proporções de tela diferentes")]
+    public float heightPadding = 2f;
 
     private BoxCollider2D triggerCollider;
 
@@ -58,7 +74,7 @@ public class BarrelExitZone : MonoBehaviour
 
     private void Start()
     {
-        PositionZoneBelowCamera();
+        PositionZone();
     }
 
     // Recalcula no editor sempre que os valores do Inspector mudam, pra você conseguir
@@ -75,10 +91,10 @@ public class BarrelExitZone : MonoBehaviour
             triggerCollider.isTrigger = true;
         }
 
-        PositionZoneBelowCamera();
+        PositionZone();
     }
 
-    private void PositionZoneBelowCamera()
+    private void PositionZone()
     {
         Camera targetCamera = Camera.main;
         if (targetCamera == null || triggerCollider == null)
@@ -90,14 +106,38 @@ public class BarrelExitZone : MonoBehaviour
 
         Vector3 bottomWorld = targetCamera.ViewportToWorldPoint(new Vector3(0.5f, 0f, distanceToPlane));
         Vector3 leftWorld = targetCamera.ViewportToWorldPoint(new Vector3(0f, 0f, distanceToPlane));
-        Vector3 rightWorld = targetCamera.ViewportToWorldPoint(new Vector3(1f, 0f, distanceToPlane));
+        Vector3 rightWorld = targetCamera.ViewportToWorldPoint(new Vector3(1f, 1f, distanceToPlane));
 
         float cameraWidth = rightWorld.x - leftWorld.x;
-        float zoneCenterY = bottomWorld.y - marginBelowCamera - (zoneHeight / 2f);
+        float cameraHeight = rightWorld.y - leftWorld.y;
 
-        transform.position = new Vector3(bottomWorld.x, zoneCenterY, 0f);
-        triggerCollider.size = new Vector2(cameraWidth + widthPadding, zoneHeight);
-        triggerCollider.offset = Vector2.zero;
+        switch (orientation)
+        {
+            case ExitOrientation.Left:
+                {
+                    float zoneCenterX = leftWorld.x - marginFromSide - (zoneWidth / 2f);
+                    transform.position = new Vector3(zoneCenterX, leftWorld.y + cameraHeight / 2f, 0f);
+                    triggerCollider.size = new Vector2(zoneWidth, cameraHeight + heightPadding);
+                    triggerCollider.offset = Vector2.zero;
+                    break;
+                }
+            case ExitOrientation.Right:
+                {
+                    float zoneCenterX = rightWorld.x + marginFromSide + (zoneWidth / 2f);
+                    transform.position = new Vector3(zoneCenterX, leftWorld.y + cameraHeight / 2f, 0f);
+                    triggerCollider.size = new Vector2(zoneWidth, cameraHeight + heightPadding);
+                    triggerCollider.offset = Vector2.zero;
+                    break;
+                }
+            default:
+                {
+                    float zoneCenterY = bottomWorld.y - marginBelowCamera - (zoneHeight / 2f);
+                    transform.position = new Vector3(bottomWorld.x, zoneCenterY, 0f);
+                    triggerCollider.size = new Vector2(cameraWidth + widthPadding, zoneHeight);
+                    triggerCollider.offset = Vector2.zero;
+                    break;
+                }
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)

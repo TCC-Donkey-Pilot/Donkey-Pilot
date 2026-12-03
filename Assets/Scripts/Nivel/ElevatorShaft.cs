@@ -23,6 +23,8 @@ public class ElevatorShaft : MonoBehaviour
     public Sprite motorSprite;
 
     [Header("Corda (só visual, sem collider)")]
+    [Tooltip("Sprite do cabo (cabo_elevador), repetido verticalmente (Tiled). Se vazio, usa um retângulo de cor sólida como antes")]
+    public Sprite ropeTileSprite;
     public int ropeWidthPixels = 2;
     public Color ropeColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 
@@ -112,8 +114,17 @@ public class ElevatorShaft : MonoBehaviour
         float ropeLength = SnappedHeight - 2f * motorHeight;
         if (ropeLength > 0f)
         {
-            SpriteRenderer rope = CreatePiece("Corda", GetRopeSprite(), 0f, false, sortingOrder - 2, ropeColor);
-            rope.transform.localScale = new Vector3(ropeWidthPixels * PixelSize, ropeLength, 1f);
+            if (ropeTileSprite != null)
+            {
+                SpriteRenderer rope = CreatePiece("Corda", ropeTileSprite, 0f, false, sortingOrder - 2, Color.white);
+                rope.drawMode = SpriteDrawMode.Tiled;
+                rope.size = new Vector2(ropeTileSprite.bounds.size.x, ropeLength);
+            }
+            else
+            {
+                SpriteRenderer rope = CreatePiece("Corda", GetRopeSprite(), 0f, false, sortingOrder - 2, ropeColor);
+                rope.transform.localScale = new Vector3(ropeWidthPixels * PixelSize, ropeLength, 1f);
+            }
 
             // Máscara do vão entre os dois motores: faz com que as plataformas do elevador
             // apareçam e desapareçam gradualmente conforme saem/entram nos motores.

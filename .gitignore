@@ -20,6 +20,10 @@
 /[Uu]ser[Ss]ettings/
 *.log
 
+# Snapshots de recuperação de crash do Editor (Assets/_Recovery) — locais da máquina, não fazem
+# parte do projeto
+/[Aa]ssets/_Recovery/
+
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be committed to version control.
 *.blend1
 *.blend1.meta
