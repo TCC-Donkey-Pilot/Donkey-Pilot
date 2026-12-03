@@ -12,7 +12,7 @@ Assets/Scripts/
 │   ├── IBallCommunication.cs
 │   ├── MockBallCommunication.cs
 │   ├── BallReleaseBridge.cs
-│   └── SerialBallCommunication.cs (ainda não implementada — ver README dentro da pasta)
+│   └── SerialBallCommunication.cs
 ├── LogicaDeJogo/
 │   ├── Player.cs
 │   ├── PlayerHealth.cs
@@ -50,7 +50,7 @@ Assets/Scripts/
 
 ## Comunicação
 
-Ponte com o microcontrolador (esfera física detectada por sensor IR → mensagem serial → evento no jogo). O hardware (Arduino Uno + sensores IR + servos) ainda está em bring-up isolado (fora do Unity, em `Hardware/Arduino/`), então por enquanto quem implementa `IBallCommunication` é o `MockBallCommunication`, simulando por teclado.
+Ponte com o microcontrolador (esfera física detectada por sensor IR → mensagem serial → evento no jogo). O firmware do Arduino Uno vive fora do Unity, em `Hardware/Arduino/` (sketches `.ino`, gravados pela Arduino IDE, mas versionados neste mesmo repositório — ver README da pasta). Duas implementações de `IBallCommunication` convivem hoje: `MockBallCommunication` (teclado, sem hardware nenhum) e `SerialBallCommunication` (Arduino real, com as duas chaminés já com sensor físico próprio).
 
 **`IBallCommunication.cs`** — contrato: `OnNormalBallDetected`/`OnFireballBallDetected` (um por chaminé) e `SendReleaseBall()` (liberação única, compartilhada entre as duas — não importa de qual chaminé veio o barril que saiu da tela).
 
@@ -58,7 +58,7 @@ Ponte com o microcontrolador (esfera física detectada por sensor IR → mensage
 
 **`BallReleaseBridge.cs`** — escuta `BarrelExitZone.OnBarrelExited` e chama `SendReleaseBall()`. Fica separado do `Spawner`/`FireballSpawner` pra não liberar duas esferas por barril.
 
-**`SerialBallCommunication.cs`** *(ainda não implementada)* — vai ler a porta serial de um Arduino Uno via `System.IO.Ports.SerialPort`. Detalhes e ordem de implementação no README dentro da própria pasta.
+**`SerialBallCommunication.cs`** — lê a porta serial de um Arduino Uno via `System.IO.Ports.SerialPort` (thread separada pra não travar o jogo, fila drenada no `Update`). Fala com o sketch `Hardware/Arduino/sensor_servo_serial/`: `BALL_DETECTED` dispara `OnNormalBallDetected`, `BALL_DETECTED_FIREBALL` dispara `OnFireballBallDetected`; `SendReleaseBall()` manda `RELEASE_BALL`. Protocolo completo no README da pasta.
 
 ## Lógica de Jogo
 
@@ -134,4 +134,5 @@ Scripts de **construção/geração do cenário** — não são gameplay em si, 
 | Layout físico de uma plataforma/escada (gerada) | `Nivel/PlatformGrid.cs` / `Nivel/LadderGrid.cs` |
 | Forçar a direção do barril numa plataforma específica | `Nivel/PlatformRollDirection.cs` |
 | Ferramentas de menu do Editor pra cenário | `Nivel/Editor/*` |
-| Esfera física / microcontrolador (Mock por teclado por enquanto) | `Comunicacao/` (ver README) |
+| Esfera física / microcontrolador (Mock por teclado ou Arduino real) | `Comunicacao/` (ver README) |
+| Firmware do Arduino (fora do Unity) | `Hardware/Arduino/` (ver README) |
