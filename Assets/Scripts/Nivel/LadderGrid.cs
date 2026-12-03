@@ -9,6 +9,14 @@ public class LadderGrid : MonoBehaviour
     public float height = 3f;
     public int pixelsPerUnit = 16;
 
+    [Header("Sprites")]
+    [Tooltip("Escada padrão (escada_1)")]
+    public Sprite normalSprite;
+    [Tooltip("Variante mais larga (escada_2), usada quando \"Use Thick Variant\" está marcado")]
+    public Sprite thickSprite;
+    [Tooltip("Marque pra essa escada específica usar a variante mais larga em vez da padrão")]
+    public bool useThickVariant;
+
     private SpriteRenderer spriteRenderer;
     private BoxCollider2D boxCollider;
 
@@ -56,6 +64,11 @@ public class LadderGrid : MonoBehaviour
         // Configure SpriteRenderer for tiled rendering
         if (spriteRenderer != null)
         {
+            Sprite chosenSprite = useThickVariant && thickSprite != null ? thickSprite : normalSprite;
+            if (chosenSprite != null)
+            {
+                spriteRenderer.sprite = chosenSprite;
+            }
             spriteRenderer.drawMode = SpriteDrawMode.Tiled;
             spriteRenderer.size = new Vector2(spriteRenderer.size.x, snappedHeight);
         }

@@ -85,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8620265145807822285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  m_Sprite: {fileID: 1855947437, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -191,10 +191,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BarrelAnimator
   rollSprites:
-  - {fileID: 1291280777498175056, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: -8620265145807822285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 8452527344585185, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: -143416056821190697, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: 414094283, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: -466375448, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: -700189696, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: 1633153320, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
   ladderSprites:
-  - {fileID: -8950109482659091966, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 78574261058125301, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: -1894608593, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: 1096260665, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}

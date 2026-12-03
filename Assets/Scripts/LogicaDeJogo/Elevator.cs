@@ -8,22 +8,13 @@ public enum ElevatorDirection
 }
 
 // Camada de Lógica de Jogo: faz as plataformas do elevador andarem pela corda (descendo ou
-// subindo, conforme "direction") e voltarem pro começo do percurso sempre que chegam no motor do
-// outro lado. Também decide quando o Mario foi esmagado — a reação em si (congelar, piscar,
-// resetar) continua sendo do PlayerHealth.cs, igual já acontece com o barril e com a queda no vão.
-//
-// Onde o percurso começa e termina vem do ElevatorShaft.cs (Nivel), no mesmo GameObject.
-// As plataformas são instâncias normais do Platform.prefab, criadas só ao dar Play. Cada uma
-// ganha um Rigidbody2D Kinematic (pra física tratar o movimento de um collider que anda) e um
-// MovingPlatform (pra o Player.cs carregar o Mario junto quando ele estiver em cima).
-//
-// Diferente das plataformas normais da fase, as do elevador são SÓLIDAS por todos os lados: o
-// Mario bate a cabeça nelas e não consegue atravessar por baixo. Sem isso, pulando do motor de
-// baixo no momento certo, ele atravessava a plataforma que vinha descendo e subia nela.
-//
-// Roda antes dos outros scripts (DefaultExecutionOrder negativo): quando uma plataforma surge
-// embaixo do Mario e coloca ele em cima dela, o FixedUpdate do Player.cs precisa já partir da
-// posição nova — senão o MovePosition dele, calculado da posição antiga, desfaria o ajuste.
+// subindo, conforme "direction") emergindo gradualmente de dentro do motor de origem e entrando
+// por completo no motor de destino antes de reiniciar o ciclo.
+// Também gerencia a colisão seletiva com o Mario:
+// - Se o Mario está na plataforma do meio (ou no ar) e uma plataforma descendo encosta nele por
+//   cima, a colisão física é ignorada para não empurrá-lo para baixo nem matá-lo.
+// - O Mario só é esmagado se for prensado contra a base do elevador (descendo) ou contra o
+//   motor superior (subindo).
 [DefaultExecutionOrder(-10)]
 [RequireComponent(typeof(ElevatorShaft))]
 public class Elevator : MonoBehaviour
@@ -43,23 +34,21 @@ public class Elevator : MonoBehaviour
     [Tooltip("Folga pra considerar que o Mario está encostando na plataforma (descendo) ou no motor de cima (subindo), em unidades")]
     public float crushContactTolerance = 0.02f;
 
+    public IReadOnlyList<BoxCollider2D> PlatformColliders => platformColliders;
+
     private ElevatorShaft shaft;
 
     private readonly List<Rigidbody2D> platformBodies = new List<Rigidbody2D>();
     private readonly List<BoxCollider2D> platformColliders = new List<BoxCollider2D>();
     private readonly List<MovingPlatform> platformMovers = new List<MovingPlatform>();
 
-    private float startCenterY; // centro da plataforma encostada no motor onde o percurso começa
-    private float endCenterY;   // centro da plataforma encostada no motor onde o percurso termina (ponto de reset)
+    private float startCenterY; // centro da plataforma 100% embutida no motor onde o percurso começa
+    private float endCenterY;   // centro da plataforma 100% embutida no motor onde o percurso termina (ponto de reset)
     private float travelLength;
 
     private readonly List<Collider2D> crushResults = new List<Collider2D>();
     private ContactFilter2D crushFilter;
 
-    // Pares (Mario, plataforma) com a colisão desligada — por um esmagamento, porque o Mario está
-    // congelado no caminho, ou porque a plataforma reapareceu no começo do percurso em cima dele. Como as plataformas do elevador são
-    // SolidGround, o Player.cs não religa essa colisão sozinho — então o próprio Elevator religa
-    // assim que os dois deixam de se encostar.
     private readonly List<(Collider2D player, Collider2D platform)> ignoredPairs = new List<(Collider2D, Collider2D)>();
 
     private Vector2 MoveDirection => direction == ElevatorDirection.Up ? Vector2.up : Vector2.down;
@@ -93,17 +82,14 @@ public class Elevator : MonoBehaviour
             BoxCollider2D platformCollider = platform.GetComponent<BoxCollider2D>();
             SpriteRenderer spriteRenderer = platform.GetComponent<SpriteRenderer>();
 
-            // Ajusta a largura mantendo a altura original da viga (o sprite está em modo Tiled)
             if (spriteRenderer != null)
             {
                 spriteRenderer.size = new Vector2(platformWidth, spriteRenderer.size.y);
+                spriteRenderer.sortingOrder = shaft.sortingOrder - 1;
+                spriteRenderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
             }
             platformCollider.size = new Vector2(platformWidth, platformCollider.size.y);
 
-            // Tira o "só por cima" das duas formas que ele existe nas plataformas:
-            //  - o PlatformEffector2D do Platform.prefab (one way), que deixa passar por baixo;
-            //  - a lógica do Player.cs, que desliga a colisão com plataformas enquanto o Mario
-            //    está no ar — o SolidGround faz o Player.cs deixar esta plataforma de fora.
             platformCollider.usedByEffector = false;
             if (platform.GetComponent<SolidGround>() == null)
             {
@@ -126,14 +112,27 @@ public class Elevator : MonoBehaviour
             platformBodies.Add(body);
             platformColliders.Add(platformCollider);
             platformMovers.Add(mover);
+
+            // Garante que barris existentes não colidam com a plataforma do elevador
+            IgnoreCollisionsWithBarrels(platformCollider);
         }
 
-        // O percurso é calculado com a altura real do collider da viga, pra plataforma encostar
-        // exatamente na base do motor de cima e no topo do motor de baixo.
+        // O Motor Base agora é uma plataforma "só por cima" de verdade (ver ElevatorShaft.cs),
+        // então barris também precisam ignorá-lo, igual já ignoram as plataformas do elevador.
+        if (shaft.BottomMotorCollider != null)
+        {
+            IgnoreCollisionsWithBarrels(shaft.BottomMotorCollider);
+        }
+
         BoxCollider2D reference = platformColliders[0];
         float halfHeight = reference.size.y / 2f;
-        float topCenterY = shaft.TravelTopY - halfHeight - reference.offset.y;
-        float bottomCenterY = shaft.TravelBottomY + halfHeight - reference.offset.y;
+
+        // O percurso começa com a plataforma 100% dentro do motor inicial e termina apenas
+        // quando ela passou inteira para dentro do motor final:
+        // - topCenterY: borda inferior da plataforma alinhada com TravelTopY (base do motor de cima)
+        // - bottomCenterY: borda superior da plataforma alinhada com TravelBottomY (topo do motor de baixo)
+        float topCenterY = shaft.TravelTopY + halfHeight - reference.offset.y;
+        float bottomCenterY = shaft.TravelBottomY - halfHeight - reference.offset.y;
         travelLength = topCenterY - bottomCenterY;
 
         bool goingUp = direction == ElevatorDirection.Up;
@@ -146,8 +145,6 @@ public class Elevator : MonoBehaviour
             return;
         }
 
-        // Distribui as plataformas igualmente pelo percurso; como o reset devolve exatamente
-        // travelLength pro começo, esse espaçamento se mantém pra sempre.
         float spacing = travelLength / platformCount;
         for (int i = 0; i < platformBodies.Count; i++)
         {
@@ -164,6 +161,15 @@ public class Elevator : MonoBehaviour
             return;
         }
 
+        if (GameManager.Instance != null && GameManager.Instance.State == GameState.WaitingForFirstBarrel)
+        {
+            for (int i = 0; i < platformMovers.Count; i++)
+            {
+                platformMovers[i].Velocity = Vector2.zero;
+            }
+            return;
+        }
+
         RestoreIgnoredCollisions();
 
         float step = speed * Time.fixedDeltaTime;
@@ -175,27 +181,22 @@ public class Elevator : MonoBehaviour
             BoxCollider2D platformCollider = platformColliders[i];
             Vector2 next = body.position + MoveDirection * step;
 
-            // "Passou do fim" nos dois sentidos: descendo, ficou abaixo do fim; subindo, acima.
             bool reachedEnd = (next.y - endCenterY) * sign >= 0f;
 
             if (direction == ElevatorDirection.Up)
             {
-                CheckCrushAgainstTopMotor(platformCollider, step);
+                CheckAscendingPlatformContacts(platformCollider, next, step);
             }
             else
             {
-                CheckCrushOnMotor(platformCollider, next);
+                CheckDescendingPlatformContacts(platformCollider, next, step);
             }
 
             if (reachedEnd)
             {
-                // Chegou no motor do fim do percurso: volta pro começo. A "sobra" do passo é
-                // mantida (em vez de ir exatamente pra startCenterY) pra não bagunçar o espaçamento.
-                // Posição direta, não MovePosition — senão a física "arrastaria" a plataforma
-                // pelo poço inteiro nesse passo, atropelando o que estivesse no caminho.
                 next.y -= sign * travelLength;
                 body.position = next;
-                platformMovers[i].Velocity = Vector2.zero; // nesse passo ela teleporta, não carrega ninguém
+                platformMovers[i].Velocity = Vector2.zero;
 
                 HandlePlayerAtRespawn(platformCollider, next, step);
             }
@@ -207,17 +208,23 @@ public class Elevator : MonoBehaviour
         }
     }
 
-    // DESCENDO — o Mario só é esmagado quando as DUAS coisas acontecem ao mesmo tempo:
-    //  - ele está em pé em cima de um motor do elevador (collider do ElevatorShaft.cs); e
-    //  - ele está encostando na plataforma — seja a base dela pegando na cabeça, seja a lateral.
-    // Encostar na plataforma em qualquer outra situação (no chão comum ao lado do poço, pulando,
-    // em cima de outra plataforma) não mata.
-    private void CheckCrushOnMotor(BoxCollider2D platformCollider, Vector2 platformCenter)
+    // DESCENDO:
+    // - Se o Mario está em cima desta plataforma, ele viaja nela até o topo da plataforma
+    //   mergulhar no nível do piso inferior (TravelBottomY).
+    // - Se a plataforma encosta no Mario por cima (pés dele abaixo do topo da plataforma):
+    //   - Caso ele esteja apoiado no chão na zona do Motor Base, é esmagado (perde vida).
+    //   - Caso contrário (ex: ele está na plataforma do meio ou pulando), ignoramos a colisão
+    //     física com esta plataforma para que ela passe sem empurrá-lo para baixo e sem matá-lo.
+    private void CheckDescendingPlatformContacts(BoxCollider2D platformCollider, Vector2 platformCenter, float step)
     {
-        // Área da própria plataforma (na posição pra onde ela vai neste passo), com uma folga
-        // pequena em volta pra contar também o Mario que está só encostando, sem sobrepor.
         Vector2 probeCenter = platformCenter + platformCollider.offset;
-        Vector2 probeSize = platformCollider.size + Vector2.one * (crushContactTolerance * 2f);
+        float platformTop = probeCenter.y + platformCollider.size.y / 2f;
+        float platformBottom = probeCenter.y - platformCollider.size.y / 2f;
+
+        Vector2 probeSize = new Vector2(
+            platformCollider.size.x + crushContactTolerance * 2f,
+            platformCollider.size.y + (crushContactTolerance + step + 0.04f) * 2f
+        );
 
         int amount = Physics2D.OverlapBox(probeCenter, probeSize, 0f, crushFilter, crushResults);
         for (int i = 0; i < amount; i++)
@@ -230,79 +237,108 @@ public class Elevator : MonoBehaviour
                 continue;
             }
 
-            if (player.IsFrozen)
-            {
-                IgnorePair(hit, platformCollider); // já está morrendo/congelado: a plataforma só passa por ele
-                continue;
-            }
-
-            if (IsStandingOnMotor(player))
-            {
-                Crush(hit, playerHealth, platformCollider);
-            }
-        }
-    }
-
-    // SUBINDO — o Mario só é esmagado quando as DUAS coisas acontecem ao mesmo tempo:
-    //  - ele está em pé em cima desta plataforma (que está subindo); e
-    //  - a cabeça dele está encostando no motor de cima.
-    // Bater a cabeça no motor em qualquer outra situação (pulando, em pé no chão) não mata.
-    private void CheckCrushAgainstTopMotor(BoxCollider2D platformCollider, float step)
-    {
-        // Área logo acima da plataforma, onde fica quem está em pé nela
-        Bounds bounds = platformCollider.bounds;
-        Vector2 probeCenter = new Vector2(bounds.center.x, bounds.max.y + crushContactTolerance);
-        Vector2 probeSize = new Vector2(bounds.size.x + crushContactTolerance * 2f, crushContactTolerance * 2f);
-
-        int amount = Physics2D.OverlapBox(probeCenter, probeSize, 0f, crushFilter, crushResults);
-        for (int i = 0; i < amount; i++)
-        {
-            Collider2D hit = crushResults[i];
-            PlayerHealth playerHealth = hit.GetComponent<PlayerHealth>();
-            Player player = hit.GetComponent<Player>();
-            if (playerHealth == null || player == null)
-            {
-                continue;
-            }
-
-            // Já está morrendo/congelado (ex: acabou de ser esmagado): a próxima plataforma que
-            // sobe só passa por ele, em vez de espremê-lo parado contra o motor.
             if (player.IsFrozen)
             {
                 IgnorePair(hit, platformCollider);
                 continue;
             }
 
-            if (!player.IsStandingOn(platformCollider))
+            float feetY = hit.bounds.min.y;
+            bool isStandingOnThisPlatform = player.IsStandingOn(platformCollider) ||
+                (feetY >= platformTop - (crushContactTolerance + step + 0.05f) && hit.bounds.center.y > platformTop);
+
+            if (isStandingOnThisPlatform)
+            {
+                // Quando a plataforma que desce entra no motor inferior e seu topo chega ao nível
+                // do piso (TravelBottomY), apoia o Mario no piso e libera a plataforma para sumir no motor.
+                if (platformTop <= shaft.TravelBottomY + 0.02f)
+                {
+                    player.PlaceFeetAt(shaft.TravelBottomY);
+                    IgnorePair(hit, platformCollider);
+                }
+                continue;
+            }
+
+            // O Mario está abaixo da superfície superior desta plataforma que desce:
+            // Só esmaga se a plataforma estiver vindo por cima dele E ele estiver na base do elevador.
+            bool platformComingFromAbove = probeCenter.y > hit.bounds.center.y && platformBottom >= shaft.TravelBottomY + 0.08f;
+            bool inBottomMotorCrushZone = player.IsGrounded && (IsInBottomMotorZone(hit) || IsStandingOnMotor(player));
+
+            if (platformComingFromAbove && inBottomMotorCrushZone)
+            {
+                Crush(hit, playerHealth, platformCollider);
+            }
+            else
+            {
+                // Está na plataforma do meio (ou no ar): atravessa sem empurrar o Mario para baixo!
+                IgnorePair(hit, platformCollider);
+            }
+        }
+    }
+
+    // SUBINDO:
+    // - Se o Mario está em pé sobre a plataforma que sobe e sua cabeça encosta no Motor Topo, é esmagado.
+    // - Se a plataforma está emergindo do Motor Base e os pés do Mario estão próximos do topo dela,
+    //   coloca o Mario suavemente em cima dela.
+    // - Se a plataforma encosta no Mario por baixo/lado enquanto os pés dele estão abaixo do topo
+    //   da plataforma, ignora a colisão para não empurrá-lo.
+    private void CheckAscendingPlatformContacts(BoxCollider2D platformCollider, Vector2 platformCenter, float step)
+    {
+        Vector2 probeCenter = platformCenter + platformCollider.offset;
+        float platformTop = probeCenter.y + platformCollider.size.y / 2f;
+
+        Vector2 probeSize = new Vector2(
+            platformCollider.size.x + crushContactTolerance * 2f,
+            platformCollider.size.y + (crushContactTolerance + step + 0.04f) * 2f
+        );
+
+        int amount = Physics2D.OverlapBox(probeCenter, probeSize, 0f, crushFilter, crushResults);
+        for (int i = 0; i < amount; i++)
+        {
+            Collider2D hit = crushResults[i];
+            PlayerHealth playerHealth = hit.GetComponent<PlayerHealth>();
+            Player player = hit.GetComponent<Player>();
+            if (playerHealth == null || player == null)
             {
                 continue;
             }
 
-            // O Mario sobe junto com a plataforma, então neste passo a cabeça dele também anda
-            // "step" pra cima — por isso a distância até o motor é comparada com a folga + o passo.
-            if (IsTouchingMotor(hit, crushContactTolerance + step))
+            if (player.IsFrozen)
             {
-                Crush(hit, playerHealth, platformCollider);
+                IgnorePair(hit, platformCollider);
+                continue;
+            }
+
+            float feetY = hit.bounds.min.y;
+            bool isStandingOnThisPlatform = player.IsStandingOn(platformCollider) ||
+                (feetY >= platformTop - (crushContactTolerance + step + 0.06f) && hit.bounds.center.y > platformTop);
+
+            if (isStandingOnThisPlatform)
+            {
+                if (IsTouchingTopMotor(hit, crushContactTolerance + step))
+                {
+                    Crush(hit, playerHealth, platformCollider);
+                }
+                else if (!player.IsStandingOn(platformCollider) && feetY <= platformTop + 0.02f)
+                {
+                    Physics2D.IgnoreCollision(hit, platformCollider, false);
+                    ignoredPairs.Remove((hit, platformCollider));
+                    player.PlaceFeetAt(platformTop);
+                }
+            }
+            else
+            {
+                IgnorePair(hit, platformCollider);
             }
         }
     }
 
     private void Crush(Collider2D playerCollider, PlayerHealth playerHealth, Collider2D platformCollider)
     {
-        // Solta a colisão física com essa plataforma: ela continua andando durante a animação de
-        // morte e, sem isso, espremeria o Mario contra o motor.
         IgnorePair(playerCollider, platformCollider);
         playerHealth.HandleCrushed();
     }
 
-    // Quando a plataforma reaparece no começo do percurso, o Mario pode estar exatamente ali
-    // (ex: em pé no motor de baixo de um elevador subindo — a plataforma surge na altura dos pés
-    // dele). Em vez de deixar a física empurrar ele pra fora de uma vez:
-    //  - se os PÉS dele estão dentro da plataforma, ela "pega" o Mario: ele é colocado em pé em
-    //    cima dela e, a partir do próximo passo, sobe junto (MovingPlatform) — parado, andando
-    //    pros lados ou pulando, tanto faz;
-    //  - se não (só a cabeça/corpo dentro dela, ou ele está congelado morrendo), a plataforma
-    //    passa através dele até os dois se separarem.
     private void HandlePlayerAtRespawn(BoxCollider2D platformCollider, Vector2 platformCenter, float step)
     {
         Vector2 probeCenter = platformCenter + platformCollider.offset;
@@ -319,15 +355,13 @@ public class Elevator : MonoBehaviour
                 continue;
             }
 
-            // A plataforma reaparece com a "sobra" do passo, então pode surgir até um passo acima
-            // do motor — os pés de quem está em pé no motor ficam um pouco abaixo da base dela.
             float feetY = hit.bounds.min.y;
-            bool feetInsidePlatform = feetY >= platformBottom - (crushContactTolerance + step) && feetY <= platformTop;
+            bool feetInsidePlatform = direction == ElevatorDirection.Up &&
+                feetY >= platformBottom - (crushContactTolerance + step) &&
+                feetY <= platformTop + (crushContactTolerance + step);
 
             if (feetInsidePlatform && !player.IsFrozen)
             {
-                // Garante a colisão ligada: se ela estivesse desligada de antes, o Mario seria
-                // colocado em cima da plataforma e cairia através dela.
                 Physics2D.IgnoreCollision(hit, platformCollider, false);
                 ignoredPairs.Remove((hit, platformCollider));
 
@@ -349,9 +383,6 @@ public class Elevator : MonoBehaviour
         }
     }
 
-    // Religa a colisão Mario x plataforma assim que eles não estão mais se encostando (a
-    // plataforma já passou por ele, ou ele já foi resetado pro início). Religar antes disso faria
-    // a física empurrar o Mario pra fora da plataforma de uma vez só.
     private void RestoreIgnoredCollisions()
     {
         for (int i = ignoredPairs.Count - 1; i >= 0; i--)
@@ -386,9 +417,32 @@ public class Elevator : MonoBehaviour
         return false;
     }
 
-    // Só o motor que fica ACIMA do Mario conta (a cabeça encostando nele), não o de baixo.
-    private bool IsTouchingMotor(Collider2D playerCollider, float maxDistance)
+    private bool IsInBottomMotorZone(Collider2D playerCollider)
     {
+        Collider2D bottomMotor = shaft.BottomMotorCollider;
+        if (bottomMotor != null)
+        {
+            ColliderDistance2D dist = Physics2D.Distance(playerCollider, bottomMotor);
+            if (dist.isOverlapped || dist.distance <= crushContactTolerance + 0.15f)
+            {
+                return true;
+            }
+        }
+
+        // Fallback caso o Mario esteja com os pés próximos ao nível de TravelBottomY no eixo do poço
+        bool alignedX = Mathf.Abs(playerCollider.bounds.center.x - transform.position.x) <= (platformWidth / 2f + playerCollider.bounds.extents.x);
+        bool nearBottomY = playerCollider.bounds.min.y <= shaft.TravelBottomY + 0.35f && playerCollider.bounds.max.y >= shaft.TravelBottomY - 0.5f;
+        return alignedX && nearBottomY;
+    }
+
+    private bool IsTouchingTopMotor(Collider2D playerCollider, float maxDistance)
+    {
+        Collider2D topMotor = shaft.TopMotorCollider;
+        if (topMotor != null)
+        {
+            return Physics2D.Distance(playerCollider, topMotor).distance <= maxDistance;
+        }
+
         foreach (Collider2D motor in shaft.MotorColliders)
         {
             if (motor == null || motor.bounds.min.y < playerCollider.bounds.center.y)
@@ -405,6 +459,19 @@ public class Elevator : MonoBehaviour
         return false;
     }
 
+    private void IgnoreCollisionsWithBarrels(Collider2D platformCollider)
+    {
+        Barrel[] barrels = FindObjectsByType<Barrel>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        foreach (Barrel barrel in barrels)
+        {
+            Collider2D barrelCol = barrel.GetComponent<Collider2D>();
+            if (barrelCol != null)
+            {
+                Physics2D.IgnoreCollision(barrelCol, platformCollider, true);
+            }
+        }
+    }
+
     private void OnDrawGizmosSelected()
     {
         if (platformColliders.Count == 0)
@@ -412,7 +479,6 @@ public class Elevator : MonoBehaviour
             return;
         }
 
-        // Área de contato de cada plataforma usada no esmagamento (só em Play, com o elevador selecionado)
         Gizmos.color = new Color(1f, 0f, 0f, 0.6f);
         foreach (BoxCollider2D platformCollider in platformColliders)
         {
