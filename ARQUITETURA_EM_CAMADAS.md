@@ -96,6 +96,8 @@ Prefabs prontos: `Elevator.prefab` (descendo) e `ElevatorUp.prefab` (subindo). O
 
 **`FireballAnimator.cs`** — cicla os sprites da chama no chão (`fireSprites`) e os sprites de escalada de escada (`ladderSprites`), espelhando a orientação conforme a direção horizontal informada pelo `Fireball.cs`.
 
+**`GameDisplayKeeper.cs`** — mantém a janela do jogo no monitor externo (a primeira tela em retrato, ou a indicada por `-tela N` na linha de comando), mesmo com o notebook como tela principal do Windows. Não fica em nenhuma cena: é criado sozinho ao abrir a build e confere a tela a cada troca de cena e a cada segundo. Não age no Editor.
+
 ## Nivel
 
 Scripts de **construção/geração do cenário** — não são gameplay em si, por isso não se encaixam nas 4 camadas do TCC. Continuam ativos e em uso, coexistindo com a abordagem mais recente de posicionar `Platform.prefab` manualmente peça por peça:
