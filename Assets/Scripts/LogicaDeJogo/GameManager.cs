@@ -7,6 +7,9 @@ public enum GameState
     WaitingForFirstBarrel,
     Playing,
     GameOver,
+    // Transição entre o Mario alcançar a GoalZone e a tela de resultados de fato aparecer —
+    // dá tempo da cutscene do Cano (queda + confusão) tocar antes do jogo "acabar" de verdade.
+    VictorySequence,
     Victory
 }
 
@@ -52,6 +55,9 @@ public class GameManager : MonoBehaviour
     public event Action<int> OnBonusChanged;
     public event Action OnMatchStarted;
     public event Action OnGameOver;
+    // Disparado no instante em que o Mario alcança a GoalZone — a cutscene de vitória do Cano
+    // (DonkeyKong.cs) escuta esse evento e, ao terminar, chama CompleteVictorySequence().
+    public event Action OnVictoryReached;
     public event Action OnVictory;
     public event Action OnGameRestarted;
 
@@ -301,7 +307,10 @@ public class GameManager : MonoBehaviour
         return false;
     }
 
-    // Chamado pela GoalZone quando o Mario alcança o objetivo no topo (RF16).
+    // Chamado pela GoalZone quando o Mario alcança o objetivo no topo (RF16). Não mostra a
+    // tela de resultados ainda — só congela o Mario e dispara OnVictoryReached, pra dar tempo
+    // da cutscene de vitória do Cano (queda + confusão) tocar. Quem chama CompleteVictorySequence()
+    // ao final dessa cutscene é o DonkeyKong.cs (ver OnVictoryReached).
     public void TriggerVictory()
     {
         if (State != GameState.Playing)
@@ -309,13 +318,27 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        State = GameState.Victory;
+        State = GameState.VictorySequence;
         FindPlayerReferences();
 
         if (player != null)
         {
             player.FreezeForVictory();
         }
+
+        ClearAllHazards();
+        OnVictoryReached?.Invoke();
+    }
+
+    // Chamado ao final da cutscene de vitória do Cano — só então a tela de resultados aparece.
+    public void CompleteVictorySequence()
+    {
+        if (State != GameState.VictorySequence)
+        {
+            return;
+        }
+
+        State = GameState.Victory;
 
         // Conversão 1:1 do Bônus restante em Score
         if (BonusTimer > 0)
@@ -325,7 +348,6 @@ public class GameManager : MonoBehaviour
             NotifyBonusChanged();
         }
 
-        ClearAllHazards();
         OnVictory?.Invoke();
     }
 
