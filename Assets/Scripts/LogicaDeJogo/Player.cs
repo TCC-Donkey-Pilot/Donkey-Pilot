@@ -41,9 +41,9 @@ public class Player : MonoBehaviour
     // onde fugir) quando uma plataforma desce em cima dele.
     public bool IsGrounded => grounded;
 
-    // Lido pelo Elevator.cs pra não "puxar" o Tico para o topo da plataforma enquanto ele
-    // ainda está subindo no impulso de um pulo passando pela borda do elevador.
-    public bool IsRising => direction.y > 0.05f;
+    // Lido pelo Elevator.cs pra saber a velocidade vertical atual do Tico (evitando puxá-lo
+    // pro topo da plataforma enquanto ele ainda sobe mais rápido do que o elevador).
+    public float VerticalVelocity => direction.y;
 
     // Lido pelo Elevator.cs: o Mario só é esmagado se estiver em pé em cima de um motor do
     // elevador. Confere os dois pés, pra valer mesmo com só metade dele em cima do motor.
