@@ -26,6 +26,30 @@ TextureImporter:
   - first:
       213: 100100008
     second: sea_waves_7
+  - first:
+      213: 100100009
+    second: sea_waves_8
+  - first:
+      213: 100100010
+    second: sea_waves_9
+  - first:
+      213: 100100011
+    second: sea_waves_10
+  - first:
+      213: 100100012
+    second: sea_waves_11
+  - first:
+      213: 100100013
+    second: sea_waves_12
+  - first:
+      213: 100100014
+    second: sea_waves_13
+  - first:
+      213: 100100015
+    second: sea_waves_14
+  - first:
+      213: 100100016
+    second: sea_waves_15
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -138,7 +162,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 224
+        y: 480
         width: 256
         height: 32
       alignment: 7
@@ -160,7 +184,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 192
+        y: 448
         width: 256
         height: 32
       alignment: 7
@@ -182,7 +206,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 160
+        y: 416
         width: 256
         height: 32
       alignment: 7
@@ -204,7 +228,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 128
+        y: 384
         width: 256
         height: 32
       alignment: 7
@@ -226,7 +250,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 96
+        y: 352
         width: 256
         height: 32
       alignment: 7
@@ -248,7 +272,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 64
+        y: 320
         width: 256
         height: 32
       alignment: 7
@@ -270,7 +294,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 32
+        y: 288
         width: 256
         height: 32
       alignment: 7
@@ -292,7 +316,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
+        y: 256
         width: 256
         height: 32
       alignment: 7
@@ -305,6 +329,182 @@ TextureImporter:
       bones: []
       spriteID: b2c3d4e5f6a7408192a3b4c5d6000008
       internalID: 100100008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 224
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d6000009
+      internalID: 100100009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 192
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d600000a
+      internalID: 100100010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 160
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d600000b
+      internalID: 100100011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_11
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d600000c
+      internalID: 100100012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 96
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d600000d
+      internalID: 100100013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 64
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d600000e
+      internalID: 100100014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 32
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d600000f
+      internalID: 100100015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sea_waves_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c3d4e5f6a7408192a3b4c5d6000010
+      internalID: 100100016
       vertices: []
       indices: 
       edges: []
@@ -331,6 +531,14 @@ TextureImporter:
       sea_waves_5: 100100006
       sea_waves_6: 100100007
       sea_waves_7: 100100008
+      sea_waves_8: 100100009
+      sea_waves_9: 100100010
+      sea_waves_10: 100100011
+      sea_waves_11: 100100012
+      sea_waves_12: 100100013
+      sea_waves_13: 100100014
+      sea_waves_14: 100100015
+      sea_waves_15: 100100016
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

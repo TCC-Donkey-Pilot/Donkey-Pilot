@@ -3335,6 +3335,14 @@ MonoBehaviour:
   - {fileID: 100100006, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
   - {fileID: 100100007, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
   - {fileID: 100100008, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100009, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100010, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100011, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100012, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100013, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100014, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100015, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
+  - {fileID: 100100016, guid: b2c3d4e5f6a7408192a3b4c5d6e7f801, type: 3}
   framesPerSecond: 6
   loop: 1
 --- !u!4 &908386632 stripped
