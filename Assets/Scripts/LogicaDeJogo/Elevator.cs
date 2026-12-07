@@ -244,8 +244,12 @@ public class Elevator : MonoBehaviour
             }
 
             float feetY = hit.bounds.min.y;
+            float platformLeft = probeCenter.x - platformCollider.size.x / 2f;
+            float platformRight = probeCenter.x + platformCollider.size.x / 2f;
+            bool horizontallySupported = hit.bounds.max.x > platformLeft + 0.06f && hit.bounds.min.x < platformRight - 0.06f;
+
             bool isStandingOnThisPlatform = player.IsStandingOn(platformCollider) ||
-                (feetY >= platformTop - (crushContactTolerance + step + 0.05f) && hit.bounds.center.y > platformTop);
+                (horizontallySupported && player.VerticalVelocity <= 0.05f && feetY >= platformTop - (crushContactTolerance + step + 0.05f) && hit.bounds.center.y > platformTop);
 
             if (isStandingOnThisPlatform)
             {
@@ -310,8 +314,13 @@ public class Elevator : MonoBehaviour
             }
 
             float feetY = hit.bounds.min.y;
+            float platformLeft = probeCenter.x - platformCollider.size.x / 2f;
+            float platformRight = probeCenter.x + platformCollider.size.x / 2f;
+            bool horizontallySupported = hit.bounds.max.x > platformLeft + 0.06f && hit.bounds.min.x < platformRight - 0.06f;
+            bool risingFasterThanPlatform = player.VerticalVelocity > speed + 0.1f;
+
             bool isStandingOnThisPlatform = player.IsStandingOn(platformCollider) ||
-                (feetY >= platformTop - (crushContactTolerance + step + 0.06f) && hit.bounds.center.y > platformTop);
+                (horizontallySupported && !risingFasterThanPlatform && feetY >= platformTop - (crushContactTolerance + step + 0.06f) && hit.bounds.center.y > platformTop);
 
             if (isStandingOnThisPlatform)
             {
@@ -319,7 +328,7 @@ public class Elevator : MonoBehaviour
                 {
                     Crush(hit, playerHealth, platformCollider);
                 }
-                else if (!player.IsStandingOn(platformCollider) && feetY <= platformTop + 0.02f)
+                else if (!player.IsStandingOn(platformCollider) && horizontallySupported && !risingFasterThanPlatform && feetY <= platformTop + 0.02f)
                 {
                     Physics2D.IgnoreCollision(hit, platformCollider, false);
                     ignoredPairs.Remove((hit, platformCollider));

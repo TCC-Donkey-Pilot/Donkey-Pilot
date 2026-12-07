@@ -41,6 +41,10 @@ public class Player : MonoBehaviour
     // onde fugir) quando uma plataforma desce em cima dele.
     public bool IsGrounded => grounded;
 
+    // Lido pelo Elevator.cs pra saber a velocidade vertical atual do Tico (evitando puxá-lo
+    // pro topo da plataforma enquanto ele ainda sobe mais rápido do que o elevador).
+    public float VerticalVelocity => direction.y;
+
     // Lido pelo Elevator.cs: o Mario só é esmagado se estiver em pé em cima de um motor do
     // elevador. Confere os dois pés, pra valer mesmo com só metade dele em cima do motor.
     public bool IsStandingOn(Collider2D ground)
@@ -76,7 +80,27 @@ public class Player : MonoBehaviour
 
         startPosition = transform.position;
         startRotation = transform.eulerAngles; // respeita o lado pra onde o Mario foi virado na cena
+        SnapStartPositionToGround();
         animator?.SetState(false, true, 0f, 0f);
+    }
+
+    // Garante que a posição inicial já comece 100% encostada na viga de baixo, evitando uma
+    // micro-queda de 1–2px ao destravar no primeiro barril (que fazia piscar o sprite de pulo/passo).
+    private void SnapStartPositionToGround()
+    {
+        if (collider == null)
+        {
+            return;
+        }
+
+        float bottomY = collider.bounds.min.y;
+        Vector2 origin = new Vector2(transform.position.x, bottomY + 0.05f);
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, 0.5f, LayerMask.GetMask("Ground"));
+        if (hit.collider != null && hit.distance > 0.001f)
+        {
+            PlaceFeetAt(hit.point.y);
+            startPosition = transform.position;
+        }
     }
 
     private void CheckCollision()
@@ -85,20 +109,25 @@ public class Player : MonoBehaviour
         currentLadderCollider = null;
 
         float rayLength = 0.1f;
-        float halfWidth = collider.bounds.extents.x * 0.8f;
+        float halfWidth = collider.bounds.extents.x * 0.96f;
         float bottomY = collider.bounds.min.y; // bottom of Mario's capsule collider
 
-        // Start rays slightly inside the collider to prevent losing contact on slopes
+        // Start rays slightly inside the collider to prevent losing contact on slopes and platform edges
         Vector2 originLeft = new Vector2(transform.position.x - halfWidth, bottomY + 0.05f);
+        Vector2 originCenter = new Vector2(transform.position.x, bottomY + 0.05f);
         Vector2 originRight = new Vector2(transform.position.x + halfWidth, bottomY + 0.05f);
 
-        RaycastHit2D hitLeft = Physics2D.Raycast(originLeft, Vector2.down, rayLength, LayerMask.GetMask("Ground"));
-        RaycastHit2D hitRight = Physics2D.Raycast(originRight, Vector2.down, rayLength, LayerMask.GetMask("Ground"));
+        int groundMask = LayerMask.GetMask("Ground");
+        RaycastHit2D hitLeft = Physics2D.Raycast(originLeft, Vector2.down, rayLength, groundMask);
+        RaycastHit2D hitCenter = Physics2D.Raycast(originCenter, Vector2.down, rayLength, groundMask);
+        RaycastHit2D hitRight = Physics2D.Raycast(originRight, Vector2.down, rayLength, groundMask);
 
-        groundColliderLeft = hitLeft.collider;
-        groundColliderRight = hitRight.collider;
-        grounded = hitLeft.collider != null || hitRight.collider != null;
-        currentPlatformCollider = hitLeft.collider != null ? hitLeft.collider : hitRight.collider;
+        groundColliderLeft = hitLeft.collider != null ? hitLeft.collider : hitCenter.collider;
+        groundColliderRight = hitRight.collider != null ? hitRight.collider : hitCenter.collider;
+        grounded = hitLeft.collider != null || hitCenter.collider != null || hitRight.collider != null;
+        currentPlatformCollider = hitCenter.collider != null
+            ? hitCenter.collider
+            : (hitLeft.collider != null ? hitLeft.collider : hitRight.collider);
         currentMovingPlatform = currentPlatformCollider != null ? currentPlatformCollider.GetComponent<MovingPlatform>() : null;
 
         // Check for ladder using OverlapBox.
