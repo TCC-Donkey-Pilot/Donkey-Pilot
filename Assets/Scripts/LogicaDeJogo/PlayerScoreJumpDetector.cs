@@ -8,6 +8,10 @@ using UnityEngine;
 // Possui proteção anti-farm para pontuar apenas 1 vez por obstáculo durante o mesmo salto.
 public class PlayerScoreJumpDetector : MonoBehaviour
 {
+    // Camada de Apresentação (AudioManager) assina este evento pra tocar o SFX de esquiva —
+    // dispara uma vez por aterrissagem com pelo menos 1 obstáculo saltado com sucesso.
+    public event System.Action OnObstacleDodged;
+
     [Header("Detecção")]
     [Tooltip("Distância máxima abaixo dos pés do Mario para registrar que o perigo foi saltado")]
     public float detectionDepth = 0.85f;
@@ -106,6 +110,7 @@ public class PlayerScoreJumpDetector : MonoBehaviour
         }
 
         GameManager.Instance.AddScore(pointsAwarded);
+        OnObstacleDodged?.Invoke();
         Debug.Log($"[Scoring] Salto bem-sucedido sobre {count} obstáculo(s)! +{pointsAwarded} pontos.");
     }
 
