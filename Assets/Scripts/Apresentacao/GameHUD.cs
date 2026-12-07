@@ -76,20 +76,19 @@ public class GameHUD : MonoBehaviour
 
     private bool IsShowingResults => displayedState == GameState.Victory || displayedState == GameState.GameOver;
 
-    // Ícone 11x10 das vidas no canto superior direito (estilo Steamboat / Arcade da imagem de referência:
-    // "." = transparente, "B" = contorno/orelhas pretas, "W" = rosto/quepe branco, "G" = detalhe cinza)
+    // Ícone 10x9 das vidas do Tico extraído 1:1 do sprite "vida" em Assets/Sprites/spritesheet_v0.png:
+    // "." = transparente, "B" = preto (27,27,27), "L" = cinza claro (180,180,180), "W" = branco (255,255,255)
     private static readonly string[] LifeIconRows =
     {
-        "....WWW....", // topo do quepe
-        "...WWWWW...", // quepe de capitão
-        ".BBGGGGGBB.", // orelhas + aba do quepe
-        "BBBBBBBBBBB", // orelhas + cabeça
-        "BBBWWWWWBBB", // orelhas + testa branca
-        ".BBWBBBWBB.", // olhos clássicos
-        "..BWBBBWBB.", // olhos + focinho
-        "..BWWWWWB..", // bochechas brancas
-        "...BWWWB...", // queixo
-        "....BBB...."  // base
+        "...BB.....",
+        "....WB....",
+        ".BB.WW.BB.",
+        "BBBBLWBBBB",
+        "BBBLLLBBBB",
+        ".BLWWWWBB.",
+        "..WBWBWW..",
+        "..WBWBWL..",
+        ".BWWWWL..."
     };
 
     // Ícone 9x7 de troféu retrô para a faixa de vencedor da tela de resultados
@@ -815,7 +814,9 @@ public class GameHUD : MonoBehaviour
                     continue;
                 }
 
-                Color32 color = ch == 'W' ? White : (ch == 'G' ? MidGray : Black);
+                Color32 color = ch == 'W'
+                    ? new Color32(255, 255, 255, 255)
+                    : (ch == 'L' ? new Color32(180, 180, 180, 255) : new Color32(27, 27, 27, 255));
                 SetPixelSafe(startX + c, py, color);
             }
         }
