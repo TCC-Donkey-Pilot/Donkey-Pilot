@@ -29,16 +29,29 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
     [Tooltip("Quanto tempo (ms) a leitura espera por uma linha antes de tentar de novo")]
     public int readTimeoutMs = 500;
 
+    [Header("Fallback de teclado (quando o Arduino não está conectado)")]
+    [Tooltip("Se ativado e a porta serial não existir, permite testar os lançamentos pelo teclado sem atrapalhar quando o Arduino estiver conectado")]
+    public bool enableKeyboardFallback = true;
+    [Tooltip("Simula uma esfera inserida na chaminé normal quando em modo fallback")]
+    public KeyCode fallbackNormalBallKey = KeyCode.B;
+    [Tooltip("Simula uma esfera inserida na chaminé da fornalha quando em modo fallback")]
+    public KeyCode fallbackFireballBallKey = KeyCode.F;
+
+    public bool IsUsingKeyboardFallback => usingKeyboardFallback;
+
     public event Action OnNormalBallDetected;
     public event Action OnFireballBallDetected;
 
     private SerialPort serialPort;
     private Thread readThread;
     private volatile bool keepReading;
+    private bool usingKeyboardFallback;
     private readonly ConcurrentQueue<string> incomingMessages = new ConcurrentQueue<string>();
 
     private void Awake()
     {
+        usingKeyboardFallback = false;
+
         try
         {
             serialPort = new SerialPort(portName, baudRate)
@@ -55,12 +68,21 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
             readThread = new Thread(ReadLoop) { IsBackground = true };
             readThread.Start();
 
-            Debug.Log($"[SerialBallCommunication] Porta {portName} aberta a {baudRate} baud.");
+            Debug.Log($"[SerialBallCommunication] Porta {portName} aberta a {baudRate} baud (modo Arduino ativo).");
         }
         catch (Exception e)
         {
-            Debug.LogError($"[SerialBallCommunication] Não foi possível abrir '{portName}': {e.Message}. " +
-                "Confira a porta no Gerenciador de Dispositivos e se a Arduino IDE (Monitor Serial) está fechada.");
+            if (enableKeyboardFallback)
+            {
+                usingKeyboardFallback = true;
+                Debug.LogWarning($"[SerialBallCommunication] Porta '{portName}' indisponível ({e.Message}). " +
+                    $"Modo teclado fallback ativado: '{fallbackNormalBallKey}' = barril normal, '{fallbackFireballBallKey}' = barril fornalha.");
+            }
+            else
+            {
+                Debug.LogError($"[SerialBallCommunication] Não foi possível abrir '{portName}': {e.Message}. " +
+                    "Confira a porta no Gerenciador de Dispositivos e se a Arduino IDE (Monitor Serial) está fechada.");
+            }
         }
     }
 
@@ -98,6 +120,21 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
         while (incomingMessages.TryDequeue(out string message))
         {
             HandleMessage(message);
+        }
+
+        if (usingKeyboardFallback)
+        {
+            if (Input.GetKeyDown(fallbackNormalBallKey))
+            {
+                Debug.Log("[SerialBallCommunication] (Fallback teclado) Esfera simulada na chaminé normal.");
+                OnNormalBallDetected?.Invoke();
+            }
+
+            if (Input.GetKeyDown(fallbackFireballBallKey))
+            {
+                Debug.Log("[SerialBallCommunication] (Fallback teclado) Esfera simulada na chaminé da fornalha.");
+                OnFireballBallDetected?.Invoke();
+            }
         }
     }
 
@@ -144,6 +181,12 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
 
     public void SendReleaseBall()
     {
+        if (usingKeyboardFallback)
+        {
+            Debug.Log("[SerialBallCommunication] (Fallback teclado) Liberaria uma esfera física pendente (sem Arduino conectado).");
+            return;
+        }
+
         if (serialPort == null || !serialPort.IsOpen)
         {
             Debug.LogWarning("[SerialBallCommunication] Porta serial fechada — não foi possível liberar a esfera.");
