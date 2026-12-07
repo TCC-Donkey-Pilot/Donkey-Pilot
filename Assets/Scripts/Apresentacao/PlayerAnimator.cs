@@ -29,8 +29,8 @@ public class PlayerAnimator : MonoBehaviour
     public Sprite brakeSpriteRight;
     public Sprite brakeSpriteLeft;
     [Tooltip("Por quanto tempo o quadro de freio fica na tela antes de voltar a animar a corrida normal")]
-    public float brakeDuration = 0.25f;
-    private bool hasFacing;
+    public float brakeDuration = 0.08f;
+    private bool wasRunning;
     private bool facingRight;
     private float brakeTimer;
     private bool brakeShowRightSprite;
@@ -215,6 +215,8 @@ public class PlayerAnimator : MonoBehaviour
 
         if (climbing)
         {
+            wasRunning = false;
+            brakeTimer = 0f;
             spriteRenderer.flipX = false;
             if (climbingSprites != null && climbingSprites.Length > 0)
             {
@@ -227,6 +229,8 @@ public class PlayerAnimator : MonoBehaviour
         }
         else if (!grounded)
         {
+            wasRunning = false;
+            brakeTimer = 0f;
             bool jumpFacingLeft = Mathf.Approximately(transform.eulerAngles.y, 180f);
             Sprite activeJumpSprite = (jumpFacingLeft && jumpSpriteLeft != null) ? jumpSpriteLeft : jumpSpriteRight;
             spriteRenderer.flipX = jumpFacingLeft && activeJumpSprite == jumpSpriteLeft;
@@ -235,14 +239,14 @@ public class PlayerAnimator : MonoBehaviour
         else if (Mathf.Abs(horizontalSpeed) > 0.01f)
         {
             bool movingRight = horizontalSpeed > 0f;
-            if (!hasFacing)
+            if (!wasRunning)
             {
                 facingRight = movingRight;
-                hasFacing = true;
+                wasRunning = true;
             }
             else if (movingRight != facingRight)
             {
-                // Inverteu a direção enquanto corria: mostra por um instante o quadro de freio
+                // Inverteu a direção enquanto corria sem parar: mostra rapidamente o quadro de freio
                 // virado pro lado de onde ele veio, antes de voltar a animar a corrida normal.
                 brakeShowRightSprite = facingRight;
                 brakeTimer = brakeDuration;
@@ -285,6 +289,8 @@ public class PlayerAnimator : MonoBehaviour
         }
         else
         {
+            wasRunning = false;
+            brakeTimer = 0f;
             spriteRenderer.flipX = false;
             spriteRenderer.sprite = idleSprite;
         }

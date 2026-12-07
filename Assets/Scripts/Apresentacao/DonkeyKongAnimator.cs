@@ -53,10 +53,12 @@ public class DonkeyKongAnimator : MonoBehaviour
     private Coroutine deathPoseLoop;
     private Coroutine confusionLoop;
     private int idleIndex;
+    private Vector3 initialPosition;
 
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        initialPosition = transform.position;
     }
 
     private void Start()
@@ -70,6 +72,7 @@ public class DonkeyKongAnimator : MonoBehaviour
     public void PlayStatic()
     {
         SetRoutine(null);
+        transform.position = initialPosition;
         if (idleSprites != null && idleSprites.Length > 0)
         {
             idleIndex = 0;

@@ -5714,7 +5714,7 @@ MonoBehaviour:
   climbingSpriteIndex: 0
   brakeSpriteRight: {fileID: 1365532757, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
   brakeSpriteLeft: {fileID: -1411988091, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
-  brakeDuration: 0.25
+  brakeDuration: 0.08
   climbTopSprites:
   - {fileID: -37032414, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
   - {fileID: -2021343552, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}

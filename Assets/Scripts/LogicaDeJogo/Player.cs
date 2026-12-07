@@ -375,16 +375,6 @@ public class Player : MonoBehaviour
                 float ladderBottomY = currentLadderCollider.bounds.min.y;
                 float feetY = collider.bounds.min.y;
 
-                // Centraliza suavemente o Mario no eixo X da escada enquanto sobe/desce
-                // (mesmo que o jogador esteja segurando para o lado ao mesmo tempo)
-                if (Mathf.Abs(vertical) > 0.01f)
-                {
-                    float targetX = currentLadderCollider.bounds.center.x;
-                    float newX = Mathf.MoveTowards(rigidbody.position.x, targetX, moveSpeed * 2f * Time.deltaTime);
-                    rigidbody.position = new Vector2(newX, rigidbody.position.y);
-                    transform.position = new Vector3(newX, transform.position.y, transform.position.z);
-                }
-
                 // Ao subir: quando os pés alcançam o topo da escada, posiciona no piso superior,
                 // zera a velocidade vertical e toca a animação de saída no topo.
                 if (vertical > 0f && feetY >= ladderTopY - 0.01f)
@@ -465,6 +455,17 @@ public class Player : MonoBehaviour
         if (!IsFrozen && grounded && !climbing && currentMovingPlatform != null)
         {
             platformVelocity = currentMovingPlatform.Velocity;
+        }
+
+        if (!IsFrozen && climbing && currentLadderCollider != null && Mathf.Abs(direction.y) > 0.01f)
+        {
+            // Centraliza suavemente no eixo X da escada junto com o deslocamento vertical
+            // no mesmo MovePosition, evitando cancelar o movimento vertical no Update.
+            float targetX = currentLadderCollider.bounds.center.x;
+            float nextX = Mathf.MoveTowards(rigidbody.position.x, targetX, moveSpeed * 2f * Time.fixedDeltaTime);
+            float nextY = rigidbody.position.y + direction.y * Time.fixedDeltaTime;
+            rigidbody.MovePosition(new Vector2(nextX, nextY));
+            return;
         }
 
         rigidbody.MovePosition(rigidbody.position + (direction + platformVelocity) * Time.fixedDeltaTime);
