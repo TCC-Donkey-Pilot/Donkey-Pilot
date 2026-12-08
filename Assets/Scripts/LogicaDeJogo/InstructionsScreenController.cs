@@ -60,7 +60,7 @@ public class InstructionsScreenController : MonoBehaviour
         }
 
         bool clickedOption = hovered >= 0 && Input.GetMouseButtonDown(0);
-        bool pressedConfirm = Input.GetButtonDown("Jump") ||
+        bool pressedConfirm = GameInput.GetJumpDown() ||
                               Input.GetKeyDown(KeyCode.Return) ||
                               Input.GetKeyDown(KeyCode.KeypadEnter);
 
@@ -76,7 +76,7 @@ public class InstructionsScreenController : MonoBehaviour
 
     private void HandleHorizontalNavigation()
     {
-        float horizontal = Input.GetAxisRaw("Horizontal");
+        float horizontal = GameInput.GetAxis("Horizontal", raw: true);
         bool pressedLeft = Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A);
         bool pressedRight = Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D);
 
