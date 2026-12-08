@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.IO.Ports;
 using System.Threading;
@@ -28,6 +29,8 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
     public int baudRate = 9600;
     [Tooltip("Quanto tempo (ms) a leitura espera por uma linha antes de tentar de novo")]
     public int readTimeoutMs = 500;
+    [Tooltip("Mostra no Console as linhas DEBUG:/LEITURA: do firmware (sensores, servo, ruído). Ligue só pra calibrar")]
+    public bool logFirmwareDebug = false;
 
     [Header("Fallback de teclado (quando o Arduino não está conectado)")]
     [Tooltip("Se ativado e a porta serial não existir, permite testar os lançamentos pelo teclado sem atrapalhar quando o Arduino estiver conectado")]
@@ -36,6 +39,15 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
     public KeyCode fallbackNormalBallKey = KeyCode.B;
     [Tooltip("Simula uma esfera inserida na chaminé da fornalha quando em modo fallback")]
     public KeyCode fallbackFireballBallKey = KeyCode.F;
+
+    [Header("Teste de bancada da liberação (só com Arduino conectado)")]
+    [Tooltip("Liga a tecla que manda vários RELEASE_BALL seguidos, pra calibrar o tempoMinimoFechado do firmware. Deixe desligado no jogo normal")]
+    public bool enableReleaseBurstTestKey = false;
+    public KeyCode releaseBurstTestKey = KeyCode.L;
+    [Tooltip("Quantos RELEASE_BALL mandar a cada aperto da tecla")]
+    [Min(1)] public int releaseBurstCount = 3;
+    [Tooltip("Intervalo (s) entre cada RELEASE_BALL da rajada. 0 = todos de uma vez")]
+    [Min(0f)] public float releaseBurstIntervalSeconds = 0.2f;
 
     public bool IsUsingKeyboardFallback => usingKeyboardFallback;
 
@@ -136,6 +148,23 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
                 OnFireballBallDetected?.Invoke();
             }
         }
+        else if (enableReleaseBurstTestKey && Input.GetKeyDown(releaseBurstTestKey))
+        {
+            StartCoroutine(SendReleaseBurst());
+        }
+    }
+
+    private IEnumerator SendReleaseBurst()
+    {
+        Debug.Log($"[SerialBallCommunication] Teste de bancada: {releaseBurstCount} RELEASE_BALL, intervalo {releaseBurstIntervalSeconds}s.");
+        for (int i = 0; i < releaseBurstCount; i++)
+        {
+            SendReleaseBall();
+            if (i < releaseBurstCount - 1 && releaseBurstIntervalSeconds > 0f)
+            {
+                yield return new WaitForSeconds(releaseBurstIntervalSeconds);
+            }
+        }
     }
 
     private void HandleMessage(string message)
@@ -163,7 +192,10 @@ public class SerialBallCommunication : MonoBehaviour, IBallCommunication
                 // está religada.
                 if (message.StartsWith("LEITURA:") || message.StartsWith("DEBUG:"))
                 {
-                    Debug.Log($"[SerialBallCommunication] {message}");
+                    if (logFirmwareDebug)
+                    {
+                        Debug.Log($"[SerialBallCommunication] {message}");
+                    }
                 }
                 else if (message.StartsWith("WARN:"))
                 {
