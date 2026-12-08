@@ -393,6 +393,8 @@ public class GameHUD : MonoBehaviour
             return;
         }
 
+        AudioManager.Instance?.PlayMenuClick();
+
         if (optionIndex == ResultOptionExit)
         {
             GameManager.Instance.ReturnToTitleScene();

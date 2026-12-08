@@ -110,6 +110,8 @@ public class InstructionsScreenController : MonoBehaviour
 
     private void ActivateOption(int optionIndex)
     {
+        AudioManager.Instance?.PlayMenuClick();
+
         if (optionIndex == OptionBack)
         {
             GoBack();

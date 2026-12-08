@@ -206,6 +206,8 @@ public class TitleScreenController : MonoBehaviour
 
     private void ActivateOption(int optionIndex)
     {
+        AudioManager.Instance?.PlayMenuClick();
+
         if (optionIndex == OptionTutorial)
         {
             OpenTutorial();
@@ -222,6 +224,8 @@ public class TitleScreenController : MonoBehaviour
 
     private void ActivateConfirmOption(int confirmIndex)
     {
+        AudioManager.Instance?.PlayMenuClick();
+
         if (confirmIndex == ConfirmYes)
         {
             QuitGame();
