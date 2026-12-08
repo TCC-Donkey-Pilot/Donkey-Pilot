@@ -67,6 +67,7 @@ public class TitleScreenController : MonoBehaviour
             return;
         }
 
+        int previousSelected = selectedIndex;
         HandleKeyboardAndStickNavigation();
 
         int hovered = -1;
@@ -79,6 +80,11 @@ public class TitleScreenController : MonoBehaviour
                 selectedIndex = hovered;
             }
             view.SetSelectionState(selectedIndex, hovered);
+        }
+
+        if (selectedIndex != previousSelected)
+        {
+            AudioManager.Instance?.PlayMenuNavigate();
         }
 
         bool clickedOption = hovered >= 0 && Input.GetMouseButtonDown(0);
@@ -105,6 +111,7 @@ public class TitleScreenController : MonoBehaviour
             return;
         }
 
+        int previousConfirmSelected = confirmSelectedIndex;
         HandleConfirmationNavigation();
 
         int hovered = -1;
@@ -117,6 +124,11 @@ public class TitleScreenController : MonoBehaviour
                 confirmSelectedIndex = hovered;
             }
             view.SetExitConfirmationState(true, confirmSelectedIndex, hovered);
+        }
+
+        if (confirmSelectedIndex != previousConfirmSelected)
+        {
+            AudioManager.Instance?.PlayMenuNavigate();
         }
 
         bool clickedOption = hovered >= 0 && Input.GetMouseButtonDown(0);
@@ -206,6 +218,8 @@ public class TitleScreenController : MonoBehaviour
 
     private void ActivateOption(int optionIndex)
     {
+        AudioManager.Instance?.PlayMenuClick();
+
         if (optionIndex == OptionTutorial)
         {
             OpenTutorial();
@@ -222,6 +236,8 @@ public class TitleScreenController : MonoBehaviour
 
     private void ActivateConfirmOption(int confirmIndex)
     {
+        AudioManager.Instance?.PlayMenuClick();
+
         if (confirmIndex == ConfirmYes)
         {
             QuitGame();

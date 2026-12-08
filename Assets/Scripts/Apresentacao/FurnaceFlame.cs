@@ -17,6 +17,9 @@ public class FurnaceFlame : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private bool showingFrame2;
 
+    public event System.Action OnIgnited;
+    public event System.Action OnExtinguished;
+
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -34,13 +37,24 @@ public class FurnaceFlame : MonoBehaviour
 
         CancelInvoke(nameof(Extinguish));
         Invoke(nameof(Extinguish), litDuration);
+
+        OnIgnited?.Invoke();
     }
 
     public void Extinguish()
     {
+        bool wasLit = spriteRenderer != null && spriteRenderer.enabled;
         CancelInvoke(nameof(ToggleFrame));
         CancelInvoke(nameof(Extinguish));
-        spriteRenderer.enabled = false;
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.enabled = false;
+        }
+
+        if (wasLit)
+        {
+            OnExtinguished?.Invoke();
+        }
     }
 
     private void ToggleFrame()

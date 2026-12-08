@@ -37,9 +37,17 @@ public class Player : MonoBehaviour
     // o motivo (choque com barril, ou qualquer outra coisa que precise disso no futuro).
     public bool IsFrozen { get; private set; }
 
+    // Camada de Apresentação (AudioManager) assina este evento pra tocar o SFX de pulo —
+    // o Player não sabe que existe som, só avisa que o pulo aconteceu.
+    public event System.Action OnJumped;
+
     // Lido pelo Elevator.cs pra saber se o Mario está apoiado em algo (e, portanto, sem pra
     // onde fugir) quando uma plataforma desce em cima dele.
     public bool IsGrounded => grounded;
+
+    // Lido pela Camada de Apresentação (AudioManager) pra tocar passos e escada no ritmo.
+    public bool IsClimbing => climbing;
+    public float HorizontalVelocity => direction.x;
 
     // Lido pelo Elevator.cs pra saber a velocidade vertical atual do Tico (evitando puxá-lo
     // pro topo da plataforma enquanto ele ainda sobe mais rápido do que o elevador).
@@ -425,6 +433,7 @@ public class Player : MonoBehaviour
         else if (grounded && input.JumpPressed)
         {
             direction = Vector2.up * jumpStrength;
+            OnJumped?.Invoke();
         }
         else
         {

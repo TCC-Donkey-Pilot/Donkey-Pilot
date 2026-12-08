@@ -55,6 +55,9 @@ public class DonkeyKongAnimator : MonoBehaviour
     private int idleIndex;
     private Vector3 initialPosition;
 
+    // Disparado no instante em que o Cano termina a queda (atinge fallTarget) na cutscene de vitória.
+    public event System.Action OnFallLanded;
+
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -199,6 +202,8 @@ public class DonkeyKongAnimator : MonoBehaviour
             }
             transform.position = fallTarget.position;
         }
+
+        OnFallLanded?.Invoke();
 
         // 2. Pose de morrendo/confuso em loop, com a confusão giratória acima da cabeça
         deathPoseLoop = StartCoroutine(DeathPoseLoopRoutine());

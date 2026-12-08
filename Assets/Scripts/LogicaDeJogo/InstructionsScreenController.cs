@@ -45,6 +45,7 @@ public class InstructionsScreenController : MonoBehaviour
             return;
         }
 
+        int previousSelected = selectedIndex;
         HandleHorizontalNavigation();
 
         int hovered = -1;
@@ -57,6 +58,11 @@ public class InstructionsScreenController : MonoBehaviour
                 selectedIndex = hovered;
             }
             view.SetSelectionState(selectedIndex, hovered);
+        }
+
+        if (selectedIndex != previousSelected)
+        {
+            AudioManager.Instance?.PlayMenuNavigate();
         }
 
         bool clickedOption = hovered >= 0 && Input.GetMouseButtonDown(0);
@@ -110,6 +116,8 @@ public class InstructionsScreenController : MonoBehaviour
 
     private void ActivateOption(int optionIndex)
     {
+        AudioManager.Instance?.PlayMenuClick();
+
         if (optionIndex == OptionBack)
         {
             GoBack();

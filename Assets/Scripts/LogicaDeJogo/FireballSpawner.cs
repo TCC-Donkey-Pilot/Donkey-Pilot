@@ -37,6 +37,10 @@ public class FireballSpawner : MonoBehaviour
     private IBallCommunication communication;
     private float lastFireballSpawnTime = float.NegativeInfinity;
 
+    // Disparado no instante em que um barril ou foguinho emerge da fornalha (ouvido pelo AudioManager).
+    public event System.Action OnBarrelSpawned;
+    public event System.Action OnFireballSpawned;
+
     private void Awake()
     {
 #if UNITY_EDITOR
@@ -101,6 +105,7 @@ public class FireballSpawner : MonoBehaviour
         {
             Instantiate(barrelPrefab, transform.position, Quaternion.identity);
             GameManager.Instance?.RegisterBarrelLaunched();
+            OnBarrelSpawned?.Invoke();
             Debug.Log("[FireballSpawner] Barril lançado pela fogueira!");
         }
         else
@@ -139,6 +144,7 @@ public class FireballSpawner : MonoBehaviour
                 fbComponent.initialDirection = fireballInitialDirection;
             }
             furnaceFlame?.Ignite();
+            OnFireballSpawned?.Invoke();
             Debug.Log("[FireballSpawner] Foguinho saindo da fogueira!");
         }
         else

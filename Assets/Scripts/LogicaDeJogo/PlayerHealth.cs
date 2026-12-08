@@ -10,6 +10,10 @@ using UnityEngine;
 // houver vidas (ou modo infiniteLives ativo), reseta a posição e concede invencibilidade temporária.
 public class PlayerHealth : MonoBehaviour
 {
+    // Camada de Apresentação (AudioManager) assina este evento pra tocar o SFX de atingido —
+    // dispara no instante do choque, cobrindo barril/foguinho, queda fora da área e esmagamento.
+    public event System.Action OnHit;
+
     [Header("Reação ao ser atingido por um barril (ou cair fora da área jogável)")]
     public float hitStunDuration = 1f;   // tempo total congelado/piscando, estilo arcade clássico
     public float hitBlinkInterval = 0.1f; // intervalo entre cada "piscada" do sprite
@@ -98,6 +102,7 @@ public class PlayerHealth : MonoBehaviour
             return;
         }
 
+        OnHit?.Invoke();
         StartCoroutine(HitStunRoutine());
     }
 
