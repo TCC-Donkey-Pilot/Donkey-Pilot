@@ -17,6 +17,10 @@ public class PlayerInput : MonoBehaviour
     public string jumpButton = "Jump";
     public KeyCode restartKey = KeyCode.R;
 
+    [Header("Controle do arcade (Raspberry Pi Pico RP2040)")]
+    [Tooltip("Lê também o manche e o botão do controle USB (ver GameInput). Desligue numa instância de segundo jogador pra ela não reagir ao mesmo controle")]
+    public bool readArcadeController = true;
+
     public float Horizontal { get; private set; }
     public float Vertical { get; private set; }
     public bool JumpPressed { get; private set; }
@@ -24,9 +28,9 @@ public class PlayerInput : MonoBehaviour
 
     private void Update()
     {
-        Horizontal = Input.GetAxis(horizontalAxis);
-        Vertical = Input.GetAxis(verticalAxis);
-        JumpPressed = Input.GetButtonDown(jumpButton);
+        Horizontal = GameInput.GetAxis(horizontalAxis, raw: false, includeController: readArcadeController && horizontalAxis == "Horizontal");
+        Vertical = GameInput.GetAxis(verticalAxis, raw: false, includeController: readArcadeController && verticalAxis == "Vertical");
+        JumpPressed = GameInput.GetJumpDown(jumpButton, includeController: readArcadeController);
         RestartPressed = Input.GetKeyDown(restartKey);
     }
 }

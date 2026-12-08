@@ -303,7 +303,7 @@ public class GameHUD : MonoBehaviour
         int previousSelected = selectedResultOption;
         int previousHovered = hoveredResultOption;
 
-        float vertical = Input.GetAxisRaw("Vertical");
+        float vertical = GameInput.GetAxis("Vertical", raw: true);
         bool pressedUp = Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
         bool pressedDown = Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
 
@@ -347,7 +347,7 @@ public class GameHUD : MonoBehaviour
         }
 
         bool clickedOption = hoveredResultOption >= 0 && Input.GetMouseButtonDown(0);
-        bool pressedConfirm = Input.GetButtonDown("Jump") ||
+        bool pressedConfirm = GameInput.GetJumpDown() ||
                               Input.GetKeyDown(KeyCode.Return) ||
                               Input.GetKeyDown(KeyCode.KeypadEnter) ||
                               Input.GetKeyDown(KeyCode.Space);
