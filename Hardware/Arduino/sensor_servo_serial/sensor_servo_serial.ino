@@ -82,13 +82,24 @@ struct Sensor {
   unsigned long marcaFimBloqueio;     // millis() de quando o feixe voltou a ficar livre -- usado pela proteção cruzada, ver pausaCruzadaMs
   bool avisoRuido;              // preenchido por calibrarSensor(), lido só em setup()
   bool avisoLimiarAlto;         // preenchido por calibrarSensor(), lido só em setup()
-  bool quaseRegistrado;         // ver "QUASE" em verificarSensor() -- evita log repetido na mesma passagem
+  int leituraPico;              // maior leitura durante o bloqueio atual
+  unsigned int ruidosIgnorados; // picos descartados desde o último resumo, ver imprimirResumoRuido()
+  int maiorPicoRuido;           // maior leitura entre os ruídos descartados desde o último resumo
+  unsigned long maiorDuracaoRuido;
 };
 
 Sensor sensores[2] = {
-  { 8, A0, "S1", "BALL_DETECTED",          0, 0, false, 0, 0, 0, false, false, false },  // chaminé normal
-  { 7, A1, "S2", "BALL_DETECTED_FIREBALL", 0, 0, false, 0, 0, 0, false, false, false },  // chaminé da fornalha (foguinho)
+  { 8, A0, "S1", "BALL_DETECTED",          0, 0, false, 0, 0, 0, false, false, 0, 0, 0, 0 },  // chaminé normal
+  { 7, A1, "S2", "BALL_DETECTED_FIREBALL", 0, 0, false, 0, 0, 0, false, false, 0, 0, 0, 0 },  // chaminé da fornalha (foguinho)
 };
+
+// Os picos de ruído (ver duracaoMinimaBloqueio) chegam a vários por segundo. Logar cada um
+// enchia o buffer da serial (9600 baud, ~1ms por caractere) e travava o loop() esperando
+// ele esvaziar -- e um loop travado no meio de um pico infla a duração medida, fazendo o
+// ruído passar pelo filtro como se fosse esfera. Por isso os picos são só contados e
+// resumidos numa linha a cada intervaloResumoRuidoMs.
+const unsigned long intervaloResumoRuidoMs = 2000;
+unsigned long marcaUltimoResumoRuido = 0;
 
 const int pinoServo = 9;
 
@@ -129,13 +140,6 @@ const int margemRuidoMaximo = 80;
 // iluminando o receptor de verdade), não de margem errada.
 const int limiteSeguroADC = 1000;
 
-// Diagnóstico de detecção perdida por pouco: se a leitura chegar perto do limiar de
-// bloqueio (dentro dessa margem) sem chegar a cruzar, loga "DEBUG:S1_QUASE" em vez de
-// passar batido. Não afeta a detecção em si (não gera BALL_DETECTED) -- só ajuda a saber
-// se uma falha foi "por pouco" (abaixa a margem) ou a esfera nem chegou perto (é
-// trajetória/alinhamento, não ajuste de número).
-const int margemQuase = 50;
-
 // Estimativa de quantas esferas passaram juntas, pela DURAÇÃO que o feixe fica
 // bloqueado (não dá pra "contar" objetos com um sensor de feixe único -- só dá pra medir
 // por quanto tempo ele ficou bloqueado e estimar a partir disso). Se o bloqueio durar
@@ -156,6 +160,18 @@ const int margemQuase = 50;
 // o caso normal. Só baixar de novo depois de juntar BEM mais amostras de esfera sozinha
 // (não só 2) via "DEBUG:S1_LIVROU duracaoBloqueio=...".
 const unsigned long duracaoTransitoUmaEsfera = 300;  // ms -- NÃO baixar sem calibração robusta
+
+// Filtro de ruído elétrico: nos testes apareceram picos de 0-1ms nos dois sensores, com a
+// leitura saltando de ~45 pra 190-215 (mal passando do limiarBloqueado) e voltando,
+// gerando barris falsos. O pico vem do 5V compartilhado com o servo (ver
+// pausaSensorAposServoMs); a solução definitiva é a fonte dedicada pro servo.
+// Duração sozinha não basta: uma esfera caindo rápido também cruza o feixe em poucos ms.
+// Então um bloqueio conta como esfera se durar pelo menos duracaoMinimaBloqueio OU se a
+// leitura subir pelo menos margemPicoEsfera acima do limiarBloqueado (esfera bloqueia o
+// feixe de verdade, ruído mal passa do limiar). Calibrar pelos valores "pico=" e
+// "duracaoBloqueio=" do log _LIVROU (esferas) e do resumo _RUIDOS_IGNORADOS (ruído).
+const unsigned long duracaoMinimaBloqueio = 5;  // ms
+const int margemPicoEsfera = 100;
 
 // Limite de segurança: nunca estima mais que isso de uma vez, mesmo que o bloqueio dure
 // um tempo anormalmente longo (ex: alguém parou a mão na frente do sensor).
@@ -194,6 +210,17 @@ const int anguloLiberado = 30;
 // o menor valor que ainda deixa passar uma esfera de forma confiável -- os logs
 // DEBUG:SERVO_ABRIU/FECHOU com millis() ajudam a medir o tempo real percorrido.
 const unsigned long tempoLiberado = 400;  // ms que o servo fica na posição "liberado" -- AJUSTAR (comece alto, desça com cuidado)
+
+// Tempo mínimo que o servo fica em anguloTravado antes de poder abrir de novo. Sem isso,
+// com várias liberações na fila, o código mandava fechar e, poucos ms depois, abrir de
+// novo: o servo invertia no meio do caminho ("engasgava"), o cilindro não voltava a parar
+// na posição de receber e a próxima esfera ficava retida. Precisa cobrir a volta inteira
+// do servo (os 120°) mais o tempo da próxima esfera assentar no encaixe do cilindro.
+// Calibrar na bancada com rajadas de RELEASE_BALL (tecla de teste no SerialBallCommunication):
+// comece alto (valor atual) e vá DIMINUINDO de 50ms por vez enquanto todas as esferas
+// continuarem saindo uma por vez. O log DEBUG:SERVO_ABRIU mostra "fechadoPor=" pra medir.
+const unsigned long tempoMinimoFechado = 600;  // ms -- AJUSTAR (comece alto, desça com cuidado)
+
 // Antes disso virar uma estimativa por duração (ver duracaoTransitoUmaEsfera acima),
 // esse cooldown servia pra não contar a MESMA esfera várias vezes caso ela demorasse
 // pra atravessar -- hoje isso já é resolvido pela duração do bloqueio, então o cooldown
@@ -220,6 +247,7 @@ Servo meuServo;
 
 EstadoServo estadoServo = FECHADO;
 unsigned long marcaAberturaServo = 0;
+unsigned long marcaFechamentoServo = 0;
 int liberacoesPendentes = 0;      // quantos RELEASE_BALL ainda faltam processar
 
 // Tamanho máximo de uma linha de comando vinda do Unity. Nenhum comando real (hoje só
@@ -310,6 +338,32 @@ void loop() {
   verificarSensor(sensores[0], sensores[1]);
   verificarSensor(sensores[1], sensores[0]);
   atualizarServo();    // processa a fila de liberações pendentes, uma de cada vez
+  imprimirResumoRuido();
+}
+
+void imprimirResumoRuido() {
+  if (millis() - marcaUltimoResumoRuido < intervaloResumoRuidoMs) {
+    return;
+  }
+  marcaUltimoResumoRuido = millis();
+
+  for (int i = 0; i < 2; i++) {
+    if (sensores[i].ruidosIgnorados > 0) {
+      Serial.print("DEBUG:");
+      Serial.print(sensores[i].nome);
+      Serial.print("_RUIDOS_IGNORADOS=");
+      Serial.print(sensores[i].ruidosIgnorados);
+      Serial.print(" maiorPico=");
+      Serial.print(sensores[i].maiorPicoRuido);
+      Serial.print(" maiorDuracao=");
+      Serial.print(sensores[i].maiorDuracaoRuido);
+      Serial.print(" limiar=");
+      Serial.println(sensores[i].limiarBloqueado);
+      sensores[i].ruidosIgnorados = 0;
+      sensores[i].maiorPicoRuido = 0;
+      sensores[i].maiorDuracaoRuido = 0;
+    }
+  }
 }
 
 void verificarSensor(Sensor &sensor, Sensor &outroSensor) {
@@ -333,25 +387,35 @@ void verificarSensor(Sensor &sensor, Sensor &outroSensor) {
   if (!sensor.feixeBloqueado && leitura > sensor.limiarBloqueado) {
     sensor.feixeBloqueado = true;
     sensor.marcaInicioBloqueio = millis();
+    sensor.leituraPico = leitura;
 
-    // Debug -- só imprime nas transições (raras), não em todo loop() como o antigo
-    // "LEITURA:", então não derruba a taxa de leitura do sensor. Comentar quando não
-    // precisar mais diagnosticar.
-    Serial.print("DEBUG:");
-    Serial.print(sensor.nome);
-    Serial.print("_BLOQUEOU leitura=");
-    Serial.println(leitura);
-
-    sensor.quaseRegistrado = false; // bloqueou de verdade, não é mais só "quase"
+    // Sem log aqui: com os picos de ruído, essa transição acontece várias vezes por
+    // segundo (ver intervaloResumoRuidoMs). A esfera de verdade já aparece no "_LIVROU".
+  } else if (sensor.feixeBloqueado && leitura >= sensor.limiarLivre) {
+    if (leitura > sensor.leituraPico) {
+      sensor.leituraPico = leitura;
+    }
   } else if (sensor.feixeBloqueado && leitura < sensor.limiarLivre) {
     sensor.feixeBloqueado = false;
-    sensor.marcaFimBloqueio = millis(); // usado pela proteção cruzada do OUTRO sensor
 
     // A mensagem de detecção sai AQUI (quando o feixe volta a ficar livre), não no
     // instante em que bloqueou -- precisamos saber por quanto tempo ficou bloqueado pra
     // estimar quantas esferas passaram (ver duracaoTransitoUmaEsfera). O atraso disso é
     // só o tempo de trânsito de uma esfera (curto), não afeta o jogo de forma perceptível.
     unsigned long duracaoBloqueio = millis() - sensor.marcaInicioBloqueio;
+
+    // Ruído não conta como detecção nem aciona a proteção cruzada: com picos frequentes,
+    // marcar marcaFimBloqueio aqui deixaria o OUTRO sensor surdo boa parte do tempo.
+    bool pareceEsfera = duracaoBloqueio >= duracaoMinimaBloqueio ||
+                        sensor.leituraPico >= sensor.limiarBloqueado + margemPicoEsfera;
+    if (!pareceEsfera) {
+      sensor.ruidosIgnorados++;
+      sensor.maiorPicoRuido = max(sensor.maiorPicoRuido, sensor.leituraPico);
+      sensor.maiorDuracaoRuido = max(sensor.maiorDuracaoRuido, duracaoBloqueio);
+      return;
+    }
+
+    sensor.marcaFimBloqueio = millis(); // usado pela proteção cruzada do OUTRO sensor
     int esferasEstimadas = duracaoBloqueio / duracaoTransitoUmaEsfera;
     if (esferasEstimadas < 1) esferasEstimadas = 1;
     if (esferasEstimadas > maximoEsferasPorPassagem) esferasEstimadas = maximoEsferasPorPassagem;
@@ -360,6 +424,10 @@ void verificarSensor(Sensor &sensor, Sensor &outroSensor) {
     Serial.print(sensor.nome);
     Serial.print("_LIVROU leitura=");
     Serial.print(leitura);
+    Serial.print(" pico=");
+    Serial.print(sensor.leituraPico);
+    Serial.print(" limiar=");
+    Serial.print(sensor.limiarBloqueado);
     Serial.print(" duracaoBloqueio=");
     Serial.print(duracaoBloqueio);
     Serial.print(" esferasEstimadas=");
@@ -372,24 +440,13 @@ void verificarSensor(Sensor &sensor, Sensor &outroSensor) {
       }
       sensor.marcaDeteccao = millis();
     }
-  } else if (!sensor.feixeBloqueado && leitura > (sensor.limiarBloqueado - margemQuase)) {
-    // Chegou perto do limiar sem cruzar -- não conta como detecção, só ajuda a saber se
-    // uma falha foi "por pouco" (margem meio apertada) ou nem chegou perto (trajetória/
-    // alinhamento da esfera naquela passagem, não é número de limiar).
-    if (!sensor.quaseRegistrado) {
-      sensor.quaseRegistrado = true;
-      Serial.print("DEBUG:");
-      Serial.print(sensor.nome);
-      Serial.print("_QUASE leitura=");
-      Serial.println(leitura);
-    }
-  } else if (!sensor.feixeBloqueado) {
-    sensor.quaseRegistrado = false; // saiu da zona de "quase" sem ter bloqueado
   }
 }
 
 void atualizarServo() {
-  if (estadoServo == FECHADO && liberacoesPendentes > 0) {
+  unsigned long tempoFechado = millis() - marcaFechamentoServo;
+
+  if (estadoServo == FECHADO && liberacoesPendentes > 0 && tempoFechado >= tempoMinimoFechado) {
     meuServo.write(anguloLiberado);
     estadoServo = ABERTO;
     marcaAberturaServo = millis();
@@ -405,11 +462,14 @@ void atualizarServo() {
     Serial.print(anguloLiberado);
     Serial.print(" liberacoesRestantes=");
     Serial.print(liberacoesPendentes);
+    Serial.print(" fechadoPor=");
+    Serial.print(tempoFechado);
     Serial.print(" millis=");
     Serial.println(marcaUltimoMovimentoServo);
   } else if (estadoServo == ABERTO && millis() - marcaAberturaServo >= tempoLiberado) {
     meuServo.write(anguloTravado);
     estadoServo = FECHADO;
+    marcaFechamentoServo = millis();
     marcaUltimoMovimentoServo = millis();
 
     Serial.print("DEBUG:SERVO_FECHOU angulo=");
