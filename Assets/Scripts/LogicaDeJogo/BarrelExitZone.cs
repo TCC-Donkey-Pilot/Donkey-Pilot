@@ -5,12 +5,7 @@ using UnityEngine;
 // atravessa essa linha (ou seja, sai da tela por baixo da última plataforma), disparamos
 // o aviso de saída e destruímos o barril.
 //
-// Essa mesma linha também é o "vão" que um Mario caindo por um buraco na plataforma acaba
-// atravessando — quando é ele quem entra aqui (não um barril), a reação é a mesma de ser
-// atingido por um barril: aciona o PlayerHealth.cs (Lógica de Jogo) pra congelar, piscar e
-// resetar pro início. Continua sendo esta mesma zona porque geometricamente é o ponto exato
-// em que "saiu da área jogável" pra qualquer um dos dois — não faz sentido duplicar isso numa
-// segunda zona só pro Mario.
+// Só reage a barris. O Mario encostar aqui não faz nada (ver OnTriggerEnter2D).
 //
 // A posição e o tamanho são calculados automaticamente a partir da câmera principal, então
 // não é preciso ajustar manualmente pra cada resolução/proporção de tela — inclusive útil
@@ -150,19 +145,11 @@ public class BarrelExitZone : MonoBehaviour
             OnBarrelExited?.Invoke(ExitedCount);
 
             Destroy(other.gameObject);
-            return;
         }
 
-        // Não é um barril — se for o próprio Mario caindo por um vão sem plataforma embaixo,
-        // conta como a mesma "morte" de ser atingido por um barril. Quem sabe fazer a reação
-        // inteira (congelar/piscar/resetar) é o PlayerHealth — esta zona só avisa que ele saiu
-        // da área jogável, igual já faz com os barris.
-        PlayerHealth playerHealth = other.GetComponent<PlayerHealth>();
-        if (playerHealth != null)
-        {
-            Debug.Log("[BarrelExitZone] Mario caiu fora da área jogável.");
-            playerHealth.HandleFallOutOfBounds();
-        }
+        // Qualquer outra coisa (inclusive o Mario) é ignorada. Antes a zona ficava embaixo da
+        // tela e o Mario morria ao cair nela; com a zona na lateral ele só encostava e morria.
+        // Quem impede o Mario de sair da tela são as barreiras laterais da cena.
     }
 
     private void OnDrawGizmos()
