@@ -31,6 +31,34 @@ public class AudioManager : MonoBehaviour
     [Tooltip("Multiplicador de volume da buzina de alerta (1 vida restante)")]
     public float hornVolumeMultiplier = 0.85f;
 
+    [Header("SFX de Movimento e Barris")]
+    [Range(0f, 1f)]
+    public float footstepVolumeMultiplier = 0.40f;
+    public float footstepInterval = 0.19f;
+
+    [Range(0f, 1f)]
+    public float ladderStepVolumeMultiplier = 0.45f;
+    public float ladderStepInterval = 0.20f;
+
+    [Range(0f, 1.2f)]
+    public float barrelVolumeMultiplier = 0.75f;
+
+    [Range(0f, 1.2f)]
+    public float barrelSplashVolumeMultiplier = 0.65f;
+
+    [Range(0f, 1.2f)]
+    public float fireballVolumeMultiplier = 0.85f;
+
+    [Range(0f, 1.2f)]
+    public float startWhistleVolumeMultiplier = 0.75f;
+
+    [Header("Fornalha (Loop Sincronizado)")]
+    [Tooltip("Som contínuo da fornalha acesa — sincronizado automaticamente com FurnaceFlame")]
+    public AudioClip furnaceLoopClip;
+
+    [Range(0f, 1f)]
+    public float furnaceLoopVolume = 0.42f;
+
     [Header("Trilha Sonora (BGM)")]
     [Tooltip("Trilha tocada nas cenas de menu (TitleScene, InstructionsScene, LoadingScene)")]
     public AudioClip menuMusic;
@@ -67,18 +95,25 @@ public class AudioManager : MonoBehaviour
 
     private AudioSource sfxSource;
     private AudioSource musicSource;
+    private AudioSource furnaceSource;
     private readonly Dictionary<string, AudioClip> library = new Dictionary<string, AudioClip>();
 
     private Player player;
     private PlayerHealth playerHealth;
     private PlayerScoreJumpDetector scoreJumpDetector;
+    private Spawner barrelSpawner;
+    private FireballSpawner fireballSpawner;
+    private FurnaceFlame furnaceFlame;
+    private DonkeyKongAnimator donkeyKongAnimator;
     private bool boundToGameManager;
 
     private bool isGameplayScene;
     private bool gameplayMusicStoppedForEndState;
     private bool lowLivesAlertPlayed;
     private int currentSpeedStep;
+    private float movementSfxTimer;
     private Coroutine delayedHornCoroutine;
+    private Coroutine furnaceFadeCoroutine;
 
     private void Awake()
     {
@@ -107,6 +142,13 @@ public class AudioManager : MonoBehaviour
         musicSource.loop = true;
         musicSource.spatialBlend = 0f;
 
+        GameObject furnaceChild = new GameObject("FurnaceAudioSource");
+        furnaceChild.transform.SetParent(transform, false);
+        furnaceSource = furnaceChild.AddComponent<AudioSource>();
+        furnaceSource.playOnAwake = false;
+        furnaceSource.loop = true;
+        furnaceSource.spatialBlend = 0f;
+
         RebuildLibrary();
     }
 
@@ -130,6 +172,7 @@ public class AudioManager : MonoBehaviour
     private void OnEnable()
     {
         SceneManager.sceneLoaded += HandleSceneLoaded;
+        BarrelExitZone.OnBarrelExited += HandleBarrelExited;
         ConfigureMusicForScene(SceneManager.GetActiveScene().name);
         BindGameManager();
         TryBindPlayerPieces();
@@ -138,6 +181,7 @@ public class AudioManager : MonoBehaviour
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= HandleSceneLoaded;
+        BarrelExitZone.OnBarrelExited -= HandleBarrelExited;
         UnbindAllGameEvents();
     }
 
@@ -156,10 +200,16 @@ public class AudioManager : MonoBehaviour
         player = null;
         playerHealth = null;
         scoreJumpDetector = null;
+        barrelSpawner = null;
+        fireballSpawner = null;
+        furnaceFlame = null;
+        donkeyKongAnimator = null;
         lowLivesAlertPlayed = false;
         currentSpeedStep = 0;
+        movementSfxTimer = 0f;
         gameplayMusicStoppedForEndState = false;
         StopDelayedHorn();
+        StopFurnaceLoop(immediate: true);
 
         ConfigureMusicForScene(scene.name);
         BindGameManager();
@@ -225,6 +275,41 @@ public class AudioManager : MonoBehaviour
         {
             TryBindPlayerPieces();
             UpdateProgressiveMusicAcceleration();
+            UpdateMovementSfx();
+        }
+    }
+
+    private void UpdateMovementSfx()
+    {
+        if (player == null || player.IsFrozen ||
+            GameManager.Instance == null || GameManager.Instance.State != GameState.Playing)
+        {
+            movementSfxTimer = 0f;
+            return;
+        }
+
+        if (player.IsClimbing && Mathf.Abs(player.VerticalVelocity) > 0.1f)
+        {
+            movementSfxTimer -= Time.deltaTime;
+            if (movementSfxTimer <= 0f)
+            {
+                PlaySfx("escada", ladderStepVolumeMultiplier);
+                movementSfxTimer = Mathf.Max(0.08f, ladderStepInterval);
+            }
+        }
+        else if (player.IsGrounded && !player.IsClimbing && Mathf.Abs(player.HorizontalVelocity) > 0.1f)
+        {
+            movementSfxTimer -= Time.deltaTime;
+            if (movementSfxTimer <= 0f)
+            {
+                PlaySfx("passo", footstepVolumeMultiplier);
+                movementSfxTimer = Mathf.Max(0.08f, footstepInterval);
+            }
+        }
+        else
+        {
+            // Reseta para um atraso bem curto (0.04s) pra não disparar som em micro-toques
+            movementSfxTimer = Mathf.Min(movementSfxTimer, 0.04f);
         }
     }
 
@@ -308,10 +393,76 @@ public class AudioManager : MonoBehaviour
         {
             scoreJumpDetector.OnObstacleDodged -= HandleDodge;
         }
+
+        if (barrelSpawner != null)
+        {
+            barrelSpawner.OnBarrelSpawned -= HandleBarrelSpawned;
+        }
+
+        if (fireballSpawner != null)
+        {
+            fireballSpawner.OnBarrelSpawned -= HandleBarrelSpawned;
+            fireballSpawner.OnFireballSpawned -= HandleFireballSpawned;
+        }
+
+        if (furnaceFlame != null)
+        {
+            furnaceFlame.OnIgnited -= HandleFurnaceIgnited;
+            furnaceFlame.OnExtinguished -= HandleFurnaceExtinguished;
+        }
+
+        if (donkeyKongAnimator != null)
+        {
+            donkeyKongAnimator.OnFallLanded -= HandleCanoFallLanded;
+        }
     }
 
     private void TryBindPlayerPieces()
     {
+        if (barrelSpawner == null)
+        {
+            barrelSpawner = FindFirstObjectByType<Spawner>();
+            if (barrelSpawner != null)
+            {
+                barrelSpawner.OnBarrelSpawned -= HandleBarrelSpawned;
+                barrelSpawner.OnBarrelSpawned += HandleBarrelSpawned;
+            }
+        }
+
+        if (fireballSpawner == null)
+        {
+            fireballSpawner = FindFirstObjectByType<FireballSpawner>();
+            if (fireballSpawner != null)
+            {
+                fireballSpawner.OnBarrelSpawned -= HandleBarrelSpawned;
+                fireballSpawner.OnBarrelSpawned += HandleBarrelSpawned;
+                fireballSpawner.OnFireballSpawned -= HandleFireballSpawned;
+                fireballSpawner.OnFireballSpawned += HandleFireballSpawned;
+            }
+        }
+
+        if (furnaceFlame == null)
+        {
+            furnaceFlame = FindFirstObjectByType<FurnaceFlame>();
+            if (furnaceFlame != null)
+            {
+                furnaceFlame.OnIgnited -= HandleFurnaceIgnited;
+                furnaceFlame.OnExtinguished -= HandleFurnaceExtinguished;
+                furnaceFlame.OnIgnited += HandleFurnaceIgnited;
+                furnaceFlame.OnExtinguished += HandleFurnaceExtinguished;
+            }
+        }
+
+        if (donkeyKongAnimator == null)
+        {
+            donkeyKongAnimator = FindFirstObjectByType<DonkeyKongAnimator>();
+            if (donkeyKongAnimator != null)
+            {
+                donkeyKongAnimator.OnFallLanded -= HandleCanoFallLanded;
+                donkeyKongAnimator.OnFallLanded += HandleCanoFallLanded;
+            }
+        }
+
         if (player == null)
         {
             player = FindFirstObjectByType<Player>();
@@ -354,6 +505,7 @@ public class AudioManager : MonoBehaviour
         lowLivesAlertPlayed = false;
         gameplayMusicStoppedForEndState = false;
         StopDelayedHorn();
+        StopFurnaceLoop(immediate: true);
 
         if (isGameplayScene && musicSource != null)
         {
@@ -363,6 +515,8 @@ public class AudioManager : MonoBehaviour
                 PlayMusic(gameplayMusic, gameplayMusicVolume, forceRestart: true);
             }
         }
+
+        PlaySfx("inicio_partida", startWhistleVolumeMultiplier);
     }
 
     private void HandleGameRestarted()
@@ -371,6 +525,7 @@ public class AudioManager : MonoBehaviour
         lowLivesAlertPlayed = false;
         gameplayMusicStoppedForEndState = false;
         StopDelayedHorn();
+        StopFurnaceLoop(immediate: true);
 
         if (isGameplayScene)
         {
@@ -382,16 +537,19 @@ public class AudioManager : MonoBehaviour
     {
         gameplayMusicStoppedForEndState = true;
         StopDelayedHorn();
+        StopFurnaceLoop(immediate: true);
         if (musicSource != null)
         {
             musicSource.Stop();
         }
+        PlaySfx("cano_queda");
     }
 
     private void HandleVictory()
     {
         gameplayMusicStoppedForEndState = true;
         StopDelayedHorn();
+        StopFurnaceLoop(immediate: true);
         if (musicSource != null)
         {
             musicSource.Stop();
@@ -403,6 +561,7 @@ public class AudioManager : MonoBehaviour
     {
         gameplayMusicStoppedForEndState = true;
         StopDelayedHorn();
+        StopFurnaceLoop(immediate: true);
         if (musicSource != null)
         {
             musicSource.Stop();
@@ -456,8 +615,83 @@ public class AudioManager : MonoBehaviour
     private void HandleJump() => PlaySfx("pulo");
     private void HandleHit() => PlaySfx("atingido");
     private void HandleDodge() => PlaySfx("esquiva");
+    private void HandleBarrelSpawned() => PlaySfx("barril_lancado", barrelVolumeMultiplier);
+    private void HandleBarrelExited(int totalExited) => PlaySfx("barril_mar", barrelSplashVolumeMultiplier);
+    private void HandleFireballSpawned() => PlaySfx("bola_fogo", fireballVolumeMultiplier);
+    private void HandleCanoFallLanded() => PlaySfx("cano_queda_fim");
+
+    private void HandleFurnaceIgnited()
+    {
+        if (furnaceSource == null || furnaceLoopClip == null)
+        {
+            return;
+        }
+
+        if (furnaceFadeCoroutine != null)
+        {
+            StopCoroutine(furnaceFadeCoroutine);
+            furnaceFadeCoroutine = null;
+        }
+
+        furnaceSource.clip = furnaceLoopClip;
+        furnaceSource.volume = furnaceLoopVolume;
+        furnaceSource.loop = true;
+        if (!furnaceSource.isPlaying)
+        {
+            furnaceSource.Play();
+        }
+    }
+
+    private void HandleFurnaceExtinguished()
+    {
+        StopFurnaceLoop(immediate: false);
+    }
+
+    private void StopFurnaceLoop(bool immediate)
+    {
+        if (furnaceSource == null)
+        {
+            return;
+        }
+
+        if (furnaceFadeCoroutine != null)
+        {
+            StopCoroutine(furnaceFadeCoroutine);
+            furnaceFadeCoroutine = null;
+        }
+
+        if (immediate || !furnaceSource.isPlaying || !isActiveAndEnabled)
+        {
+            furnaceSource.Stop();
+            furnaceSource.volume = furnaceLoopVolume;
+            return;
+        }
+
+        furnaceFadeCoroutine = StartCoroutine(FadeOutFurnaceRoutine(0.25f));
+    }
+
+    private IEnumerator FadeOutFurnaceRoutine(float duration)
+    {
+        float startVol = furnaceSource.volume;
+        float elapsed = 0f;
+        while (elapsed < duration && furnaceSource != null && furnaceSource.isPlaying)
+        {
+            elapsed += Time.deltaTime;
+            furnaceSource.volume = Mathf.Lerp(startVol, 0f, elapsed / duration);
+            yield return null;
+        }
+
+        if (furnaceSource != null)
+        {
+            furnaceSource.Stop();
+            furnaceSource.volume = furnaceLoopVolume;
+        }
+
+        furnaceFadeCoroutine = null;
+    }
 
     public void PlayMenuClick() => PlaySfx("clique_menu");
+    public void PlayMenuNavigate() => PlaySfx("navegar_menu", 0.7f);
 
     public void PlaySfx(string id, float volumeMultiplier = 1f)
     {

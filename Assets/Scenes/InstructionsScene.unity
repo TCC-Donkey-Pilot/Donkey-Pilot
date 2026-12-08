@@ -510,8 +510,36 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: a155900f3b3fa1e4ab5e21d839c3cf0d, type: 3}
   - id: buzina
     clip: {fileID: 8300000, guid: aea922bb50e7dd54fa1e7811c1ab8b25, type: 3}
+  - id: navegar_menu
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50101, type: 3}
+  - id: passo
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50102, type: 3}
+  - id: escada
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50103, type: 3}
+  - id: barril_lancado
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50104, type: 3}
+  - id: cano_queda
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50105, type: 3}
+  - id: inicio_partida
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50106, type: 3}
+  - id: cano_queda_fim
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50107, type: 3}
+  - id: barril_mar
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50108, type: 3}
+  - id: bola_fogo
+    clip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50109, type: 3}
   volume: 0.85
   hornVolumeMultiplier: 0.85
+  footstepVolumeMultiplier: 0.4
+  footstepInterval: 0.19
+  ladderStepVolumeMultiplier: 0.45
+  ladderStepInterval: 0.2
+  barrelVolumeMultiplier: 0.75
+  barrelSplashVolumeMultiplier: 0.65
+  fireballVolumeMultiplier: 0.85
+  startWhistleVolumeMultiplier: 0.75
+  furnaceLoopClip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50110, type: 3}
+  furnaceLoopVolume: 0.42
   menuMusic: {fileID: 8300000, guid: c8e2a41b7f304d9ea12b6c94d5081f73, type: 3}
   gameplayMusic: {fileID: 8300000, guid: b346c4b20c16e124698d2c5c704e3612, type: 3}
   menuMusicVolume: 0.45

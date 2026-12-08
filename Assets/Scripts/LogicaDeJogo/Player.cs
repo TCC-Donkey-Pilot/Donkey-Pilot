@@ -45,6 +45,10 @@ public class Player : MonoBehaviour
     // onde fugir) quando uma plataforma desce em cima dele.
     public bool IsGrounded => grounded;
 
+    // Lido pela Camada de Apresentação (AudioManager) pra tocar passos e escada no ritmo.
+    public bool IsClimbing => climbing;
+    public float HorizontalVelocity => direction.x;
+
     // Lido pelo Elevator.cs pra saber a velocidade vertical atual do Tico (evitando puxá-lo
     // pro topo da plataforma enquanto ele ainda sobe mais rápido do que o elevador).
     public float VerticalVelocity => direction.y;

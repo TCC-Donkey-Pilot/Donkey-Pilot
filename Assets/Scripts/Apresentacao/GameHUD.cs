@@ -336,6 +336,11 @@ public class GameHUD : MonoBehaviour
             selectedResultOption = hoveredResultOption;
         }
 
+        if (selectedResultOption != previousSelected)
+        {
+            AudioManager.Instance?.PlayMenuNavigate();
+        }
+
         if (selectedResultOption != previousSelected || hoveredResultOption != previousHovered)
         {
             isDirty = true;
