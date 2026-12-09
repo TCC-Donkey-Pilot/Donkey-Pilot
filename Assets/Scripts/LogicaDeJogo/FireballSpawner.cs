@@ -16,6 +16,10 @@ public class FireballSpawner : MonoBehaviour
     public GameObject barrelPrefab;
     public GameObject fireballPrefab;
 
+    [Header("Ponto de saída do barril")]
+    [Tooltip("Onde o barril da fornalha aparece. Objeto separado na cena, pra posicionar sem mover a fornalha/chama. Se ficar vazio, o barril sai da posição deste spawner")]
+    public Transform barrelSpawnPoint;
+
     [Header("Chama da fornalha")]
     [Tooltip("Acende (chama_alta_1/chama_alta_2 alternando) no instante em que o foguinho emerge")]
     public FurnaceFlame furnaceFlame;
@@ -100,10 +104,12 @@ public class FireballSpawner : MonoBehaviour
             }
         }
 
-        // 1. Spawna o barril imediatamente na fogueira
+        // 1. Spawna o barril imediatamente no ponto de saída do barril (ou na fogueira, se não houver)
         if (barrelPrefab != null)
         {
-            Instantiate(barrelPrefab, transform.position, Quaternion.identity);
+            Vector3 barrelPosition = barrelSpawnPoint != null ? barrelSpawnPoint.position : transform.position;
+            Instantiate(barrelPrefab, barrelPosition, Quaternion.identity);
+            furnaceFlame?.KeepLit(); // a partir da primeira esfera na fornalha, o fogo fica sempre visível
             GameManager.Instance?.RegisterBarrelLaunched();
             OnBarrelSpawned?.Invoke();
             Debug.Log("[FireballSpawner] Barril lançado pela fogueira!");

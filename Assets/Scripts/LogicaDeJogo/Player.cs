@@ -162,6 +162,12 @@ public class Player : MonoBehaviour
                 continue;
             }
 
+            // Escada quebrada: o Tico não interage com ela (só os barris descem por ela).
+            if (hitCollider.GetComponent<BrokenLadder>() != null)
+            {
+                continue;
+            }
+
             float ladderTopY = hitCollider.bounds.max.y;
             bool alreadyInsideLadder = feetY < ladderTopY - 0.02f;
             bool isValidTopEntry = Mathf.Abs(ladderTopY - feetY) <= probeDown;
@@ -178,14 +184,6 @@ public class Player : MonoBehaviour
                 }
             }
         }
-    }
-
-    // Só usado em escadas quebradas (BrokenLadder): diz se o topo da escada encosta numa
-    // plataforma (sai normalmente por cima) ou termina no ar (o Tico para na escada).
-    private bool HasGroundAtLadderTop(Collider2D ladder)
-    {
-        Vector2 origin = new Vector2(ladder.bounds.center.x, ladder.bounds.max.y + 0.05f);
-        return Physics2D.Raycast(origin, Vector2.down, 0.1f, LayerMask.GetMask("Ground")).collider != null;
     }
 
     // Sobe suavemente um degrau baixo (ex: a junção entre duas peças de Platform.prefab que
@@ -419,24 +417,10 @@ public class Player : MonoBehaviour
                 float ladderTopY = currentLadderCollider.bounds.max.y;
                 float ladderBottomY = currentLadderCollider.bounds.min.y;
                 float feetY = collider.bounds.min.y;
-                BrokenLadder brokenLadder = currentLadderCollider.GetComponent<BrokenLadder>();
 
-                // Escada quebrada, ponta de cima no ar: para quando a cabeça chega no topo e
-                // fica parado na escada (continua "climbing", então não cai).
-                if (brokenLadder != null && vertical > 0f &&
-                    collider.bounds.max.y >= ladderTopY + brokenLadder.margemTopo &&
-                    !HasGroundAtLadderTop(currentLadderCollider))
-                {
-                    direction.y = 0f;
-                }
-                // Escada quebrada, ponta de baixo no ar: para quando os pés chegam na base.
-                else if (brokenLadder != null && vertical < 0f && !grounded && feetY <= ladderBottomY + 0.01f)
-                {
-                    direction.y = 0f;
-                }
                 // Ao subir: quando os pés alcançam o topo da escada, posiciona no piso superior,
                 // zera a velocidade vertical e toca a animação de saída no topo.
-                else if (vertical > 0f && feetY >= ladderTopY - 0.01f)
+                if (vertical > 0f && feetY >= ladderTopY - 0.01f)
                 {
                     PlaceFeetAt(ladderTopY);
                     direction.y = 0f;
