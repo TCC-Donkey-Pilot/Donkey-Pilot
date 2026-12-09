@@ -25,6 +25,9 @@ public class Elevator : MonoBehaviour
     public int platformCount = 3; // quantas plataformas ficam no poço ao mesmo tempo, igualmente espaçadas
     [Tooltip("Largura de cada plataforma em unidades (1 = um sprite de viga de 16 px)")]
     public float platformWidth = 1f;
+    [Min(0f)]
+    [Tooltip("Espaço a mais entre uma plataforma e a próxima, em unidades (1 = 16 px). 0 = igualmente espaçadas no poço (como antes). Com valor maior, cada plataforma espera escondida dentro do motor antes de sair de novo, então em alguns momentos aparece só uma no poço")]
+    public float extraSpacing = 0f;
 
     [Header("Movimento")]
     public ElevatorDirection direction = ElevatorDirection.Down;
@@ -45,6 +48,10 @@ public class Elevator : MonoBehaviour
     private float startCenterY; // centro da plataforma 100% embutida no motor onde o percurso começa
     private float endCenterY;   // centro da plataforma 100% embutida no motor onde o percurso termina (ponto de reset)
     private float travelLength;
+
+    // Espera escondida no motor de origem antes de sair de novo (só quando extraSpacing > 0).
+    private float waitLength;                                   // em unidades de percurso
+    private readonly List<float> waitTimers = new List<float>(); // segundos restantes, por plataforma
 
     private readonly List<Collider2D> crushResults = new List<Collider2D>();
     private ContactFilter2D crushFilter;
@@ -145,12 +152,28 @@ public class Elevator : MonoBehaviour
             return;
         }
 
-        float spacing = travelLength / platformCount;
+        // O ciclo de cada plataforma = percurso visível + espera escondida no motor de origem.
+        // Com extraSpacing = 0 não há espera e as posições são exatamente as de antes.
+        float spacing = travelLength / platformCount + extraSpacing;
+        float loopLength = spacing * platformCount;
+        waitLength = loopLength - travelLength;
+
+        waitTimers.Clear();
         for (int i = 0; i < platformBodies.Count; i++)
         {
-            Vector2 position = new Vector2(x, startCenterY + MoveDirection.y * i * spacing);
+            float distance = i * spacing;
+            float wait = 0f;
+            if (distance >= travelLength)
+            {
+                // Começa ainda esperando dentro do motor (o que falta do ciclo pra ela sair).
+                wait = (loopLength - distance) / Mathf.Max(speed, 0.0001f);
+                distance = 0f;
+            }
+
+            Vector2 position = new Vector2(x, startCenterY + MoveDirection.y * distance);
             platformBodies[i].position = position;
             platformBodies[i].transform.position = position;
+            waitTimers.Add(wait);
         }
     }
 
@@ -177,6 +200,14 @@ public class Elevator : MonoBehaviour
 
         for (int i = 0; i < platformBodies.Count; i++)
         {
+            // Esperando escondida no motor de origem (só com extraSpacing > 0): parada.
+            if (waitTimers[i] > 0f)
+            {
+                waitTimers[i] -= Time.fixedDeltaTime;
+                platformMovers[i].Velocity = Vector2.zero;
+                continue;
+            }
+
             Rigidbody2D body = platformBodies[i];
             BoxCollider2D platformCollider = platformColliders[i];
             Vector2 next = body.position + MoveDirection * step;
@@ -194,7 +225,16 @@ public class Elevator : MonoBehaviour
 
             if (reachedEnd)
             {
-                next.y -= sign * travelLength;
+                if (waitLength > 0.0001f)
+                {
+                    // Volta pro motor de origem e espera lá antes de sair de novo.
+                    next.y = startCenterY;
+                    waitTimers[i] = waitLength / Mathf.Max(speed, 0.0001f);
+                }
+                else
+                {
+                    next.y -= sign * travelLength;
+                }
                 body.position = next;
                 platformMovers[i].Velocity = Vector2.zero;
 

@@ -90,6 +90,13 @@ public class PlayerHealth : MonoBehaviour
         TryStartHitStun();
     }
 
+    // Chamado de fora (HazardZone.cs) quando o Mario encosta numa área perigosa do cenário
+    // (fornalha, cano). Mesma reação de ser atingido por barril/foguinho.
+    public void HandleHazardZone()
+    {
+        TryStartHitStun();
+    }
+
     private void TryStartHitStun()
     {
         if (isStunned || isInvulnerable)

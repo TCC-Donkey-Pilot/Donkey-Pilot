@@ -248,7 +248,8 @@ public class Fireball : MonoBehaviour
     {
         if (isClimbing || Time.time < nextLadderAllowedTime) return;
 
-        if (other.gameObject.layer == LayerMask.NameToLayer("Ladder"))
+        // Escada quebrada: o foguinho não interage com ela (só os barris descem por ela).
+        if (other.gameObject.layer == LayerMask.NameToLayer("Ladder") && other.GetComponent<BrokenLadder>() == null)
         {
             float ladderX = other.bounds.center.x;
             if (Mathf.Abs(rb.position.x - ladderX) < 0.35f)
