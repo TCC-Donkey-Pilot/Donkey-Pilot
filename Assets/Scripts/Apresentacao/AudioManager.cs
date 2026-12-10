@@ -46,6 +46,9 @@ public class AudioManager : MonoBehaviour
     [Range(0f, 1.2f)]
     public float barrelSplashVolumeMultiplier = 0.65f;
 
+    [Tooltip("Toca o splash na água (sfx_cano_queda_fim) quando o Cano termina de cair na vitória. Desligado: só o som da queda")]
+    public bool playCanoLandingSplash = false;
+
     [Range(0f, 1.2f)]
     public float fireballVolumeMultiplier = 0.85f;
 
@@ -57,7 +60,7 @@ public class AudioManager : MonoBehaviour
     public AudioClip furnaceLoopClip;
 
     [Range(0f, 1f)]
-    public float furnaceLoopVolume = 0.42f;
+    public float furnaceLoopVolume = 0.15f;
 
     [Header("Trilha Sonora (BGM)")]
     [Tooltip("Trilha tocada nas cenas de menu (TitleScene, InstructionsScene, LoadingScene)")]
@@ -618,7 +621,13 @@ public class AudioManager : MonoBehaviour
     private void HandleBarrelSpawned() => PlaySfx("barril_lancado", barrelVolumeMultiplier);
     private void HandleBarrelExited(int totalExited) => PlaySfx("barril_mar", barrelSplashVolumeMultiplier);
     private void HandleFireballSpawned() => PlaySfx("bola_fogo", fireballVolumeMultiplier);
-    private void HandleCanoFallLanded() => PlaySfx("cano_queda_fim");
+    private void HandleCanoFallLanded()
+    {
+        if (playCanoLandingSplash)
+        {
+            PlaySfx("cano_queda_fim");
+        }
+    }
 
     private void HandleFurnaceIgnited()
     {

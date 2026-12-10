@@ -12,6 +12,10 @@ public class PlayerScoreJumpDetector : MonoBehaviour
     // dispara uma vez por aterrissagem com pelo menos 1 obstáculo saltado com sucesso.
     public event System.Action OnObstacleDodged;
 
+    // Camada de Apresentação (JumpScorePopup) assina este evento pra mostrar o número dos
+    // pontos (pont_100/pont_300). Parâmetros: pontos ganhos e onde estava o obstáculo saltado.
+    public event System.Action<int, Vector3> OnJumpScored;
+
     [Header("Detecção")]
     [Tooltip("Distância máxima abaixo dos pés do Mario para registrar que o perigo foi saltado")]
     public float detectionDepth = 0.85f;
@@ -24,6 +28,7 @@ public class PlayerScoreJumpDetector : MonoBehaviour
     private bool wasInAir = false;
     private readonly HashSet<Collider2D> clearedHazardsInCurrentJump = new HashSet<Collider2D>();
     private readonly Collider2D[] hitBuffer = new Collider2D[8];
+    private Vector3 firstClearedHazardPosition; // onde estava o primeiro obstáculo saltado neste pulo
 
     private void Awake()
     {
@@ -86,6 +91,10 @@ public class PlayerScoreJumpDetector : MonoBehaviour
             // O topo do obstáculo deve estar abaixo da linha dos pés do Mario (ele saltou por cima)
             if (col.bounds.max.y <= feetY + 0.15f)
             {
+                if (clearedHazardsInCurrentJump.Count == 0)
+                {
+                    firstClearedHazardPosition = col.bounds.center;
+                }
                 clearedHazardsInCurrentJump.Add(col);
             }
         }
@@ -111,6 +120,7 @@ public class PlayerScoreJumpDetector : MonoBehaviour
 
         GameManager.Instance.AddScore(pointsAwarded);
         OnObstacleDodged?.Invoke();
+        OnJumpScored?.Invoke(pointsAwarded, firstClearedHazardPosition);
         Debug.Log($"[Scoring] Salto bem-sucedido sobre {count} obstáculo(s)! +{pointsAwarded} pontos.");
     }
 

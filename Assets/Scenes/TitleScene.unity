@@ -556,7 +556,7 @@ MonoBehaviour:
   fireballVolumeMultiplier: 0.85
   startWhistleVolumeMultiplier: 0.75
   furnaceLoopClip: {fileID: 8300000, guid: d1a4b2c3e5f64789a0b1c2d3e4f50110, type: 3}
-  furnaceLoopVolume: 0.42
+  furnaceLoopVolume: 0.15
   menuMusic: {fileID: 8300000, guid: c8e2a41b7f304d9ea12b6c94d5081f73, type: 3}
   gameplayMusic: {fileID: 8300000, guid: b346c4b20c16e124698d2c5c704e3612, type: 3}
   menuMusicVolume: 0.45

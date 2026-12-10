@@ -172,7 +172,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Barrel
   moveSpeed: 4
-  ladderDescendChance: 0.75
+  ladderDescendChance: 0.3
   ladderDescendSpeed: 1.2
   ladderEntryTolerance: 0.3
   fallHorizontalDamping: 0.3

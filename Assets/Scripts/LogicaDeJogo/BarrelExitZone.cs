@@ -138,6 +138,13 @@ public class BarrelExitZone : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         Barrel barrel = other.GetComponent<Barrel>();
+        if (barrel != null && barrel.IsCutsceneBarrel)
+        {
+            // Barril da cutscene de vitória: só some, sem contar nem liberar esfera
+            Destroy(other.gameObject);
+            return;
+        }
+
         if (barrel != null)
         {
             ExitedCount++;

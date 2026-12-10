@@ -14,6 +14,9 @@ public class DonkeyKong : MonoBehaviour
 {
     public Spawner spawner; // arraste o Spawner da cena aqui
 
+    [Tooltip("Barril da cutscene de vitória (nível mais alto). Se preenchido, o Cano só cai depois que esse barril chega nele. Vazio = Cano cai na hora, como antes")]
+    public VictoryBarrelDrop victoryBarrel;
+
     private DonkeyKongAnimator animator;
 
     private void Awake()
@@ -97,9 +100,26 @@ public class DonkeyKong : MonoBehaviour
     private void HandleGameRestarted()
     {
         animator?.PlayStatic();
+        if (victoryBarrel != null)
+        {
+            victoryBarrel.ResetToStart(); // Jogar novamente: barril volta pro lugar original
+        }
     }
 
     private void HandleVictoryReached()
+    {
+        // Com o barril da cutscene configurado, o Cano só cai depois que o barril chega nele.
+        if (victoryBarrel != null)
+        {
+            victoryBarrel.PlayDrop(GetComponent<SpriteRenderer>(), StartVictoryFall);
+        }
+        else
+        {
+            StartVictoryFall();
+        }
+    }
+
+    private void StartVictoryFall()
     {
         if (animator != null)
         {
