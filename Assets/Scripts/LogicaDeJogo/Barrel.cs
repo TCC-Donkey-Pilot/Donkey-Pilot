@@ -32,6 +32,59 @@ public class Barrel : MonoBehaviour
 
     private readonly RaycastHit2D[] groundHitBuffer = new RaycastHit2D[8];
 
+    // Barril da cutscene de vitória (VictoryBarrelDrop): rola sempre pro lado forçado, nunca
+    // desce escada e não conta como "saiu da tela" (não libera esfera no Arduino).
+    private float forcedRollSign; // 0 = normal; 1 = sempre pra direita; -1 = sempre pra esquerda
+    public bool IsCutsceneBarrel { get; private set; }
+
+    public void ConfigureForCutscene(bool rollRight)
+    {
+        IsCutsceneBarrel = true;
+        forcedRollSign = rollRight ? 1f : -1f;
+        ladderDescendChance = 0f;
+    }
+
+    // Cutscene de vitória: o barril bateu no Cano. Para de rolar e de animar; se ainda estiver
+    // no ar, termina de cair reto e fica parado na plataforma em que pousar.
+    private bool stoppedForCutscene;
+
+    public void StopForCutscene()
+    {
+        stoppedForCutscene = true;
+        descendingLadder = false;
+        rollDirection = Vector2.zero;
+
+        if (animator != null)
+        {
+            animator.enabled = false; // congela no sprite atual
+        }
+
+        rigidbody.linearVelocity = new Vector2(0f, Mathf.Min(rigidbody.linearVelocity.y, 0f));
+    }
+
+    private void HoldStoppedForCutscene()
+    {
+        if (rigidbody.bodyType == RigidbodyType2D.Kinematic)
+        {
+            return; // já está parado na plataforma
+        }
+
+        int groundMask = LayerMask.GetMask("Ground");
+        Vector2 origin = new Vector2(rigidbody.position.x, collider.bounds.min.y + 0.02f);
+        RaycastHit2D hit = CastValidGroundRay(origin, groundCheckDistance, groundMask);
+
+        if (hit.collider != null && rigidbody.linearVelocity.y <= 0f)
+        {
+            rigidbody.position = new Vector2(rigidbody.position.x, hit.point.y + collider.bounds.extents.y);
+            rigidbody.linearVelocity = Vector2.zero;
+            rigidbody.bodyType = RigidbodyType2D.Kinematic;
+        }
+        else
+        {
+            rigidbody.linearVelocity = new Vector2(0f, rigidbody.linearVelocity.y); // cai reto
+        }
+    }
+
     private void Awake()
     {
         rigidbody = GetComponent<Rigidbody2D>();
@@ -124,6 +177,12 @@ public class Barrel : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (stoppedForCutscene)
+        {
+            HoldStoppedForCutscene();
+            return;
+        }
+
         // A checagem de chão roda sempre, mesmo descendo escada — é o que detecta a hora de
         // pousar na plataforma de baixo e encerrar a descida.
         CheckGrounded();
@@ -279,6 +338,12 @@ public class Barrel : MonoBehaviour
             // plataforma — não depende mais de ter um componente PlatformGrid.cs anexado.
             Transform platformTransform = platformCollider.transform;
             rollDirection = (platformTransform.right.y < 0f) ? (Vector2)platformTransform.right : (Vector2)(-platformTransform.right);
+        }
+
+        // Barril da cutscene: mantém a inclinação da plataforma, mas sempre pro lado forçado
+        if (forcedRollSign != 0f && Mathf.Sign(rollDirection.x) != forcedRollSign)
+        {
+            rollDirection = -rollDirection;
         }
 
         rigidbody.linearVelocity = rollDirection * moveSpeed;
