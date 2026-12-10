@@ -73,7 +73,7 @@ public class TitleScreenController : MonoBehaviour
         int hovered = -1;
         if (view != null && Camera.main != null)
         {
-            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(CRTFilter.ScreenToGameCamera(Input.mousePosition));
             hovered = view.GetOptionAtWorldPoint(mouseWorld);
             if (hovered >= 0)
             {
@@ -117,7 +117,7 @@ public class TitleScreenController : MonoBehaviour
         int hovered = -1;
         if (view != null && Camera.main != null)
         {
-            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(CRTFilter.ScreenToGameCamera(Input.mousePosition));
             hovered = view.GetConfirmOptionAtWorldPoint(mouseWorld);
             if (hovered >= 0)
             {

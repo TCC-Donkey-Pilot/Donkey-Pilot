@@ -374,7 +374,7 @@ public class GameHUD : MonoBehaviour
             return -1;
         }
 
-        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(CRTFilter.ScreenToGameCamera(Input.mousePosition));
         Vector3 camPos = Camera.main.transform.position;
         float px = (mouseWorld.x - camPos.x) * PixelsPerUnit + ScreenWidth / 2f;
         float py = (mouseWorld.y - camPos.y) * PixelsPerUnit + ScreenHeight / 2f;
