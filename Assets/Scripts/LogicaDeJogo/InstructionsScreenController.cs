@@ -51,7 +51,7 @@ public class InstructionsScreenController : MonoBehaviour
         int hovered = -1;
         if (view != null && Camera.main != null)
         {
-            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(CRTFilter.ScreenToGameCamera(Input.mousePosition));
             hovered = view.GetOptionAtWorldPoint(mouseWorld);
             if (hovered >= 0)
             {
