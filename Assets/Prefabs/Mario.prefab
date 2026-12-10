@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7197142364136370319}
   - component: {fileID: 8868962396398978716}
   - component: {fileID: -3506494318081155882}
+  - component: {fileID: 5839201746123456789}
   m_Layer: 0
   m_Name: Mario
   m_TagString: Player
@@ -183,3 +184,22 @@ MonoBehaviour:
   climbingSpriteIndex: 0
   moveSpeed: 3
   jumpStrength: 1
+--- !u!114 &5839201746123456789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7883350147850145486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a202f077c57b11544c6834a7eee9cecb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JumpScorePopup
+  sprite100: {fileID: -824064109, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  sprite300: {fileID: 1314505212, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  duration: 0.8
+  riseDistance: 0.5
+  offset: {x: 0, y: 0.5, z: 0}
+  sortingOrder: 50
+  pixelsPerUnit: 16

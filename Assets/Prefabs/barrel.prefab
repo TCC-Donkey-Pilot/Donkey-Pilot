@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5069513336058345416}
   - component: {fileID: 8797839287461823121}
   - component: {fileID: -495763432977059764}
+  - component: {fileID: 1932786931438312907}
   m_Layer: 0
   m_Name: barrel
   m_TagString: Untagged
@@ -82,9 +83,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8620265145807822285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  m_Sprite: {fileID: 1855947437, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,11 +172,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Barrel
   moveSpeed: 4
+  ladderDescendChance: 0.3
+  ladderDescendSpeed: 1.2
+  ladderEntryTolerance: 0.3
+  fallHorizontalDamping: 0.3
+  groundCheckDistance: 0.25
+  groundCheckWidthFactor: 0.7
+--- !u!114 &1932786931438312907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4348391589956630623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a1c4e2b8d3f4a5c9e0b1d2f3a4c5e6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarrelAnimator
   rollSprites:
-  - {fileID: -8620265145807822285, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 8452527344585185, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: -143416056821190697, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  fallingSprites:
-  - {fileID: -8950109482659091966, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 3734991859396141840, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
-  - {fileID: 78574261058125301, guid: d07b5936125875c4bb25325fb2acc11f, type: 3}
+  - {fileID: 414094283, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: -466375448, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: -700189696, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: 1633153320, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  ladderSprites:
+  - {fileID: -1894608593, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
+  - {fileID: 1096260665, guid: 926308c4ed1c7b64eaba7e46e19310d6, type: 3}
